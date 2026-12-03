@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0b">
+  <title>SQL Practice</title>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script src="./exercise.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./">SQL Practice</a>
+      <a class="directory-link" href="./">All exercises</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="loading" role="status">Loading exercise…</p>
+    <div class="grid" id="exercise" hidden>
+      <section class="prompt" aria-labelledby="question-title">
+        <div id="question-index" class="question-index"></div>
+        <h1 id="question-title"></h1>
+        <div id="question"></div>
+      </section>
+      <section class="panel" aria-labelledby="editor-title">
+        <form class="editor" id="query-form">
+          <div class="panel-head">
+            <h2 id="editor-title"><label for="query">SQL editor</label></h2>
+            <span class="muted">PostgreSQL</span>
+          </div>
+          <textarea id="query" placeholder="Write your query here" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+          <div class="actions">
+            <button type="submit" value="run" aria-keyshortcuts="Control+Enter Meta+Enter">Run</button>
+            <button type="submit" value="check" class="primary">Submit</button>
+          </div>
+        </form>
+        <div class="output">
+          <h2>Results</h2>
+          <p id="status" class="muted" role="status">Run your query on the sample data or submit it to check both test cases.</p>
+          <div id="result"></div>
+        </div>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to load the exercise and run SQL.</noscript>
+  </main>
+</body>
+</html>

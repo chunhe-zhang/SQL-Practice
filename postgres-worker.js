@@ -3,18 +3,27 @@ import { PGlite, types } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite
 const numericTypes = new Set([
   types.INT2, types.INT4, types.INT8, types.FLOAT4, types.FLOAT8, types.NUMERIC
 ]);
-const queryOptions = { rowMode: 'array', parsers: { [types.DATE]: value => value } };
+const queryOptions = {
+  rowMode: 'array',
+  parsers: { [types.DATE]: value => value, [types.TIMESTAMP]: value => value }
+};
 
-async function runQuery(data, query, first) {
+function identifier(name) {
+  return `"${name.replaceAll('"', '""')}"`;
+}
+
+export async function runQuery(tables, dataset, query, onReady = () => {}) {
   const db = await PGlite.create();
   try {
-    if (first) self.postMessage({ ready: true });
-    await db.exec(`CREATE TABLE orders (
-      order_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL,
-      order_date DATE NOT NULL, status TEXT NOT NULL
-    )`);
-    for (const row of data) {
-      await db.query('INSERT INTO orders VALUES ($1, $2, $3, $4)', row);
+    onReady();
+    for (const { name, columns, [dataset]: rows } of tables) {
+      const table = identifier(name);
+      const definitions = columns.map(([column, type]) => `${identifier(column)} ${type}`);
+      await db.exec(`CREATE TABLE ${table} (${definitions.join(', ')})`);
+      const slots = columns.map((_, index) => `$${index + 1}`).join(', ');
+      for (const row of rows) {
+        await db.query(`INSERT INTO ${table} VALUES (${slots})`, row);
+      }
     }
     const { fields, rows } = await db.transaction(async tx => {
       await tx.exec("SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = '4s'");
@@ -32,12 +41,10 @@ async function runQuery(data, query, first) {
   }
 }
 
-self.onmessage = async ({ data: { query, datasets } }) => {
+self.onmessage = async ({ data: { query, tables, checking } }) => {
   try {
-    const results = [];
-    for (const [index, data] of datasets.entries()) {
-      results.push(await runQuery(data, query, index === 0));
-    }
+    const results = [await runQuery(tables, 'sample', query, () => self.postMessage({ ready: true }))];
+    if (checking) results.push(await runQuery(tables, 'test', query));
     self.postMessage({ results });
   } catch (error) {
     self.postMessage({ error: error.message || 'PostgreSQL could not complete the query.' });
