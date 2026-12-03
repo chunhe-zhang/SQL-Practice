@@ -18,6 +18,7 @@ header { border-bottom: 1px solid var(--line); }
   min-height: 4rem;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 a { color: var(--cyan); text-underline-offset: .25em; }
 a:hover { color: var(--text); }
