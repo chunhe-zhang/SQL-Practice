@@ -64,6 +64,29 @@ function setStatus(message, state = '') {
   status.className = `muted ${state}`;
 }
 
+function restoreProgress(key) {
+  try {
+    const progress = JSON.parse(localStorage.getItem(key));
+    if (typeof progress?.query !== 'string') return;
+    editor.value = progress.query;
+    if (progress.passed === true) setStatus('Passed both test cases.', 'passed');
+  } catch {
+    // An unreadable or unavailable saved draft should not prevent practice.
+  }
+}
+
+function saveProgress(key, passed = false) {
+  try {
+    if (editor.value) {
+      localStorage.setItem(key, JSON.stringify({ query: editor.value, passed }));
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // The editor and grader still work when browser storage is unavailable.
+  }
+}
+
 function execute(query, tables, checking) {
   return new Promise((resolve, reject) => {
     let worker;
@@ -104,7 +127,7 @@ function matchesRows(result, rows) {
       }));
 }
 
-async function submit(event, exercise) {
+async function submit(event, exercise, progressKey) {
   event.preventDefault();
   if (runButton.disabled) return;
   const query = editor.value.trim();
@@ -133,7 +156,10 @@ async function submit(event, exercise) {
       setStatus('Check your sample results and sort order.', 'error');
     } else if (!matchesRows(results[1], exercise.expected[1])) {
       setStatus('The sample passed. Check your query against the other cases described in the question.', 'error');
+    } else if (editor.value.trim() !== query) {
+      setStatus('The submitted query passed both test cases. Submit your latest edits to check them.');
     } else {
+      saveProgress(progressKey, true);
       setStatus('Passed both test cases.', 'passed');
     }
   } catch (error) {
@@ -153,7 +179,15 @@ async function initialize() {
     const exercise = exercises.find(item => item.id === id);
     if (!exercise) throw new Error('Exercise not found. Choose a question from the directory.');
     displayExercise(exercise);
-    form.addEventListener('submit', event => submit(event, exercise));
+    const progressKey = `sql-practice:exercise:${exercise.id}`;
+    restoreProgress(progressKey);
+    editor.addEventListener('input', () => {
+      saveProgress(progressKey);
+      if (status.classList.contains('passed')) {
+        setStatus('Query edited. Submit to check your changes.');
+      }
+    });
+    form.addEventListener('submit', event => submit(event, exercise, progressKey));
     editor.addEventListener('keydown', event => {
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
