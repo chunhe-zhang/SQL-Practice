@@ -1,3 +1,5 @@
+import { exerciseUrl, loadBank, loadMock } from './bank.js';
+
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
 const status = document.querySelector('#status');
@@ -39,6 +41,10 @@ function displayExercise(exercise) {
     p.textContent = paragraph;
     question.append(p);
   }
+  if (exercise.diagram) {
+    question.append(renderDiagram(exercise));
+    return;
+  }
   for (const { name, columns, sample } of exercise.tables) {
     const heading = document.createElement('h2');
     const code = document.createElement('code');
@@ -57,6 +63,117 @@ function displayExercise(exercise) {
     details.append(summary, makeTable(columns.map(([column]) => column), sample, `${name} sample data`));
     question.append(heading, makeTable(labels, schema, `${name} schema`), details);
   }
+}
+
+function renderDiagram({ tables, diagram }) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const card = 235;
+  const gap = 24;
+  const columnHeight = 24;
+  const padding = 16;
+  const bottom = padding + 39 + Math.max(...tables.map(table => table.columns.length)) * columnHeight;
+  const height = bottom + 34 + diagram.relationships.length * 43;
+  const width = padding * 2 + tables.length * card + (tables.length - 1) * gap;
+  const positions = new Map();
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-labelledby', 'erd-title erd-description');
+  function add(tag, attributes, value = '') {
+    const shape = document.createElementNS(ns, tag);
+    for (const [key, setting] of Object.entries(attributes)) shape.setAttribute(key, setting);
+    if (value) shape.textContent = value;
+    svg.append(shape);
+  }
+  add('title', { id: 'erd-title' }, 'Entity relationship diagram');
+  const schemas = tables.map(({ name, columns }) => name + ': ' + columns.map(([column, type]) => column + ' ' + type).join(', '));
+  const relationships = diagram.relationships.map(([a, countA, b, countB, key]) =>
+    countA + ' ' + a + ' to ' + countB + ' ' + b + ' by ' + key);
+  add('desc', { id: 'erd-description' }, [...schemas, ...relationships].join('. '));
+  tables.forEach(({ name, columns }, index) => {
+    const x = padding + index * (card + gap);
+    const h = 38 + columns.length * columnHeight;
+    positions.set(name, { mid: x + card / 2, bottom: padding + h });
+    add('rect', { x, y: padding, width: card, height: h, rx: 7, class: 'entity-box' });
+    add('text', { x: x + 12, y: padding + 24, class: 'entity-title' }, name);
+    add('line', { x1: x, y1: padding + 36, x2: x + card, y2: padding + 36, class: 'entity-divider' });
+    columns.forEach(([column, type], i) => {
+      const y = padding + 55 + i * columnHeight;
+      add('text', { x: x + 12, y, class: 'entity-column' }, column + '  ' + type);
+      if (diagram.keys[name]?.includes(column)) {
+        add('text', { x: x + card - 12, y, 'text-anchor': 'end', class: 'entity-key' }, 'PK');
+      }
+    });
+  });
+  diagram.relationships.forEach(([first, firstCount, last, lastCount, label], index) => {
+    const a = positions.get(first);
+    const b = positions.get(last);
+    const offsets = first === last ? [-64, 64] : [index * 12 - 6, index * 12 - 6];
+    const start = a.mid + offsets[0];
+    const end = b.mid + offsets[1];
+    const y = bottom + 33 + index * 43;
+    add('path', { d: 'M ' + start + ' ' + a.bottom + ' V ' + y + ' H ' + end + ' V ' + b.bottom, class: 'entity-edge' });
+    add('text', { x: start + 7, y: a.bottom + 17, class: 'entity-key' }, firstCount);
+    add('text', { x: end - 7, y: b.bottom + 17, 'text-anchor': 'end', class: 'entity-key' }, lastCount);
+    add('text', { x: (start + end) / 2, y: y + 18, 'text-anchor': 'middle', class: 'entity-column' }, label);
+  });
+  const diagramWrap = document.createElement('div');
+  diagramWrap.className = 'table-wrap er-diagram';
+  diagramWrap.tabIndex = 0;
+  diagramWrap.setAttribute('role', 'region');
+  diagramWrap.setAttribute('aria-label', 'Entity relationship diagram');
+  diagramWrap.append(svg);
+  return diagramWrap;
+}
+
+function configureNavigation(params, exercise) {
+  const back = document.querySelector('#exercise-back');
+  const mock = params.has('mock') ? loadMock() : null;
+  const index = mock?.ids.indexOf(exercise.id) ?? -1;
+  if (index >= 0) {
+    back.href = './?mode=mock';
+    back.textContent = 'Mock Interview';
+    const navigation = document.querySelector('#mock-navigation');
+    const position = document.createElement('span');
+    position.className = 'muted';
+    position.textContent = 'Question ' + (index + 1) + ' of ' + mock.ids.length;
+    navigation.append(position);
+    const next = document.createElement('a');
+    const last = index === mock.ids.length - 1;
+    next.className = 'home-link';
+    next.href = last ? './?mode=mock' : exerciseUrl(mock.ids[index + 1], { mock: 1 });
+    next.textContent = last ? 'Finish round' : 'Next question →';
+    if (last) next.addEventListener('click', () => {
+      mock.finished = true;
+      sessionStorage.setItem('sql-practice:mock', JSON.stringify(mock));
+    });
+    if (index > 0) {
+      const previous = document.createElement('a');
+      previous.className = 'home-link';
+      previous.href = exerciseUrl(mock.ids[index - 1], { mock: 1 });
+      previous.textContent = 'Previous';
+      navigation.append(previous);
+    }
+    navigation.append(next);
+    navigation.hidden = false;
+    sessionStorage.setItem('sql-practice:mock', JSON.stringify({ ...mock, step: index }));
+    return 'sql-practice:mock:' + mock.token + ':' + exercise.id;
+  }
+
+  const topic = params.get('from');
+  if (topic && /^[a-z-]+$/.test(topic)) {
+    back.href = './?topic=' + topic;
+    back.textContent = '← Back to lesson';
+  } else {
+    const practice = new URLSearchParams({ mode: 'practice' });
+    if (params.has('practice')) practice.set('topic', params.get('practice'));
+    if (params.has('format')) practice.set('format', params.get('format'));
+    back.href = './?' + practice;
+    back.textContent = '← Practice';
+  }
+  return 'sql-practice:exercise:' + exercise.id;
 }
 
 function setStatus(message, state = '') {
@@ -138,13 +255,13 @@ async function submit(event, exercise, progressKey) {
     return;
   }
 
-  const checking = event.submitter === checkButton;
+  const checking = Boolean(exercise.diagram) || event.submitter === checkButton;
   runButton.disabled = checkButton.disabled = true;
   setStatus(checking ? 'Checking your query…' : 'Running your query…');
   try {
     const results = await execute(query, exercise.tables, checking);
     const [sample] = results;
-    output.append(makeTable(sample.columns, sample.values, 'Sample query results'));
+    if (!exercise.diagram) output.append(makeTable(sample.columns, sample.values, 'Sample query results'));
 
     if (!checking) {
       const count = sample.values.length;
@@ -153,9 +270,9 @@ async function submit(event, exercise, progressKey) {
       result.columns.every((name, i) => name.toLowerCase() === exercise.columns[i]))) {
       setStatus('Check the names and order of your output columns.', 'error');
     } else if (!matchesRows(sample, exercise.expected[0])) {
-      setStatus('Check your sample results and sort order.', 'error');
+      setStatus(exercise.diagram ? 'One or more checks failed.' : 'Check your sample results and sort order.', 'error');
     } else if (!matchesRows(results[1], exercise.expected[1])) {
-      setStatus('The sample passed. Check your query against the other cases described in the question.', 'error');
+      setStatus(exercise.diagram ? 'One or more checks failed.' : 'The sample passed. Check your query against the other cases described in the question.', 'error');
     } else if (editor.value.trim() !== query) {
       setStatus('The submitted query passed both test cases. Submit your latest edits to check them.');
     } else {
@@ -172,14 +289,17 @@ async function submit(event, exercise, progressKey) {
 async function initialize() {
   const loading = document.querySelector('#loading');
   try {
-    const id = Number(new URLSearchParams(location.search).get('id'));
-    const response = await fetch('./exercises.json');
-    if (!response.ok) throw new Error('The exercises could not load. Refresh the page and try again.');
-    const exercises = await response.json();
+    const params = new URLSearchParams(location.search);
+    const id = Number(params.get('id'));
+    const exercises = await loadBank();
     const exercise = exercises.find(item => item.id === id);
     if (!exercise) throw new Error('Exercise not found. Choose a question from the directory.');
     displayExercise(exercise);
-    const progressKey = `sql-practice:exercise:${exercise.id}`;
+    const progressKey = configureNavigation(params, exercise);
+    if (exercise.diagram) {
+      runButton.hidden = true;
+      setStatus('Submit to check your query against two internal datasets.');
+    }
     restoreProgress(progressKey);
     editor.addEventListener('input', () => {
       saveProgress(progressKey);
@@ -191,7 +311,7 @@ async function initialize() {
     editor.addEventListener('keydown', event => {
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
-        if (!runButton.disabled) form.requestSubmit(runButton);
+        if (!runButton.disabled) form.requestSubmit(exercise.diagram ? checkButton : runButton);
       }
     });
     loading.remove();

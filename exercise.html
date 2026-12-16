@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080a0b">
   <title>SQL Practice</title>
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <script src="./exercise.js?v=2" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=5">
+  <script type="module" src="./exercise.js?v=3"></script>
 </head>
 <body>
   <header>
-    <div class="wrap top">
-      <a class="home-link" href="./">Back to Home</a>
-    </div>
+    <nav class="wrap top exercise-nav" aria-label="Exercise navigation">
+      <a class="home-link" id="exercise-back" href="?mode=practice">Practice</a>
+      <div id="mock-navigation" class="actions" hidden></div>
+    </nav>
   </header>
   <main class="wrap">
     <p id="loading" role="status">Loading exercise…</p>

@@ -1,0 +1,2610 @@
+[
+  {
+    "id": 109,
+    "title": "Customer Region at Purchase Time",
+    "prompt": [
+      "For each purchase, return the customer region in effect at purchased_at. A version is effective from valid_from inclusive to valid_to exclusive. A NULL valid_to means open-ended. Versions for a customer do not overlap. Keep purchases with no matching version and return NULL for their region.",
+      "Return purchase_id and region, ordered by purchase_id."
+    ],
+    "columns": [
+      "purchase_id",
+      "region"
+    ],
+    "tables": [
+      {
+        "name": "purchases",
+        "columns": [
+          [
+            "purchase_id",
+            "int"
+          ],
+          [
+            "customer_id",
+            "int"
+          ],
+          [
+            "purchased_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-02-01"
+          ],
+          [
+            2,
+            1,
+            "2025-01-31"
+          ],
+          [
+            3,
+            2,
+            "2025-03-01"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            7,
+            "2025-01-03"
+          ],
+          [
+            2,
+            7,
+            "2025-01-04"
+          ]
+        ]
+      },
+      {
+        "name": "customer_versions",
+        "columns": [
+          [
+            "version_id",
+            "int"
+          ],
+          [
+            "customer_id",
+            "int"
+          ],
+          [
+            "valid_from",
+            "timestamp"
+          ],
+          [
+            "valid_to",
+            "timestamp"
+          ],
+          [
+            "region",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-01-01",
+            "2025-02-01",
+            "East"
+          ],
+          [
+            2,
+            1,
+            "2025-02-01",
+            null,
+            "West"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            7,
+            "2025-01-04",
+            "2025-01-05",
+            "North"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "purchases": [
+          "purchase_id"
+        ],
+        "customer_versions": [
+          "version_id"
+        ]
+      },
+      "relationships": [
+        [
+          "purchases",
+          "0..*",
+          "customer_versions",
+          "0..1",
+          "customer_id + time"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          "West"
+        ],
+        [
+          2,
+          "East"
+        ],
+        [
+          3,
+          null
+        ]
+      ],
+      [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          "North"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 110,
+    "title": "Resume an Interrupted Export",
+    "prompt": [
+      "An export saves the ordered pair (updated_at, change_id) of its last successfully processed row. The checkpoint table has exactly one row. Return the next three changes strictly after that checkpoint, using that same ordering. A change ID is unique, and all timestamps are present.",
+      "Return change_id and updated_at."
+    ],
+    "columns": [
+      "change_id",
+      "updated_at"
+    ],
+    "tables": [
+      {
+        "name": "export_changes",
+        "columns": [
+          [
+            "change_id",
+            "int"
+          ],
+          [
+            "updated_at",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            4,
+            "2025-02-01"
+          ],
+          [
+            2,
+            "2025-02-02"
+          ],
+          [
+            1,
+            "2025-02-03"
+          ],
+          [
+            3,
+            "2025-02-02"
+          ],
+          [
+            5,
+            "2025-02-01"
+          ]
+        ],
+        "test": [
+          [
+            5,
+            "2025-01-02"
+          ],
+          [
+            6,
+            "2025-01-02"
+          ],
+          [
+            7,
+            "2025-01-02"
+          ],
+          [
+            9,
+            "2025-01-01"
+          ]
+        ]
+      },
+      {
+        "name": "checkpoint",
+        "columns": [
+          [
+            "change_id",
+            "int"
+          ],
+          [
+            "updated_at",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            4,
+            "2025-02-01"
+          ]
+        ],
+        "test": [
+          [
+            6,
+            "2025-01-02"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {},
+      "relationships": [
+        [
+          "checkpoint",
+          "1",
+          "export_changes",
+          "0..*",
+          "ordered checkpoint"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          5,
+          "2025-02-01"
+        ],
+        [
+          2,
+          "2025-02-02"
+        ],
+        [
+          3,
+          "2025-02-02"
+        ]
+      ],
+      [
+        [
+          7,
+          "2025-01-02"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 111,
+    "title": "Compact a CDC Batch",
+    "prompt": [
+      "Each event is a full replacement (I or U) or a deletion (D). For each account in the batch, use the event with the greatest source_seq. Sequence numbers are unique per account and define the logical source order. Omit accounts whose latest event is a deletion.",
+      "Return account_id and balance, ordered by account_id."
+    ],
+    "columns": [
+      "account_id",
+      "balance"
+    ],
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          [
+            "account_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "test": [
+          [
+            7
+          ],
+          [
+            8
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      {
+        "name": "account_events",
+        "columns": [
+          [
+            "account_id",
+            "int"
+          ],
+          [
+            "source_seq",
+            "int"
+          ],
+          [
+            "op",
+            "text"
+          ],
+          [
+            "balance",
+            "numeric"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            2,
+            "D",
+            null
+          ],
+          [
+            1,
+            1,
+            "I",
+            50
+          ],
+          [
+            2,
+            1,
+            "I",
+            20
+          ],
+          [
+            2,
+            3,
+            "U",
+            30
+          ]
+        ],
+        "test": [
+          [
+            7,
+            1,
+            "I",
+            8
+          ],
+          [
+            7,
+            2,
+            "D",
+            null
+          ],
+          [
+            7,
+            3,
+            "I",
+            9
+          ],
+          [
+            8,
+            2,
+            "D",
+            null
+          ],
+          [
+            9,
+            5,
+            "U",
+            1
+          ],
+          [
+            9,
+            4,
+            "U",
+            7
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "accounts": [
+          "account_id"
+        ],
+        "account_events": [
+          "account_id",
+          "source_seq"
+        ]
+      },
+      "relationships": [
+        [
+          "accounts",
+          "1",
+          "account_events",
+          "0..*",
+          "account_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          2,
+          30
+        ]
+      ],
+      [
+        [
+          7,
+          9
+        ],
+        [
+          9,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 112,
+    "title": "Detect New Customer Versions",
+    "prompt": [
+      "The incoming snapshot has one row per customer. The dimension can have historical rows and at most one open row per customer, identified by valid_to IS NULL. Return customers who need a new version because they have no open row or the incoming plan or city differs. NULL is a possible attribute value. An absent snapshot customer is outside the scope of this load.",
+      "Return customer_id, ordered by customer_id."
+    ],
+    "columns": [
+      "customer_id"
+    ],
+    "tables": [
+      {
+        "name": "incoming",
+        "columns": [
+          [
+            "customer_id",
+            "int"
+          ],
+          [
+            "plan",
+            "text"
+          ],
+          [
+            "city",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "pro",
+            null
+          ],
+          [
+            2,
+            "basic",
+            "Ottawa"
+          ],
+          [
+            3,
+            "basic",
+            null
+          ],
+          [
+            4,
+            "pro",
+            "Ottawa"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            null,
+            null
+          ],
+          [
+            2,
+            "pro",
+            "Toronto"
+          ],
+          [
+            4,
+            "pro",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "customer_dim",
+        "columns": [
+          [
+            "version_id",
+            "int"
+          ],
+          [
+            "customer_id",
+            "int"
+          ],
+          [
+            "plan",
+            "text"
+          ],
+          [
+            "city",
+            "text"
+          ],
+          [
+            "valid_to",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "basic",
+            "Toronto",
+            "2025-05-01"
+          ],
+          [
+            2,
+            1,
+            "pro",
+            null,
+            null
+          ],
+          [
+            3,
+            2,
+            "basic",
+            null,
+            null
+          ],
+          [
+            4,
+            3,
+            "basic",
+            null,
+            "2025-04-01"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            1,
+            null,
+            null,
+            null
+          ],
+          [
+            2,
+            2,
+            "pro",
+            "Toronto",
+            "2025-01-01"
+          ],
+          [
+            3,
+            2,
+            "basic",
+            "Toronto",
+            null
+          ],
+          [
+            4,
+            4,
+            "pro",
+            "Toronto",
+            null
+          ],
+          [
+            5,
+            9,
+            "old",
+            "Ottawa",
+            null
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "incoming": [
+          "customer_id"
+        ],
+        "customer_dim": [
+          "version_id"
+        ]
+      },
+      "relationships": [
+        [
+          "incoming",
+          "0..1",
+          "customer_dim",
+          "0..*",
+          "customer_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          2
+        ],
+        [
+          4
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 113,
+    "title": "Roll Up an Organization Subtree",
+    "prompt": [
+      "The employee directory is an acyclic hierarchy. Starting at manager 10, include all direct and indirect reports, excluding manager 10. Depth is the number of reporting links from manager 10.",
+      "Return employee_id and depth, ordered by depth and then employee_id."
+    ],
+    "columns": [
+      "employee_id",
+      "depth"
+    ],
+    "tables": [
+      {
+        "name": "employees",
+        "columns": [
+          [
+            "employee_id",
+            "int"
+          ],
+          [
+            "manager_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            10,
+            null
+          ],
+          [
+            20,
+            10
+          ],
+          [
+            30,
+            10
+          ],
+          [
+            5,
+            20
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            99,
+            null
+          ],
+          [
+            100,
+            99
+          ]
+        ],
+        "test": [
+          [
+            10,
+            77
+          ],
+          [
+            12,
+            10
+          ],
+          [
+            11,
+            10
+          ],
+          [
+            13,
+            11
+          ],
+          [
+            5,
+            13
+          ],
+          [
+            14,
+            12
+          ],
+          [
+            77,
+            null
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "employees": [
+          "employee_id"
+        ]
+      },
+      "relationships": [
+        [
+          "employees",
+          "0..1",
+          "employees",
+          "0..*",
+          "manager_id → employee_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          20,
+          1
+        ],
+        [
+          30,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          7,
+          3
+        ]
+      ],
+      [
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          13,
+          2
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          5,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 114,
+    "title": "Measure a Seven-Day Experiment",
+    "prompt": [
+      "Report the number of assigned users and the number who purchased within seven days of assignment, by variant. The window includes the assignment timestamp and excludes its upper endpoint. Each user is assigned once. Count a user at most once, even if they made several qualifying purchases. Include variants with zero buyers.",
+      "Return variant, assigned_users, and buyers, ordered by variant."
+    ],
+    "columns": [
+      "variant",
+      "assigned_users",
+      "buyers"
+    ],
+    "tables": [
+      {
+        "name": "assignments",
+        "columns": [
+          [
+            "user_id",
+            "int"
+          ],
+          [
+            "variant",
+            "text"
+          ],
+          [
+            "assigned_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "A",
+            "2025-01-01"
+          ],
+          [
+            2,
+            "A",
+            "2025-01-01"
+          ],
+          [
+            3,
+            "B",
+            "2025-01-01"
+          ]
+        ],
+        "test": [
+          [
+            7,
+            "A",
+            "2025-02-02 08:00"
+          ],
+          [
+            8,
+            "B",
+            "2025-02-02 08:00"
+          ]
+        ]
+      },
+      {
+        "name": "purchases",
+        "columns": [
+          [
+            "purchase_id",
+            "int"
+          ],
+          [
+            "user_id",
+            "int"
+          ],
+          [
+            "purchased_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-01-01"
+          ],
+          [
+            2,
+            1,
+            "2025-01-02"
+          ],
+          [
+            3,
+            2,
+            "2025-01-08"
+          ],
+          [
+            4,
+            3,
+            "2024-12-31"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            7,
+            "2025-02-02 07:59"
+          ],
+          [
+            2,
+            8,
+            "2025-02-09 07:59"
+          ],
+          [
+            3,
+            8,
+            "2025-02-09 08:00"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "assignments": [
+          "user_id"
+        ],
+        "purchases": [
+          "purchase_id"
+        ]
+      },
+      "relationships": [
+        [
+          "assignments",
+          "1",
+          "purchases",
+          "0..*",
+          "user_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          "A",
+          2,
+          1
+        ],
+        [
+          "B",
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          "A",
+          1,
+          0
+        ],
+        [
+          "B",
+          1,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 115,
+    "title": "Reconcile a Daily Warehouse Load",
+    "prompt": [
+      "Both tables store one row per event ID, with a non-NULL batch_day and amount. For each day, return source and target row counts and total amounts. Report days where either count or total differs. Use zero for a side with no rows on that date.",
+      "Return batch_day, source_count, target_count, source_total, and target_total, ordered by batch_day."
+    ],
+    "columns": [
+      "batch_day",
+      "source_count",
+      "target_count",
+      "source_total",
+      "target_total"
+    ],
+    "tables": [
+      {
+        "name": "source_events",
+        "columns": [
+          [
+            "event_id",
+            "int"
+          ],
+          [
+            "batch_day",
+            "date"
+          ],
+          [
+            "amount",
+            "numeric"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-01-01",
+            20
+          ],
+          [
+            2,
+            "2025-01-01",
+            10
+          ],
+          [
+            3,
+            "2025-01-02",
+            7
+          ],
+          [
+            4,
+            "2025-01-04",
+            4
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "2025-02-01",
+            0
+          ],
+          [
+            2,
+            "2025-02-02",
+            5
+          ],
+          [
+            3,
+            "2025-02-02",
+            5
+          ]
+        ]
+      },
+      {
+        "name": "target_events",
+        "columns": [
+          [
+            "event_id",
+            "int"
+          ],
+          [
+            "batch_day",
+            "date"
+          ],
+          [
+            "amount",
+            "numeric"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-01-01",
+            30
+          ],
+          [
+            3,
+            "2025-01-02",
+            7
+          ],
+          [
+            9,
+            "2025-01-03",
+            8
+          ],
+          [
+            4,
+            "2025-01-04",
+            1
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "2025-02-01",
+            0
+          ],
+          [
+            2,
+            "2025-02-02",
+            5
+          ],
+          [
+            3,
+            "2025-02-02",
+            5
+          ],
+          [
+            4,
+            "2025-02-03",
+            0
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "source_events": [
+          "event_id"
+        ],
+        "target_events": [
+          "event_id"
+        ]
+      },
+      "relationships": [
+        [
+          "source_events",
+          "0..1",
+          "target_events",
+          "0..1",
+          "event_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          "2025-01-01",
+          2,
+          1,
+          30,
+          30
+        ],
+        [
+          "2025-01-03",
+          0,
+          1,
+          0,
+          8
+        ],
+        [
+          "2025-01-04",
+          1,
+          1,
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          "2025-02-03",
+          0,
+          1,
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 116,
+    "title": "Break Web Activity into Sessions",
+    "prompt": [
+      "For each user, start a new session whenever the gap since their previous event exceeds 30 minutes. All event timestamps are present. Use event_id ascending to order simultaneous events. Include users with activity only.",
+      "Return user_id and session_count, ordered by user_id."
+    ],
+    "columns": [
+      "user_id",
+      "session_count"
+    ],
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          [
+            "user_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "test": [
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      {
+        "name": "events",
+        "columns": [
+          [
+            "event_id",
+            "int"
+          ],
+          [
+            "user_id",
+            "int"
+          ],
+          [
+            "event_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-01-01 09:00"
+          ],
+          [
+            2,
+            1,
+            "2025-01-01 09:30"
+          ],
+          [
+            3,
+            1,
+            "2025-01-01 10:01"
+          ],
+          [
+            4,
+            1,
+            "2025-01-01 10:01"
+          ],
+          [
+            5,
+            2,
+            "2025-01-01 10:01"
+          ]
+        ],
+        "test": [
+          [
+            4,
+            4,
+            "2025-01-02 00:05"
+          ],
+          [
+            3,
+            4,
+            "2025-01-01 23:55"
+          ],
+          [
+            1,
+            5,
+            "2025-01-01 10:00"
+          ],
+          [
+            2,
+            5,
+            "2025-01-03 10:00"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "users": [
+          "user_id"
+        ],
+        "events": [
+          "event_id"
+        ]
+      },
+      "relationships": [
+        [
+          "users",
+          "1",
+          "events",
+          "0..*",
+          "user_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 117,
+    "title": "Rolling Credits Across Calendar Gaps",
+    "prompt": [
+      "Sum the credits earned by each account over the date of an entry and the two preceding calendar days. Several entries can have the same date. Every entry on that date must show the same rolling sum, including all its peers. Only return dates and entries present in the ledger.",
+      "Return entry_id and credits_3d, ordered by entry_id."
+    ],
+    "columns": [
+      "entry_id",
+      "credits_3d"
+    ],
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          [
+            "account_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "test": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "name": "ledger",
+        "columns": [
+          [
+            "entry_id",
+            "int"
+          ],
+          [
+            "account_id",
+            "int"
+          ],
+          [
+            "entry_day",
+            "date"
+          ],
+          [
+            "credits",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-01-01",
+            10
+          ],
+          [
+            2,
+            1,
+            "2025-01-03",
+            3
+          ],
+          [
+            3,
+            1,
+            "2025-01-03",
+            4
+          ],
+          [
+            4,
+            1,
+            "2025-01-06",
+            1
+          ],
+          [
+            5,
+            2,
+            "2025-01-03",
+            99
+          ]
+        ],
+        "test": [
+          [
+            1,
+            1,
+            "2025-01-04",
+            1
+          ],
+          [
+            2,
+            1,
+            "2025-01-01",
+            8
+          ],
+          [
+            3,
+            1,
+            "2025-01-02",
+            6
+          ],
+          [
+            4,
+            2,
+            "2025-01-04",
+            9
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "accounts": [
+          "account_id"
+        ],
+        "ledger": [
+          "entry_id"
+        ]
+      },
+      "relationships": [
+        [
+          "accounts",
+          "1",
+          "ledger",
+          "0..*",
+          "account_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          17
+        ],
+        [
+          3,
+          17
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          99
+        ]
+      ],
+      [
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          9
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 118,
+    "title": "Cancellation Rate by Market",
+    "prompt": [
+      "Compute the fraction of booked orders cancelled in each market during April 2025. The month is based on placed_at. An order counts as cancelled if it has at least one cancellation event at or after placed_at, even if the event occurs in May. Include markets with no April orders, with a NULL rate. Round the fraction to two decimal places.",
+      "Return market_id and cancellation_rate, ordered by market_id."
+    ],
+    "columns": [
+      "market_id",
+      "cancellation_rate"
+    ],
+    "tables": [
+      {
+        "name": "markets",
+        "columns": [
+          [
+            "market_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "test": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "order_id",
+            "int"
+          ],
+          [
+            "market_id",
+            "int"
+          ],
+          [
+            "placed_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-04-30 23:50"
+          ],
+          [
+            2,
+            1,
+            "2025-04-01"
+          ],
+          [
+            3,
+            3,
+            "2025-04-02"
+          ],
+          [
+            4,
+            2,
+            "2025-05-01"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            1,
+            "2025-04-12"
+          ],
+          [
+            2,
+            1,
+            "2025-04-12"
+          ],
+          [
+            3,
+            1,
+            "2025-04-12"
+          ],
+          [
+            4,
+            2,
+            "2025-03-31"
+          ]
+        ]
+      },
+      {
+        "name": "cancellations",
+        "columns": [
+          [
+            "cancellation_id",
+            "int"
+          ],
+          [
+            "order_id",
+            "int"
+          ],
+          [
+            "cancelled_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-05-01"
+          ],
+          [
+            2,
+            1,
+            "2025-05-02"
+          ],
+          [
+            3,
+            2,
+            "2025-03-31"
+          ],
+          [
+            4,
+            4,
+            "2025-05-03"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            1,
+            "2025-04-12"
+          ],
+          [
+            2,
+            4,
+            "2025-04-01"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "markets": [
+          "market_id"
+        ],
+        "orders": [
+          "order_id"
+        ],
+        "cancellations": [
+          "cancellation_id"
+        ]
+      },
+      "relationships": [
+        [
+          "markets",
+          "1",
+          "orders",
+          "0..*",
+          "market_id"
+        ],
+        [
+          "orders",
+          "1",
+          "cancellations",
+          "0..*",
+          "order_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          0.5
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          0.33
+        ],
+        [
+          2,
+          null
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 119,
+    "title": "Query a Date-Partitioned Event Table",
+    "prompt": [
+      "The fact table is range-partitioned monthly by occurred_at, a timestamp with no time zone. The business day starts at 00:00. Count events during March 2025 for each device with at least one March event. Write a predicate that can skip other monthly partitions. The grader checks the output rows.",
+      "Return device_id and event_count, ordered by device_id."
+    ],
+    "columns": [
+      "device_id",
+      "event_count"
+    ],
+    "tables": [
+      {
+        "name": "devices",
+        "columns": [
+          [
+            "device_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "test": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "name": "device_events",
+        "columns": [
+          [
+            "event_id",
+            "int"
+          ],
+          [
+            "device_id",
+            "int"
+          ],
+          [
+            "occurred_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-03-01"
+          ],
+          [
+            2,
+            1,
+            "2025-03-31 23:59:59.999"
+          ],
+          [
+            3,
+            2,
+            "2025-04-01"
+          ],
+          [
+            4,
+            2,
+            "2025-03-01"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            1,
+            "2025-02-28 23:59:59.999"
+          ],
+          [
+            2,
+            1,
+            "2025-03-01"
+          ],
+          [
+            3,
+            2,
+            "2025-04-01"
+          ],
+          [
+            4,
+            3,
+            "2024-03-01"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "devices": [
+          "device_id"
+        ],
+        "device_events": [
+          "event_id"
+        ]
+      },
+      "relationships": [
+        [
+          "devices",
+          "1",
+          "device_events",
+          "0..*",
+          "device_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 120,
+    "title": "Customer Tickets After a Saved Cursor",
+    "prompt": [
+      "Ticket delivery sorts by priority descending and ticket_id ascending. The last delivered ticket had priority 5 and ID 12. Fetch at most two qualifying tickets for team 8 after that cursor. Use the same sort order in the output.",
+      "Return ticket_id and priority."
+    ],
+    "columns": [
+      "ticket_id",
+      "priority"
+    ],
+    "tables": [
+      {
+        "name": "teams",
+        "columns": [
+          [
+            "team_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            8
+          ],
+          [
+            9
+          ]
+        ],
+        "test": [
+          [
+            8
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      {
+        "name": "tickets",
+        "columns": [
+          [
+            "ticket_id",
+            "int"
+          ],
+          [
+            "team_id",
+            "int"
+          ],
+          [
+            "priority",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            2,
+            8,
+            6
+          ],
+          [
+            12,
+            8,
+            5
+          ],
+          [
+            13,
+            8,
+            5
+          ],
+          [
+            14,
+            9,
+            5
+          ],
+          [
+            1,
+            8,
+            4
+          ],
+          [
+            15,
+            8,
+            4
+          ]
+        ],
+        "test": [
+          [
+            20,
+            8,
+            2
+          ],
+          [
+            2,
+            8,
+            5
+          ],
+          [
+            6,
+            8,
+            4
+          ],
+          [
+            14,
+            9,
+            5
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "teams": [
+          "team_id"
+        ],
+        "tickets": [
+          "ticket_id"
+        ]
+      },
+      "relationships": [
+        [
+          "teams",
+          "1",
+          "tickets",
+          "0..*",
+          "team_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          13,
+          5
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        [
+          6,
+          4
+        ],
+        [
+          20,
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 121,
+    "title": "Alert on Missing Store Reporting Days",
+    "prompt": [
+      "Report dates with no receipts for each listed store from March 1 through March 3, 2025 inclusive. Include stores that reported no receipts during the period. Multiple receipts on one day do not change the result.",
+      "Return store_id and day, ordered by store_id and day."
+    ],
+    "columns": [
+      "store_id",
+      "day"
+    ],
+    "tables": [
+      {
+        "name": "stores",
+        "columns": [
+          [
+            "store_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "test": [
+          [
+            1
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "name": "receipts",
+        "columns": [
+          [
+            "receipt_id",
+            "int"
+          ],
+          [
+            "store_id",
+            "int"
+          ],
+          [
+            "received_day",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-03-01"
+          ],
+          [
+            2,
+            1,
+            "2025-03-01"
+          ],
+          [
+            3,
+            1,
+            "2025-03-03"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            1,
+            "2025-02-28"
+          ],
+          [
+            2,
+            1,
+            "2025-03-02"
+          ],
+          [
+            3,
+            3,
+            "2025-03-01"
+          ],
+          [
+            4,
+            3,
+            "2025-03-02"
+          ],
+          [
+            5,
+            3,
+            "2025-03-03"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "stores": [
+          "store_id"
+        ],
+        "receipts": [
+          "receipt_id"
+        ]
+      },
+      "relationships": [
+        [
+          "stores",
+          "1",
+          "receipts",
+          "0..*",
+          "store_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          "2025-03-02"
+        ],
+        [
+          2,
+          "2025-03-01"
+        ],
+        [
+          2,
+          "2025-03-02"
+        ],
+        [
+          2,
+          "2025-03-03"
+        ]
+      ],
+      [
+        [
+          1,
+          "2025-03-01"
+        ],
+        [
+          1,
+          "2025-03-03"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 122,
+    "title": "Compare Duplicate-Aware Import Batches",
+    "prompt": [
+      "An import expects one row for each occurrence of a SKU and location pair in the manifest. Duplicate occurrences are meaningful, and some locations are NULL. Report every missing occurrence by comparing the two batches.",
+      "Return sku and location, ordered by sku and location (NULL last)."
+    ],
+    "columns": [
+      "sku",
+      "location"
+    ],
+    "tables": [
+      {
+        "name": "manifest",
+        "columns": [
+          [
+            "sku",
+            "text"
+          ],
+          [
+            "location",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            null
+          ],
+          [
+            "A",
+            null
+          ],
+          [
+            "A",
+            "X"
+          ],
+          [
+            "B",
+            "X"
+          ]
+        ],
+        "test": [
+          [
+            "A",
+            "Y"
+          ],
+          [
+            "A",
+            "Y"
+          ],
+          [
+            "A",
+            "Y"
+          ],
+          [
+            "B",
+            null
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "loaded",
+        "columns": [
+          [
+            "sku",
+            "text"
+          ],
+          [
+            "location",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            null
+          ],
+          [
+            "A",
+            "X"
+          ],
+          [
+            "B",
+            "Y"
+          ]
+        ],
+        "test": [
+          [
+            "A",
+            "Y"
+          ],
+          [
+            "C",
+            null
+          ],
+          [
+            "D",
+            null
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {},
+      "relationships": [
+        [
+          "manifest",
+          "0..*",
+          "loaded",
+          "0..*",
+          "sku + location"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          "A",
+          null
+        ],
+        [
+          "B",
+          "X"
+        ]
+      ],
+      [
+        [
+          "A",
+          "Y"
+        ],
+        [
+          "A",
+          "Y"
+        ],
+        [
+          "B",
+          null
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 123,
+    "title": "Latest Device Event Payload",
+    "prompt": [
+      "Import rows can repeat the same (device_id, event_id) with a corrected payload. Keep one row per key. Prefer the greatest ingested_at, then the greatest unique row_id on a timestamp tie. The payload may be NULL.",
+      "Return device_id, event_id, and payload ordered by device_id and event_id."
+    ],
+    "columns": [
+      "device_id",
+      "event_id",
+      "payload"
+    ],
+    "tables": [
+      {
+        "name": "devices",
+        "columns": [
+          [
+            "device_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "test": [
+          [
+            7
+          ],
+          [
+            8
+          ]
+        ]
+      },
+      {
+        "name": "device_import",
+        "columns": [
+          [
+            "row_id",
+            "int"
+          ],
+          [
+            "device_id",
+            "int"
+          ],
+          [
+            "event_id",
+            "int"
+          ],
+          [
+            "ingested_at",
+            "timestamp"
+          ],
+          [
+            "payload",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            1,
+            "2025-06-01",
+            "old"
+          ],
+          [
+            2,
+            1,
+            1,
+            "2025-06-02",
+            "a"
+          ],
+          [
+            3,
+            1,
+            1,
+            "2025-06-02",
+            null
+          ],
+          [
+            4,
+            2,
+            1,
+            "2025-06-01",
+            "b"
+          ]
+        ],
+        "test": [
+          [
+            6,
+            7,
+            10,
+            "2025-06-02",
+            "new"
+          ],
+          [
+            7,
+            7,
+            10,
+            "2025-06-01",
+            "old"
+          ],
+          [
+            8,
+            7,
+            11,
+            "2025-06-01",
+            "a"
+          ],
+          [
+            9,
+            8,
+            10,
+            "2025-06-02",
+            "b"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "devices": [
+          "device_id"
+        ],
+        "device_import": [
+          "row_id"
+        ]
+      },
+      "relationships": [
+        [
+          "devices",
+          "1",
+          "device_import",
+          "0..*",
+          "device_id"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          1,
+          1,
+          null
+        ],
+        [
+          2,
+          1,
+          "b"
+        ]
+      ],
+      [
+        [
+          7,
+          10,
+          "new"
+        ],
+        [
+          7,
+          11,
+          "a"
+        ],
+        [
+          8,
+          10,
+          "b"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 124,
+    "title": "Active Subscribers in Each Billing Month",
+    "prompt": [
+      "For each billing month, count accounts whose subscription was active at any instant during the month. A subscription includes started_on and excludes ended_on. A NULL end is open. A month includes month_start and excludes next_month_start. Count an account once per month, and include months with zero accounts.",
+      "Return month_start and active_accounts, ordered by month_start."
+    ],
+    "columns": [
+      "month_start",
+      "active_accounts"
+    ],
+    "tables": [
+      {
+        "name": "billing_months",
+        "columns": [
+          [
+            "month_start",
+            "date"
+          ],
+          [
+            "next_month_start",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            "2025-01-01",
+            "2025-02-01"
+          ],
+          [
+            "2025-02-01",
+            "2025-03-01"
+          ],
+          [
+            "2025-03-01",
+            "2025-04-01"
+          ]
+        ],
+        "test": [
+          [
+            "2025-04-01",
+            "2025-05-01"
+          ],
+          [
+            "2025-05-01",
+            "2025-06-01"
+          ]
+        ]
+      },
+      {
+        "name": "subscriptions",
+        "columns": [
+          [
+            "subscription_id",
+            "int"
+          ],
+          [
+            "account_id",
+            "int"
+          ],
+          [
+            "started_on",
+            "date"
+          ],
+          [
+            "ended_on",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2024-12-02",
+            "2025-02-01"
+          ],
+          [
+            2,
+            1,
+            "2025-01-20",
+            "2025-02-03"
+          ],
+          [
+            3,
+            2,
+            "2025-02-15",
+            null
+          ],
+          [
+            4,
+            3,
+            "2025-02-01",
+            "2025-02-05"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            4,
+            "2025-03-01",
+            "2025-04-01"
+          ],
+          [
+            2,
+            5,
+            "2025-06-01",
+            null
+          ],
+          [
+            3,
+            6,
+            "2025-05-01",
+            "2025-05-02"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "billing_months": [
+          "month_start"
+        ],
+        "subscriptions": [
+          "subscription_id"
+        ]
+      },
+      "relationships": [
+        [
+          "billing_months",
+          "0..*",
+          "subscriptions",
+          "0..*",
+          "overlapping dates"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        [
+          "2025-01-01",
+          1
+        ],
+        [
+          "2025-02-01",
+          3
+        ],
+        [
+          "2025-03-01",
+          1
+        ]
+      ],
+      [
+        [
+          "2025-04-01",
+          0
+        ],
+        [
+          "2025-05-01",
+          1
+        ]
+      ]
+    ]
+  }
+]

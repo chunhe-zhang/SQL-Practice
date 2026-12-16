@@ -1,0 +1,213 @@
+import { chapters, topics } from './lessons.js';
+import { exerciseUrl, loadBank, loadMock } from './bank.js';
+
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') || 'learn';
+const page = document.querySelector('#page');
+
+function node(tag, value = '', className = '') {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  if (className) element.className = className;
+  return element;
+}
+
+function link(href, value, className = '') {
+  const element = node('a', value, className);
+  element.href = href;
+  return element;
+}
+
+function heading(title, description = '') {
+  const block = node('div', '', 'page-heading');
+  block.append(node('h1', title));
+  if (description) block.append(node('p', description, 'muted'));
+  page.append(block);
+}
+
+function topicLabel(topic) {
+  return node('span', topic.required ? 'DE Essential' : 'Optional', 'priority ' + (topic.required ? 'essential' : 'optional'));
+}
+
+function renderLearn(bank) {
+  const topic = topics.find(item => item.id === params.get('topic'));
+  const chapter = chapters.find(item => item.id === (topic?.chapterId || params.get('chapter')));
+  if (!topic) {
+    const list = node('div', '', 'topic-list');
+    if (!chapter) {
+      heading('Learn SQL for interviews', 'Worked examples in PostgreSQL with practice questions for each topic.');
+      chapters.forEach((section, index) => {
+        const card = link('?chapter=' + section.id, '', 'topic-card');
+        card.append(node('span', 'Chapter ' + (index + 1), 'lesson-number'));
+        card.append(node('h2', section.title), node('p', section.summary, 'muted'));
+        list.append(card);
+      });
+      page.append(list);
+      return;
+    }
+    page.append(link('./', '← All chapters', 'back-link'));
+    const chapterNumber = chapters.indexOf(chapter) + 1;
+    heading('Chapter ' + chapterNumber + ' · ' + chapter.title, chapter.summary);
+    for (const section of topics.filter(item => item.chapterId === chapter.id)) {
+      const card = link('?topic=' + section.id, '', 'topic-card');
+      const label = node('div', '', 'topic-title');
+      label.append(node('h2', section.number + ' ' + section.title), topicLabel(section));
+      card.append(label, node('p', section.summary, 'muted'));
+      list.append(card);
+    }
+    page.append(list);
+    return;
+  }
+
+  page.append(link('?chapter=' + chapter.id, '← ' + chapter.title, 'back-link'));
+  heading(topic.number + ' ' + topic.title);
+  page.lastElementChild.append(topicLabel(topic));
+  const article = node('article', '', 'lesson');
+  for (const block of topic.blocks) {
+    if (typeof block === 'string') {
+      article.append(node('p', block));
+    } else if (block.sql) {
+      const pre = node('pre');
+      pre.append(node('code', block.sql));
+      article.append(pre);
+    } else {
+      article.append(lessonTable(block));
+    }
+    article.append(section);
+  }
+  page.append(article);
+  const practice = node('section', '', 'lesson practice-links');
+  practice.append(node('h2', 'Practice this topic'));
+  practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
+  page.append(practice);
+}
+
+function lessonTable({ title, columns, rows }) {
+  const figure = node('figure', '', 'lesson-table');
+  const wrapper = node('div', '', 'table-wrap');
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute('role', 'region');
+  wrapper.setAttribute('aria-label', title);
+  const table = node('table');
+  table.append(node('caption', title));
+  const header = table.createTHead().insertRow();
+  for (const name of columns) {
+    const cell = node('th', name);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const value of row) tr.append(node('td', value ?? 'NULL'));
+  }
+  wrapper.append(table);
+  figure.append(wrapper);
+  return figure;
+}
+
+function exerciseList(exercises, from = {}) {
+  const list = node('ul', '', 'exercise-list');
+  for (const exercise of exercises) {
+    const row = node('li');
+    const item = link(exerciseUrl(exercise.id, from), '');
+    const title = node('span', exercise.title);
+    if (exercise.diagram) title.append(node('small', 'ER diagram', 'exercise-type'));
+    item.append(node('span', String(exercise.id).padStart(2, '0'), 'exercise-index'), title);
+    row.append(item);
+    list.append(row);
+  }
+  return list;
+}
+
+function renderPractice(bank) {
+  heading('Practice', 'Find questions by topic or work through the full bank.');
+  const filters = node('div', '', 'filters');
+  const fields = [
+    { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
+    { label: 'Question format', options: [['all', 'All formats'], ['diagram', 'ER diagram'], ['sample', 'With sample data']] }
+  ];
+  const [topicsFilter, formatFilter] = fields.map(({ label, options }) => {
+    const wrapper = node('label', label);
+    const select = node('select');
+    for (const [value, title] of options) {
+      const option = node('option', title);
+      option.value = value;
+      select.append(option);
+    }
+    wrapper.append(select);
+    filters.append(wrapper);
+    return select;
+  });
+  topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
+  formatFilter.value = ['diagram', 'sample'].includes(params.get('format')) ? params.get('format') : 'all';
+  const count = node('p', '', 'muted result-count');
+  count.setAttribute('role', 'status');
+  const grid = node('div');
+  page.append(filters, count, grid);
+  function refresh() {
+    const topic = topics.find(item => item.id === topicsFilter.value);
+    const pool = topic ? topic.practice.map(id => bank.get(id)) : [...bank.values()];
+    const selection = pool.filter(exercise => formatFilter.value === 'all'
+      || Boolean(exercise.diagram) === (formatFilter.value === 'diagram'));
+    const state = new URLSearchParams({ mode: 'practice', topic: topicsFilter.value, format: formatFilter.value });
+    history.replaceState(null, '', '?' + state);
+    count.textContent = selection.length + (selection.length === 1 ? ' question' : ' questions');
+    grid.replaceChildren(selection.length ? exerciseList(selection, {
+      practice: topicsFilter.value, format: formatFilter.value
+    }) : node('p', 'No questions match these filters.', 'empty'));
+  }
+  filters.addEventListener('change', refresh);
+  refresh();
+}
+
+function pick(items) {
+  return items.splice(Math.floor(Math.random() * items.length), 1)[0];
+}
+
+function renderMock(bank) {
+  heading('Mock Interview', 'Three random questions, including one ER-diagram question.');
+  const start = node('button', 'Start round', 'primary');
+  start.type = 'button';
+  const actions = node('div', '', 'actions');
+  const message = node('p', '', 'muted');
+  message.setAttribute('role', 'status');
+  actions.append(start);
+  const round = loadMock();
+  if (round?.finished) message.textContent = 'Round complete.';
+  if (round && !round.finished && round.ids.every(id => bank.has(id))) {
+    actions.prepend(link(exerciseUrl(round.ids[round.step || 0], { mock: 1 }), 'Resume round', 'home-link'));
+    start.textContent = 'Start a new round';
+  }
+  start.addEventListener('click', () => {
+    const exercises = [...bank.values()];
+    const regular = exercises.filter(exercise => !exercise.diagram);
+    const diagrams = exercises.filter(exercise => exercise.diagram);
+    const picked = [pick(regular), pick(regular), pick(diagrams)].map(exercise => exercise.id);
+    const ids = [pick(picked), pick(picked), pick(picked)];
+    try {
+      const token = crypto.randomUUID();
+      sessionStorage.setItem('sql-practice:mock', JSON.stringify({ ids, token, step: 0 }));
+      location.assign(exerciseUrl(ids[0], { mock: 1 }));
+    } catch {
+      message.textContent = 'Browser session storage is required to start a round.';
+    }
+  });
+  page.append(actions, message);
+}
+
+async function initialize() {
+  try {
+    const bank = new Map((await loadBank()).map(exercise => [exercise.id, exercise]));
+    const selector = { learn: './', practice: '?mode=practice', mock: '?mode=mock' }[mode] || './';
+    document.querySelector('.modes a:not(.brand)[href="' + selector + '"]').setAttribute('aria-current', 'page');
+    page.replaceChildren();
+    if (mode === 'practice') renderPractice(bank);
+    else if (mode === 'mock') renderMock(bank);
+    else renderLearn(bank);
+  } catch (error) {
+    page.replaceChildren(node('p', error.message, 'error'));
+  }
+}
+
+initialize();
