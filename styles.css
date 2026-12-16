@@ -78,6 +78,18 @@ h2 { font-size: 1rem; }
 .priority.optional { border-color: var(--line); color: var(--muted); }
 .lesson { max-width: 53rem; }
 .lesson p { margin-block: 1rem; }
+.lesson h2 { font-size: 1.3rem; }
+.lesson-examples { margin-top: 2.25rem; }
+.worked-example {
+  margin-top: 1rem;
+  padding: clamp(.9rem, 3vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: #10181c;
+}
+.worked-example h3 { margin: 0; font-size: 1.08rem; color: #c5eaf0; }
+.worked-example .example-question { margin-top: .45rem; color: var(--text); font-weight: 600; }
+.worked-example > :last-child { margin-bottom: 0; }
 .lesson pre {
   overflow-x: auto;
   padding: .85rem 1rem;

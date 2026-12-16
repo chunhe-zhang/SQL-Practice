@@ -1,4 +1,4 @@
-import { chapters, topics } from './lessons.js';
+import { chapters, topics } from './lessons.js?v=3';
 import { exerciseUrl, loadBank, loadMock } from './bank.js';
 
 const params = new URLSearchParams(location.search);
@@ -63,22 +63,39 @@ function renderLearn(bank) {
   heading(topic.number + ' ' + topic.title);
   page.lastElementChild.append(topicLabel(topic));
   const article = node('article', '', 'lesson');
-  for (const block of topic.blocks) {
-    if (typeof block === 'string') {
-      article.append(node('p', block));
-    } else if (block.sql) {
-      const pre = node('pre');
-      pre.append(node('code', block.sql));
-      article.append(pre);
-    } else {
-      article.append(lessonTable(block));
-    }
+  const concepts = node('section', '', 'lesson-concepts');
+  concepts.append(node('h2', 'Concepts'));
+  appendLessonBlocks(concepts, topic.concepts);
+  article.append(concepts);
+
+  const examples = node('section', '', 'lesson-examples');
+  examples.append(node('h2', 'Worked examples'));
+  for (const example of topic.examples) {
+    const section = node('section', '', 'worked-example');
+    section.append(node('h3', example.title), node('p', example.question, 'example-question'));
+    appendLessonBlocks(section, example.blocks);
+    examples.append(section);
   }
+  article.append(examples);
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
   practice.append(node('h2', 'Practice this topic'));
   practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
   page.append(practice);
+}
+
+function appendLessonBlocks(section, blocks) {
+  for (const block of blocks) {
+    if (typeof block === 'string') {
+      section.append(node('p', block));
+    } else if (block.sql) {
+      const pre = node('pre');
+      pre.append(node('code', block.sql));
+      section.append(pre);
+    } else {
+      section.append(lessonTable(block));
+    }
+  }
 }
 
 function lessonTable({ title, columns, rows }) {
