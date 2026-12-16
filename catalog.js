@@ -73,7 +73,6 @@ function renderLearn(bank) {
     } else {
       article.append(lessonTable(block));
     }
-    article.append(section);
   }
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
