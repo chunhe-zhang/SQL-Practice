@@ -1,5 +1,5 @@
 import { chapters, topics } from './lessons.js?v=4';
-import { exerciseUrl, loadBank, loadMock } from './bank.js?v=2';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadMock } from './bank.js?v=3';
 
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode') || 'learn';
@@ -135,7 +135,7 @@ function exerciseList(exercises, from = {}) {
     const row = node('li');
     const item = link(exerciseUrl(exercise.id, from), '');
     const title = node('span', exercise.title);
-    if (exercise.diagram) title.append(node('small', 'ER diagram', 'exercise-type'));
+    if (exercise.diagram) title.append(node('small', formatLabels[exerciseFormat(exercise)], 'exercise-type'));
     item.append(node('span', String(exercise.id).padStart(2, '0'), 'exercise-index'), title);
     row.append(item);
     list.append(row);
@@ -148,7 +148,7 @@ function renderPractice(bank) {
   const filters = node('div', '', 'filters');
   const fields = [
     { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
-    { label: 'Question format', options: [['all', 'All formats'], ['diagram', 'ER diagram'], ['sample', 'With sample data']] }
+    { label: 'Question format', options: [['all', 'All formats'], ...Object.entries(formatLabels)] }
   ];
   const [topicsFilter, formatFilter] = fields.map(({ label, options }) => {
     const wrapper = node('label', label);
@@ -163,7 +163,7 @@ function renderPractice(bank) {
     return select;
   });
   topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
-  formatFilter.value = ['diagram', 'sample'].includes(params.get('format')) ? params.get('format') : 'all';
+  formatFilter.value = Object.hasOwn(formatLabels, params.get('format')) ? params.get('format') : 'all';
   const count = node('p', '', 'muted result-count');
   count.setAttribute('role', 'status');
   const grid = node('div');
@@ -172,7 +172,7 @@ function renderPractice(bank) {
     const topic = topics.find(item => item.id === topicsFilter.value);
     const pool = topic ? topic.practice.map(id => bank.get(id)) : [...bank.values()];
     const selection = pool.filter(exercise => formatFilter.value === 'all'
-      || Boolean(exercise.diagram) === (formatFilter.value === 'diagram'));
+      || exerciseFormat(exercise) === formatFilter.value);
     const state = new URLSearchParams({ mode: 'practice', topic: topicsFilter.value, format: formatFilter.value });
     history.replaceState(null, '', '?' + state);
     count.textContent = selection.length + (selection.length === 1 ? ' question' : ' questions');
@@ -204,8 +204,8 @@ function renderMock(bank) {
   }
   start.addEventListener('click', () => {
     const exercises = [...bank.values()];
-    const regular = exercises.filter(exercise => !exercise.diagram);
-    const diagrams = exercises.filter(exercise => exercise.diagram);
+    const regular = exercises.filter(exercise => exerciseFormat(exercise) !== 'diagram');
+    const diagrams = exercises.filter(exercise => exerciseFormat(exercise) === 'diagram');
     const picked = [pick(regular), pick(regular), pick(diagrams)].map(exercise => exercise.id);
     const ids = [pick(picked), pick(picked), pick(picked)];
     try {

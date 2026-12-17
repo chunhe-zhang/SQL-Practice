@@ -21,3 +21,14 @@ export function loadMock() {
     return null;
   }
 }
+
+export function exerciseFormat(exercise) {
+  if (!exercise.diagram) return 'sample';
+  return exercise.diagram.relationships.length ? 'diagram' : 'schema';
+}
+
+export const formatLabels = {
+  diagram: 'ER diagram',
+  schema: 'Table schema',
+  sample: 'With sample data'
+};

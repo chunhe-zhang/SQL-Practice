@@ -1,4 +1,4 @@
-import { exerciseUrl, loadBank, loadMock } from './bank.js?v=2';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadMock } from './bank.js?v=3';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -65,7 +65,9 @@ function displayExercise(exercise) {
   }
 }
 
-function diagramFigure({ id, title, tables, diagram }) {
+function diagramFigure(exercise) {
+  const { id, title, tables, diagram } = exercise;
+  const format = formatLabels[exerciseFormat(exercise)];
   const schema = tables.map(({ name, columns }) => {
     const fields = columns.map(([column, type]) =>
       column + ' ' + type + (diagram.keys[name]?.includes(column) ? ' PK' : ''));
@@ -82,7 +84,7 @@ function diagramFigure({ id, title, tables, diagram }) {
   expand.setAttribute('aria-haspopup', 'dialog');
   const label = document.createElement('span');
   label.className = 'diagram-label';
-  label.textContent = 'ER diagram';
+  label.textContent = format;
   const action = document.createElement('span');
   action.textContent = 'Expand ⤢';
   label.append(action);
@@ -92,13 +94,13 @@ function diagramFigure({ id, title, tables, diagram }) {
     figure.classList.add('schema-fallback');
     figure.textContent = description;
   });
-  image.src = './diagrams/' + id + '.svg';
+  image.src = './diagrams/' + id + '.svg?v=2';
   expand.append(label, image);
   figure.append(expand);
 
   const dialog = document.createElement('dialog');
   dialog.className = 'diagram-viewer';
-  dialog.setAttribute('aria-label', 'ER diagram for ' + title);
+  dialog.setAttribute('aria-label', format + ' for ' + title);
   const bar = document.createElement('div');
   bar.className = 'panel-head';
   const heading = document.createElement('strong');
