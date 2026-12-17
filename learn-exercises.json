@@ -3990,5 +3990,1491 @@
         ]
       ]
     ]
+  },
+  {
+    "id": 1045,
+    "title": "Unit Cost",
+    "prompt": [
+      "Each lot has a positive unit count. Show the cost per unit, rounded to two decimal places. Sort by lot_id.",
+      "Return lot_id, unit_cost."
+    ],
+    "tables": [
+      {
+        "name": "lots",
+        "columns": [
+          [
+            "lot_id",
+            "int"
+          ],
+          [
+            "cost",
+            "int"
+          ],
+          [
+            "units",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            5,
+            2
+          ],
+          [
+            2,
+            100,
+            3
+          ],
+          [
+            3,
+            0,
+            8
+          ]
+        ],
+        "test": [
+          [
+            5,
+            1,
+            8
+          ],
+          [
+            4,
+            11,
+            7
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "lot_id",
+      "unit_cost"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          2.5
+        ],
+        [
+          2,
+          33.33
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          1.57
+        ],
+        [
+          5,
+          0.13
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1046,
+    "title": "Warehouse Labels",
+    "prompt": [
+      "Strip spaces from both ends of each nonempty label, then display it in uppercase. Exclude missing and space-only labels. Keep repeated labels. Sort by bin_id.",
+      "Return bin_id, label."
+    ],
+    "tables": [
+      {
+        "name": "bins",
+        "columns": [
+          [
+            "bin_id",
+            "int"
+          ],
+          [
+            "tag",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            4,
+            " W-01 "
+          ],
+          [
+            1,
+            "W-01"
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            3,
+            "   "
+          ]
+        ],
+        "test": [
+          [
+            5,
+            "lot a "
+          ],
+          [
+            1,
+            " B2"
+          ],
+          [
+            6,
+            ""
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "bin_id",
+      "label"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "W-01"
+        ],
+        [
+          4,
+          "W-01"
+        ]
+      ],
+      [
+        [
+          1,
+          "B2"
+        ],
+        [
+          5,
+          "LOT A"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1047,
+    "title": "Days in Transit",
+    "prompt": [
+      "For each delivered shipment, return the elapsed number of calendar days from dispatch to arrival. A same-day delivery takes zero days. Sort by id.",
+      "Return id, days."
+    ],
+    "tables": [
+      {
+        "name": "shipments",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "dispatched",
+            "date"
+          ],
+          [
+            "arrived",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            2,
+            "2024-02-28",
+            "2024-03-01"
+          ],
+          [
+            1,
+            "2025-04-02",
+            "2025-04-02"
+          ],
+          [
+            3,
+            "2025-05-01",
+            null
+          ]
+        ],
+        "test": [
+          [
+            2,
+            "2025-12-31",
+            "2026-01-01"
+          ],
+          [
+            1,
+            "2025-04-30",
+            "2025-05-05"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "days"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1048,
+    "title": "Validate Station Codes",
+    "prompt": [
+      "Keep only codes made of one or more uppercase ASCII letters, a single colon and one or more digits. Return the letters as station and the digits as text, preserving leading zeros. Sort by id.",
+      "Return id, station, suffix."
+    ],
+    "tables": [
+      {
+        "name": "codes",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "code",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "NY:03"
+          ],
+          [
+            2,
+            "ab:1"
+          ],
+          [
+            3,
+            "A:"
+          ],
+          [
+            4,
+            "X:4:2"
+          ],
+          [
+            5,
+            "N:9"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "AZ:000"
+          ],
+          [
+            2,
+            "A:4X"
+          ],
+          [
+            3,
+            null
+          ],
+          [
+            4,
+            "5A:20"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "station",
+      "suffix"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "NY",
+          "03"
+        ],
+        [
+          5,
+          "N",
+          "9"
+        ]
+      ],
+      [
+        [
+          1,
+          "AZ",
+          "000"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1049,
+    "title": "Full Queue or Empty Queue",
+    "prompt": [
+      "Each row contains a scheduled capacity and an optional observed size. Display the observed size when present, even when it is zero. Otherwise use the capacity. If both are missing, use 10. Sort by id.",
+      "Return id, size."
+    ],
+    "tables": [
+      {
+        "name": "queues",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "capacity",
+            "int"
+          ],
+          [
+            "observed",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            3,
+            20,
+            null
+          ],
+          [
+            2,
+            null,
+            null
+          ],
+          [
+            1,
+            12,
+            0
+          ]
+        ],
+        "test": [
+          [
+            3,
+            0,
+            null
+          ],
+          [
+            1,
+            null,
+            5
+          ],
+          [
+            2,
+            7,
+            9
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "size"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          20
+        ]
+      ],
+      [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1050,
+    "title": "City and Region Totals",
+    "prompt": [
+      "For each region return one row per city followed by its regional subtotal. Add one grand total last. Set omitted keys to NULL. No input key is missing. Sort regions and cities alphabetically, with subtotal rows after details.",
+      "Return region, city, units."
+    ],
+    "tables": [
+      {
+        "name": "deliveries",
+        "columns": [
+          [
+            "region",
+            "text"
+          ],
+          [
+            "city",
+            "text"
+          ],
+          [
+            "qty",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "E",
+            "Ottawa",
+            3
+          ],
+          [
+            "W",
+            "Calgary",
+            2
+          ],
+          [
+            "E",
+            "Toronto",
+            1
+          ]
+        ],
+        "test": [
+          [
+            "S",
+            "Y",
+            2
+          ],
+          [
+            "S",
+            "Y",
+            4
+          ],
+          [
+            "N",
+            "X",
+            8
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "region",
+      "city",
+      "units"
+    ],
+    "expected": [
+      [
+        [
+          "E",
+          "Ottawa",
+          3
+        ],
+        [
+          "E",
+          "Toronto",
+          1
+        ],
+        [
+          "E",
+          null,
+          4
+        ],
+        [
+          "W",
+          "Calgary",
+          2
+        ],
+        [
+          "W",
+          null,
+          2
+        ],
+        [
+          null,
+          null,
+          6
+        ]
+      ],
+      [
+        [
+          "N",
+          "X",
+          8
+        ],
+        [
+          "N",
+          null,
+          8
+        ],
+        [
+          "S",
+          "Y",
+          6
+        ],
+        [
+          "S",
+          null,
+          6
+        ],
+        [
+          null,
+          null,
+          14
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1051,
+    "title": "Team Totals Beside Each Sale",
+    "prompt": [
+      "For each sale show its original amount and the sum of all sale amounts in its team. Return one row per sale in ascending id order.",
+      "Return id, amount, team_total."
+    ],
+    "tables": [
+      {
+        "name": "sales",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "team",
+            "text"
+          ],
+          [
+            "amount",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            2,
+            "A",
+            5
+          ],
+          [
+            1,
+            "A",
+            10
+          ],
+          [
+            3,
+            "B",
+            7
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "A",
+            2
+          ],
+          [
+            2,
+            "A",
+            2
+          ],
+          [
+            3,
+            "B",
+            1
+          ],
+          [
+            4,
+            "C",
+            4
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "amount",
+      "team_total"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          10,
+          15
+        ],
+        [
+          2,
+          5,
+          15
+        ],
+        [
+          3,
+          7,
+          7
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          2,
+          2,
+          4
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1052,
+    "title": "Two Occupied Price Levels",
+    "prompt": [
+      "For each bid, total the quantities at its price and at the next lower distinct price, when one exists. Bids at the same price must see the same total. Sort by id.",
+      "Return id, units."
+    ],
+    "tables": [
+      {
+        "name": "bids",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "price",
+            "int"
+          ],
+          [
+            "qty",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            5,
+            2
+          ],
+          [
+            2,
+            8,
+            1
+          ],
+          [
+            3,
+            8,
+            4
+          ],
+          [
+            4,
+            20,
+            3
+          ]
+        ],
+        "test": [
+          [
+            3,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            6
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            4,
+            8,
+            1
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "units"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      [
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1053,
+    "title": "Batch Events in Order",
+    "prompt": [
+      "For each batch, report the event just before the current one and the event two places ahead. Use the text end if there is no such later row. Keep a missing label when that later row exists. Order by batch then seq.",
+      "Return batch, seq, previous, two_ahead."
+    ],
+    "tables": [
+      {
+        "name": "events",
+        "columns": [
+          [
+            "batch",
+            "text"
+          ],
+          [
+            "seq",
+            "int"
+          ],
+          [
+            "label",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            1,
+            "x"
+          ],
+          [
+            "A",
+            2,
+            "a"
+          ],
+          [
+            "A",
+            4,
+            null
+          ],
+          [
+            "B",
+            1,
+            "z"
+          ]
+        ],
+        "test": [
+          [
+            "C",
+            1,
+            "start"
+          ],
+          [
+            "C",
+            3,
+            "stop"
+          ],
+          [
+            "C",
+            5,
+            "x"
+          ],
+          [
+            "C",
+            7,
+            "z"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "batch",
+      "seq",
+      "previous",
+      "two_ahead"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          1,
+          null,
+          null
+        ],
+        [
+          "A",
+          2,
+          "x",
+          "end"
+        ],
+        [
+          "A",
+          4,
+          "a",
+          "end"
+        ],
+        [
+          "B",
+          1,
+          null,
+          "end"
+        ]
+      ],
+      [
+        [
+          "C",
+          1,
+          null,
+          "x"
+        ],
+        [
+          "C",
+          3,
+          "start",
+          "z"
+        ],
+        [
+          "C",
+          5,
+          "stop",
+          "end"
+        ],
+        [
+          "C",
+          7,
+          "x",
+          "end"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1054,
+    "title": "Customer Spans",
+    "prompt": [
+      "Each customer has one active date range. List every active customer and calendar day, including both endpoints. Sort by id and day.",
+      "Return id, day."
+    ],
+    "tables": [
+      {
+        "name": "contracts",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "start_day",
+            "date"
+          ],
+          [
+            "end_day",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-04-30",
+            "2025-05-02"
+          ],
+          [
+            2,
+            "2025-04-30",
+            "2025-04-30"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            "2024-02-28",
+            "2024-03-01"
+          ],
+          [
+            2,
+            "2025-12-31",
+            "2026-01-01"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "day"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "2025-04-30"
+        ],
+        [
+          1,
+          "2025-05-01"
+        ],
+        [
+          1,
+          "2025-05-02"
+        ],
+        [
+          2,
+          "2025-04-30"
+        ]
+      ],
+      [
+        [
+          2,
+          "2025-12-31"
+        ],
+        [
+          2,
+          "2026-01-01"
+        ],
+        [
+          3,
+          "2024-02-28"
+        ],
+        [
+          3,
+          "2024-02-29"
+        ],
+        [
+          3,
+          "2024-03-01"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1055,
+    "title": "Unpacked Device Metadata",
+    "prompt": [
+      "For every device, show the model as text and the storage size in whole gigabytes as an integer. The payload stores the size as a string in specs under gb. Return NULL if a field is absent. Sort by id.",
+      "Return id, model, gb."
+    ],
+    "tables": [
+      {
+        "name": "devices",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "payload",
+            "jsonb"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "{\"model\":\"A\",\"specs\":{\"gb\":\"32\"}}"
+          ],
+          [
+            2,
+            "{\"model\":\"B\"}"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "{}"
+          ],
+          [
+            2,
+            "{\"model\":\"L\",\"specs\":{\"gb\":\"016\"}}"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "model",
+      "gb"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "A",
+          32
+        ],
+        [
+          2,
+          "B",
+          null
+        ]
+      ],
+      [
+        [
+          1,
+          null,
+          null
+        ],
+        [
+          2,
+          "L",
+          16
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1056,
+    "title": "Compare with All Baselines",
+    "prompt": [
+      "For each observation in the current batch, show two Boolean flags. Does its score exceed at least one baseline score? Does it exceed every baseline score? Use SQL three-valued logic, including for a missing baseline score. Sort by id.",
+      "Return id, above_any, above_all."
+    ],
+    "tables": [
+      {
+        "name": "samples",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "batch",
+            "text"
+          ],
+          [
+            "score",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "baseline",
+            3
+          ],
+          [
+            2,
+            "baseline",
+            7
+          ],
+          [
+            3,
+            "current",
+            4
+          ],
+          [
+            4,
+            "current",
+            8
+          ],
+          [
+            5,
+            "current",
+            3
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "baseline",
+            null
+          ],
+          [
+            2,
+            "baseline",
+            5
+          ],
+          [
+            4,
+            "current",
+            2
+          ],
+          [
+            3,
+            "current",
+            9
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "above_any",
+      "above_all"
+    ],
+    "expected": [
+      [
+        [
+          3,
+          true,
+          false
+        ],
+        [
+          4,
+          true,
+          true
+        ],
+        [
+          5,
+          false,
+          false
+        ]
+      ],
+      [
+        [
+          3,
+          true,
+          null
+        ],
+        [
+          4,
+          null,
+          false
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1057,
+    "title": "Mean of Shop Totals",
+    "prompt": [
+      "Sum the amounts for each shop with a sale, then report the unweighted average of those shop totals to two decimal places. Return one row.",
+      "Return mean_total."
+    ],
+    "tables": [
+      {
+        "name": "receipts",
+        "columns": [
+          [
+            "shop",
+            "text"
+          ],
+          [
+            "amount",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            5
+          ],
+          [
+            "A",
+            20
+          ],
+          [
+            "B",
+            4
+          ]
+        ],
+        "test": [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            7
+          ],
+          [
+            "C",
+            2
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "mean_total"
+    ],
+    "expected": [
+      [
+        [
+          14.5
+        ]
+      ],
+      [
+        [
+          4.33
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1058,
+    "title": "First Three Departures",
+    "prompt": [
+      "Each station has several departures at known times. Show the earliest three departure IDs per station, or all departures for a smaller station. Break time ties with the smaller id. Sort by station, departure time and id.",
+      "Return station, id."
+    ],
+    "tables": [
+      {
+        "name": "departures",
+        "columns": [
+          [
+            "station",
+            "text"
+          ],
+          [
+            "id",
+            "int"
+          ],
+          [
+            "leaves",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            5,
+            "2025-05-01 13:00"
+          ],
+          [
+            "A",
+            2,
+            "2025-05-01 11:00"
+          ],
+          [
+            "A",
+            4,
+            "2025-05-01 13:00"
+          ],
+          [
+            "A",
+            3,
+            "2025-05-01 12:00"
+          ],
+          [
+            "B",
+            7,
+            "2025-05-01 09:00"
+          ]
+        ],
+        "test": [
+          [
+            "X",
+            6,
+            "2025-05-01 10:00"
+          ],
+          [
+            "X",
+            2,
+            "2025-05-01 09:00"
+          ],
+          [
+            "X",
+            1,
+            "2025-05-01 10:00"
+          ],
+          [
+            "Y",
+            5,
+            "2025-05-01 11:00"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "station",
+      "id"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          2
+        ],
+        [
+          "A",
+          3
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "B",
+          7
+        ]
+      ],
+      [
+        [
+          "X",
+          2
+        ],
+        [
+          "X",
+          1
+        ],
+        [
+          "X",
+          6
+        ],
+        [
+          "Y",
+          5
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1059,
+    "title": "Last Valid Assignment",
+    "prompt": [
+      "For each employee return the latest nonempty team name after trimming spaces. Ignore missing or blank teams. When timestamps tie, prefer the higher change_id. Skip employees with no valid team. Sort by employee.",
+      "Return employee, team."
+    ],
+    "tables": [
+      {
+        "name": "transfers",
+        "columns": [
+          [
+            "change_id",
+            "int"
+          ],
+          [
+            "employee",
+            "int"
+          ],
+          [
+            "changed",
+            "timestamp"
+          ],
+          [
+            "team",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-06-01",
+            "A"
+          ],
+          [
+            2,
+            1,
+            "2025-06-01",
+            " B "
+          ],
+          [
+            3,
+            1,
+            "2025-06-02",
+            " "
+          ],
+          [
+            4,
+            2,
+            "2025-06-02",
+            null
+          ]
+        ],
+        "test": [
+          [
+            5,
+            3,
+            "2025-06-04",
+            "Z"
+          ],
+          [
+            6,
+            2,
+            "2025-06-01",
+            " R "
+          ],
+          [
+            7,
+            3,
+            "2025-06-01",
+            "X"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "employee",
+      "team"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "B"
+        ]
+      ],
+      [
+        [
+          2,
+          "R"
+        ],
+        [
+          3,
+          "Z"
+        ]
+      ]
+    ]
   }
 ]

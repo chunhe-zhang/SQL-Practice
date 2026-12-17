@@ -1,7 +1,10 @@
-import { chapters, topics } from './lessons.js?v=5';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=4';
+import { chapters, topics } from './lessons.js?v=6';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=5';
 
 const params = new URLSearchParams(location.search);
+// Preserve links to the former single-function lessons.
+const mergedTopics = new Map([['avg', 'sum'], ['max', 'min']]);
+if (mergedTopics.has(params.get('topic'))) params.set('topic', mergedTopics.get(params.get('topic')));
 const mode = params.get('mode') || 'learn';
 const page = document.querySelector('#page');
 

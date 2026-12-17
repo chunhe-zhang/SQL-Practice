@@ -1,4 +1,4 @@
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=4';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=5';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
