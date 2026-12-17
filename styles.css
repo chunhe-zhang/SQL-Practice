@@ -72,9 +72,17 @@ h2 { font-size: 1rem; }
 .topic-card:hover { border-color: var(--cyan); }
 .topic-card h2 { font-size: 1.08rem; line-height: 1.4; }
 .topic-card p { margin-top: .35rem; }
-.topic-title { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.topic-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .6rem; }
+.topic-title h2 { overflow-wrap: anywhere; }
+@media (max-width: 27rem) {
+  .topic-title { grid-template-columns: 1fr; justify-items: start; gap: .35rem; }
+  .topic-title .priority { grid-row: 1; }
+}
 .lesson-number { display: block; color: var(--cyan); font: .8rem var(--mono); margin-bottom: .5rem; }
 .priority { padding: .14rem .45rem; border: 1px solid #396369; border-radius: .35rem; font-size: .76rem; color: var(--cyan); }
+.priority-guide { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 0 0 1.5rem; }
+.priority-guide .priority { margin-right: .25rem; }
+.priority.standard { border-color: #866839; color: #ffcf82; }
 .priority.optional { border-color: var(--line); color: var(--muted); }
 .lesson { max-width: 53rem; }
 .lesson p { margin-block: 1rem; }

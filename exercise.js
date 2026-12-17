@@ -1,4 +1,4 @@
-import { exerciseUrl, loadBank, loadMock } from './bank.js';
+import { exerciseUrl, loadBank, loadMock } from './bank.js?v=2';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');

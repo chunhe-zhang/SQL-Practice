@@ -1,5 +1,5 @@
-import { chapters, topics } from './lessons.js?v=3';
-import { exerciseUrl, loadBank, loadMock } from './bank.js';
+import { chapters, topics } from './lessons.js?v=4';
+import { exerciseUrl, loadBank, loadMock } from './bank.js?v=2';
 
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode') || 'learn';
@@ -26,7 +26,7 @@ function heading(title, description = '') {
 }
 
 function topicLabel(topic) {
-  return node('span', topic.required ? 'DE Essential' : 'Optional', 'priority ' + (topic.required ? 'essential' : 'optional'));
+  return node('span', topic.priority, 'priority ' + topic.priority.toLowerCase());
 }
 
 function renderLearn(bank) {
@@ -35,10 +35,17 @@ function renderLearn(bank) {
   if (!topic) {
     const list = node('div', '', 'topic-list');
     if (!chapter) {
-      heading('Learn SQL for interviews', 'Worked examples in PostgreSQL with practice questions for each topic.');
+      heading('Learn SQL for interviews', 'PostgreSQL for data engineering · ' + topics.length + ' lessons with worked examples and practice.');
+      const legend = node('div', '', 'priority-guide');
+      for (const [priority, text] of [['Essential', 'Core interview skills'], ['Standard', 'Common extensions'], ['Optional', 'Specialized topics']]) {
+        const item = node('span', '', 'muted');
+        item.append(topicLabel({ priority }), ' ' + text);
+        legend.append(item);
+      }
+      page.append(legend);
       chapters.forEach((section, index) => {
         const card = link('?chapter=' + section.id, '', 'topic-card');
-        card.append(node('span', 'Chapter ' + (index + 1), 'lesson-number'));
+        card.append(node('span', 'Chapter ' + (index + 1) + ' · ' + section.parts.length + ' lessons', 'lesson-number'));
         card.append(node('h2', section.title), node('p', section.summary, 'muted'));
         list.append(card);
       });

@@ -2606,5 +2606,1434 @@
         ]
       ]
     ]
+  },
+  {
+    "id": 125,
+    "title": "Sensor Cycle Boundaries",
+    "prompt": [
+      "For every sample, report its own reading, the first and last readings of its cycle, and the second reading of that cycle. Sequence numbers are unique within each cycle. A cycle with one sample has no second reading.",
+      "Return cycle, seq, reading, opening, closing, second_reading. Sort by cycle and seq in ascending order."
+    ],
+    "columns": [
+      "cycle",
+      "seq",
+      "reading",
+      "opening",
+      "closing",
+      "second_reading"
+    ],
+    "tables": [
+      {
+        "name": "samples",
+        "columns": [
+          [
+            "cycle",
+            "int"
+          ],
+          [
+            "seq",
+            "int"
+          ],
+          [
+            "reading",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            7
+          ]
+        ],
+        "test": [
+          [
+            2,
+            6,
+            9
+          ],
+          [
+            2,
+            4,
+            3
+          ],
+          [
+            4,
+            1,
+            2
+          ],
+          [
+            4,
+            3,
+            6
+          ],
+          [
+            4,
+            2,
+            8
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "samples": [
+          "cycle",
+          "seq"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          1,
+          1,
+          8,
+          8,
+          5,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          8,
+          5,
+          1
+        ],
+        [
+          1,
+          4,
+          5,
+          8,
+          5,
+          1
+        ],
+        [
+          2,
+          1,
+          7,
+          7,
+          7,
+          null
+        ]
+      ],
+      [
+        [
+          2,
+          4,
+          3,
+          3,
+          9,
+          9
+        ],
+        [
+          2,
+          6,
+          9,
+          3,
+          9,
+          9
+        ],
+        [
+          4,
+          1,
+          2,
+          2,
+          6,
+          8
+        ],
+        [
+          4,
+          2,
+          8,
+          2,
+          6,
+          8
+        ],
+        [
+          4,
+          3,
+          6,
+          2,
+          6,
+          8
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 126,
+    "title": "Share of Freight by Port",
+    "prompt": [
+      "For each port and carrier, report total weight and the percentage of the port’s weight carried by that carrier. Round percentages to one decimal place. Return NULL for the percentage when total port weight is zero. Weights are nonnegative.",
+      "Return port, carrier, weight, pct. Sort by port and carrier in ascending order."
+    ],
+    "columns": [
+      "port",
+      "carrier",
+      "weight",
+      "pct"
+    ],
+    "tables": [
+      {
+        "name": "freight",
+        "columns": [
+          [
+            "shipment",
+            "int"
+          ],
+          [
+            "port",
+            "text"
+          ],
+          [
+            "carrier",
+            "text"
+          ],
+          [
+            "kg",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "A",
+            "X",
+            4
+          ],
+          [
+            2,
+            "A",
+            "X",
+            2
+          ],
+          [
+            3,
+            "A",
+            "Y",
+            3
+          ],
+          [
+            4,
+            "B",
+            "Y",
+            0
+          ]
+        ],
+        "test": [
+          [
+            4,
+            "C",
+            "X",
+            9
+          ],
+          [
+            6,
+            "D",
+            "X",
+            10
+          ],
+          [
+            7,
+            "D",
+            "Y",
+            0
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "freight": [
+          "shipment"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          "A",
+          "X",
+          6,
+          66.7
+        ],
+        [
+          "A",
+          "Y",
+          3,
+          33.3
+        ],
+        [
+          "B",
+          "Y",
+          0,
+          null
+        ]
+      ],
+      [
+        [
+          "C",
+          "X",
+          9,
+          100
+        ],
+        [
+          "D",
+          "X",
+          10,
+          100
+        ],
+        [
+          "D",
+          "Y",
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 127,
+    "title": "Balanced Review Batches",
+    "prompt": [
+      "Within each team, sort submissions by score descending and then id ascending. Divide this order into three consecutive batches as evenly as possible, giving any extra rows to the earliest batches. Number batches from 1. Also report the percentage of the team scoring at or below each submission’s score, rounded to one decimal place.",
+      "Return team, id, batch, pct. Sort by team and id in ascending order."
+    ],
+    "columns": [
+      "team",
+      "id",
+      "batch",
+      "pct"
+    ],
+    "tables": [
+      {
+        "name": "submissions",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "team",
+            "text"
+          ],
+          [
+            "score",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "A",
+            8
+          ],
+          [
+            2,
+            "A",
+            8
+          ],
+          [
+            3,
+            "A",
+            8
+          ],
+          [
+            4,
+            "A",
+            7
+          ],
+          [
+            5,
+            "B",
+            4
+          ]
+        ],
+        "test": [
+          [
+            6,
+            "B",
+            1
+          ],
+          [
+            5,
+            "B",
+            4
+          ],
+          [
+            2,
+            "C",
+            100
+          ],
+          [
+            3,
+            "C",
+            70
+          ],
+          [
+            4,
+            "C",
+            70
+          ],
+          [
+            1,
+            "C",
+            50
+          ],
+          [
+            9,
+            "C",
+            40
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "submissions": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          "A",
+          1,
+          1,
+          100
+        ],
+        [
+          "A",
+          2,
+          1,
+          100
+        ],
+        [
+          "A",
+          3,
+          2,
+          100
+        ],
+        [
+          "A",
+          4,
+          3,
+          25
+        ],
+        [
+          "B",
+          5,
+          1,
+          100
+        ]
+      ],
+      [
+        [
+          "B",
+          5,
+          1,
+          100
+        ],
+        [
+          "B",
+          6,
+          2,
+          50
+        ],
+        [
+          "C",
+          1,
+          2,
+          40
+        ],
+        [
+          "C",
+          2,
+          1,
+          100
+        ],
+        [
+          "C",
+          3,
+          1,
+          80
+        ],
+        [
+          "C",
+          4,
+          2,
+          80
+        ],
+        [
+          "C",
+          9,
+          3,
+          20
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 128,
+    "title": "Toronto Dispatch Dates",
+    "prompt": [
+      "Count dispatches by local calendar date in America/Toronto. Times are stored as instants. Include only dates with dispatches.",
+      "Return local_day, dispatches. Sort by local_day in ascending order."
+    ],
+    "columns": [
+      "local_day",
+      "dispatches"
+    ],
+    "tables": [
+      {
+        "name": "dispatches",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "sent_at",
+            "timestamptz"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-07-01 03:59+00"
+          ],
+          [
+            2,
+            "2025-07-01 04:00+00"
+          ],
+          [
+            3,
+            "2025-07-01 04:15+00"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "2025-01-10 04:01+00"
+          ],
+          [
+            2,
+            "2025-01-10 05:01+00"
+          ],
+          [
+            3,
+            "2025-11-02 05:30+00"
+          ],
+          [
+            4,
+            "2025-11-02 06:30+00"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "dispatches": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          "2025-06-30",
+          1
+        ],
+        [
+          "2025-07-01",
+          2
+        ]
+      ],
+      [
+        [
+          "2025-01-09",
+          1
+        ],
+        [
+          "2025-01-10",
+          1
+        ],
+        [
+          "2025-11-02",
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 129,
+    "title": "Continuous Machine Downtime",
+    "prompt": [
+      "For each machine, merge all overlapping or touching downtime intervals into maximal continuous intervals. Start and end are integer minutes and each end is strictly after its start.",
+      "Return machine, start_min, end_min. Sort by machine and start_min in ascending order."
+    ],
+    "columns": [
+      "machine",
+      "start_min",
+      "end_min"
+    ],
+    "tables": [
+      {
+        "name": "downtime",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "machine",
+            "int"
+          ],
+          [
+            "start_min",
+            "int"
+          ],
+          [
+            "end_min",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            2,
+            10
+          ],
+          [
+            2,
+            1,
+            4,
+            6
+          ],
+          [
+            3,
+            1,
+            9,
+            11
+          ],
+          [
+            4,
+            1,
+            13,
+            14
+          ],
+          [
+            5,
+            2,
+            1,
+            3
+          ]
+        ],
+        "test": [
+          [
+            1,
+            2,
+            1,
+            5
+          ],
+          [
+            2,
+            2,
+            5,
+            10
+          ],
+          [
+            3,
+            2,
+            1,
+            4
+          ],
+          [
+            4,
+            2,
+            12,
+            14
+          ],
+          [
+            5,
+            3,
+            10,
+            15
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "downtime": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          1,
+          2,
+          11
+        ],
+        [
+          1,
+          13,
+          14
+        ],
+        [
+          2,
+          1,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          10
+        ],
+        [
+          2,
+          12,
+          14
+        ],
+        [
+          3,
+          10,
+          15
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 130,
+    "title": "Trailing Weekly Readers",
+    "prompt": [
+      "On each distinct day with activity, count unique readers on that date and unique readers in the seven calendar days ending on that date, inclusive. A reader can have several sessions per day.",
+      "Return day, daily, weekly. Sort by day in ascending order."
+    ],
+    "columns": [
+      "day",
+      "daily",
+      "weekly"
+    ],
+    "tables": [
+      {
+        "name": "sessions",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "reader",
+            "int"
+          ],
+          [
+            "day",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "2025-02-01"
+          ],
+          [
+            2,
+            1,
+            "2025-02-01"
+          ],
+          [
+            3,
+            2,
+            "2025-02-07"
+          ],
+          [
+            4,
+            2,
+            "2025-02-08"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            3,
+            "2024-12-31"
+          ],
+          [
+            2,
+            3,
+            "2025-01-01"
+          ],
+          [
+            3,
+            1,
+            "2025-01-01"
+          ],
+          [
+            4,
+            2,
+            "2025-01-09"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "sessions": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          "2025-02-01",
+          1,
+          1
+        ],
+        [
+          "2025-02-07",
+          1,
+          2
+        ],
+        [
+          "2025-02-08",
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          "2024-12-31",
+          1,
+          1
+        ],
+        [
+          "2025-01-01",
+          2,
+          2
+        ],
+        [
+          "2025-01-09",
+          1,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 131,
+    "title": "Allocate a Discount in Cents",
+    "prompt": [
+      "Each sale has a 17-cent discount to distribute in proportion to positive line prices. Each line receives the integer part of its exact quota. Assign remaining cents one per line in order of decreasing fractional remainder, breaking ties by smaller line number.",
+      "Return sale, line, discount_cents. Sort by sale and line in ascending order."
+    ],
+    "columns": [
+      "sale",
+      "line",
+      "discount_cents"
+    ],
+    "tables": [
+      {
+        "name": "sale_lines",
+        "columns": [
+          [
+            "sale",
+            "int"
+          ],
+          [
+            "line",
+            "int"
+          ],
+          [
+            "price",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            10
+          ],
+          [
+            1,
+            2,
+            10
+          ],
+          [
+            1,
+            3,
+            10
+          ],
+          [
+            2,
+            1,
+            100
+          ]
+        ],
+        "test": [
+          [
+            2,
+            2,
+            80
+          ],
+          [
+            2,
+            1,
+            20
+          ],
+          [
+            3,
+            1,
+            25
+          ],
+          [
+            3,
+            2,
+            75
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "sale_lines": [
+          "sale",
+          "line"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          1,
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          2,
+          1,
+          17
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          2,
+          2,
+          14
+        ],
+        [
+          3,
+          1,
+          4
+        ],
+        [
+          3,
+          2,
+          13
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 132,
+    "title": "Nested Package Weights",
+    "prompt": [
+      "Every manifest is a JSON object with a packages array. Each element has an integer grams field and a boolean fragile field. For every shipment, return the number of fragile packages and their total weight in grams. Both measures are zero if none qualify.",
+      "Return id, fragile_count, fragile_grams. Sort by id in ascending order."
+    ],
+    "columns": [
+      "id",
+      "fragile_count",
+      "fragile_grams"
+    ],
+    "tables": [
+      {
+        "name": "shipments",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "manifest",
+            "jsonb"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "{\"packages\":[{\"grams\":12,\"fragile\":true},{\"grams\":10,\"fragile\":false}]}"
+          ],
+          [
+            2,
+            "{\"packages\":[]}"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            "{\"packages\":[{\"grams\":7,\"fragile\":true},{\"grams\":7,\"fragile\":true}]}"
+          ],
+          [
+            4,
+            "{\"packages\":[{\"grams\":9,\"fragile\":false}]}"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "shipments": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          1,
+          1,
+          12
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          2,
+          14
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 133,
+    "title": "Regional Totals and Unknown Regions",
+    "prompt": [
+      "Report total units per region, including any unknown region, followed by a grand total with a NULL region. Mark the grand total with is_total = 1 and every other row with 0.",
+      "Return region, is_total, units. Sort by is_total and then region in ascending order with NULL last."
+    ],
+    "columns": [
+      "region",
+      "is_total",
+      "units"
+    ],
+    "tables": [
+      {
+        "name": "shipments",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "region",
+            "text"
+          ],
+          [
+            "units",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "A",
+            4
+          ],
+          [
+            2,
+            null,
+            5
+          ],
+          [
+            3,
+            "A",
+            1
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "E",
+            3
+          ],
+          [
+            2,
+            "B",
+            4
+          ],
+          [
+            3,
+            "E",
+            -1
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "shipments": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          "A",
+          0,
+          5
+        ],
+        [
+          null,
+          0,
+          5
+        ],
+        [
+          null,
+          1,
+          10
+        ]
+      ],
+      [
+        [
+          "B",
+          0,
+          4
+        ],
+        [
+          "E",
+          0,
+          2
+        ],
+        [
+          null,
+          1,
+          6
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 134,
+    "title": "Three-Day Sensor Baselines",
+    "prompt": [
+      "For each recorded day of each sensor, use that day and the preceding two calendar days. Return the mean reading rounded to two decimals only if all three dates have a non-NULL reading. Return NULL otherwise. Each sensor has at most one row per date.",
+      "Return sensor, day, baseline. Sort by sensor and day in ascending order."
+    ],
+    "columns": [
+      "sensor",
+      "day",
+      "baseline"
+    ],
+    "tables": [
+      {
+        "name": "readings",
+        "columns": [
+          [
+            "sensor",
+            "int"
+          ],
+          [
+            "day",
+            "date"
+          ],
+          [
+            "reading",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-01-01",
+            1
+          ],
+          [
+            1,
+            "2025-01-02",
+            2
+          ],
+          [
+            1,
+            "2025-01-03",
+            5
+          ],
+          [
+            1,
+            "2025-01-05",
+            9
+          ]
+        ],
+        "test": [
+          [
+            2,
+            "2025-03-01",
+            null
+          ],
+          [
+            2,
+            "2025-03-02",
+            5
+          ],
+          [
+            2,
+            "2025-03-03",
+            5
+          ],
+          [
+            2,
+            "2025-03-04",
+            2
+          ],
+          [
+            1,
+            "2025-03-04",
+            7
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "readings": [
+          "sensor",
+          "day"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          1,
+          "2025-01-01",
+          null
+        ],
+        [
+          1,
+          "2025-01-02",
+          null
+        ],
+        [
+          1,
+          "2025-01-03",
+          2.67
+        ],
+        [
+          1,
+          "2025-01-05",
+          null
+        ]
+      ],
+      [
+        [
+          1,
+          "2025-03-04",
+          null
+        ],
+        [
+          2,
+          "2025-03-01",
+          null
+        ],
+        [
+          2,
+          "2025-03-02",
+          null
+        ],
+        [
+          2,
+          "2025-03-03",
+          null
+        ],
+        [
+          2,
+          "2025-03-04",
+          4
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 135,
+    "title": "Unique Delivery Stops",
+    "prompt": [
+      "Return each combination of route and destination visited on a completed delivery exactly once. Multiple deliveries to a missing destination count as one combination within a route. A completed delivery has status 'done'.",
+      "Return route, destination. Sort by route and then destination in ascending order with NULL last."
+    ],
+    "columns": [
+      "route",
+      "destination"
+    ],
+    "tables": [
+      {
+        "name": "deliveries",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "route",
+            "int"
+          ],
+          [
+            "destination",
+            "text"
+          ],
+          [
+            "status",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "A",
+            "done"
+          ],
+          [
+            2,
+            1,
+            "A",
+            "done"
+          ],
+          [
+            3,
+            1,
+            "B",
+            "pending"
+          ],
+          [
+            4,
+            2,
+            "A",
+            "done"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            2,
+            null,
+            "done"
+          ],
+          [
+            2,
+            2,
+            null,
+            "done"
+          ],
+          [
+            3,
+            2,
+            "X",
+            "done"
+          ],
+          [
+            4,
+            1,
+            null,
+            "done"
+          ]
+        ]
+      }
+    ],
+    "diagram": {
+      "keys": {
+        "deliveries": [
+          "id"
+        ]
+      },
+      "relationships": []
+    },
+    "expected": [
+      [
+        [
+          1,
+          "A"
+        ],
+        [
+          2,
+          "A"
+        ]
+      ],
+      [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          "X"
+        ],
+        [
+          2,
+          null
+        ]
+      ]
+    ]
   }
 ]

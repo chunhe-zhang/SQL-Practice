@@ -5,7 +5,7 @@ async function readBank(file) {
 }
 
 export async function loadBank() {
-  const banks = await Promise.all([readBank('./exercises.json'), readBank('./schema-exercises.json')]);
+  const banks = await Promise.all([readBank('./exercises.json'), readBank('./schema-exercises.json?v=2')]);
   return banks.flat();
 }
 
