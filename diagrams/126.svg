@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="258" viewBox="0 0 560 258" role="img" aria-labelledby="title">
+<title id="title">A freight shipment has a port, a carrier and a weight in kilograms.</title>
+<defs>
+  <pattern id="paper" patternUnits="userSpaceOnUse" width="16" height="16">
+    <circle cx="8" cy="8" r=".9" fill="#30444e" opacity=".64"/>
+  </pattern>
+  <linearGradient id="jade"><stop stop-color="#16434a"/><stop offset="1" stop-color="#103137"/></linearGradient>
+  <g id="entity">
+    <rect x="-88" y="-25" width="176" height="50" fill="url(#jade)" stroke="#65daca" stroke-width="1.6" rx="5"/>
+  </g>
+  <ellipse id="attribute" rx="86" ry="34" fill="#191e33" stroke="#998cde" stroke-width="1.45"/>
+  <ellipse id="key" rx="86" ry="34" fill="#28251f" stroke="#e2b663" stroke-width="1.45"/>
+  <style>
+    .links {fill:none;stroke:#79a6b6;stroke-width:1.8;stroke-linecap:round}
+    .entityName,.attributeName,.keyName,.attributeType {text-anchor:middle}
+    .entityName {font-size:18px;font-weight:700;fill:#96f8e5}
+    .attributeName,.keyName {font-size:16px;font-weight:600}
+    .keyName {fill:#ffda90;text-decoration:underline}
+    .attributeType {font:14px 'Segoe UI',Arial,sans-serif;fill:#bfccdd}
+  </style>
+</defs>
+<style>
+  text { font: 15.5px 'Segoe UI',Arial,sans-serif; fill:#eef4f8 }
+</style>
+<rect width="100%" height="100%" fill="#0c141a"/>
+<rect width="100%" height="100%" fill="url(#paper)"/>
+<path class="links" d="M126 53L434 205M126 205L434 53"/>
+<use xlink:href="#entity" x="280" y="129"/><text class="entityName" x="280" y="135">freight</text>
+<g transform="translate(126 53)"><use xlink:href="#key"/><text class="keyName" y="-3">shipment</text><text class="attributeType" y="18">int · PK</text></g>
+<g transform="translate(434 53)"><use xlink:href="#attribute"/><text class="attributeName" y="-3">kg</text><text class="attributeType" y="18">int</text></g>
+<g transform="translate(126 205)"><use xlink:href="#attribute"/><text class="attributeName" y="-3">port</text><text class="attributeType" y="18">text</text></g>
+<g transform="translate(434 205)"><use xlink:href="#attribute"/><text class="attributeName" y="-3">carrier</text><text class="attributeType" y="18">text</text></g>
+</svg>

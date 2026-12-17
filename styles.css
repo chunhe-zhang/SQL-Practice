@@ -117,13 +117,48 @@ h2 { font-size: 1rem; }
 .filters select { max-width: 100%; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: .55rem; font: inherit; }
 .result-count { margin-block: .8rem; }
 .exercise-type { display: block; color: var(--muted); font-size: .76rem; margin-top: .25rem; font-weight: 400; }
-.er-diagram { margin-top: 1.5rem; background: var(--panel); }
-.er-diagram svg { display: block; font: 13px var(--mono); }
-.entity-box { fill: #14232a; stroke: #42737b; }
-.entity-divider, .entity-edge { fill: none; stroke: #5b9aa2; }
-.entity-title { fill: var(--cyan); font-weight: 700; }
-.entity-column { fill: var(--text); }
-.entity-key { fill: #91e8ee; font-size: 11px; }
+.er-diagram { margin: 1.4rem 0 0; }
+.er-diagram > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: #0c141a;
+  cursor: zoom-in;
+}
+.er-diagram > button:hover { border-color: #519da9; }
+.diagram-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem .85rem;
+  background: #111c22;
+  border-bottom: 1px solid #223540;
+  font-size: .84rem;
+  font-weight: 600;
+  color: #c7d9e2;
+}
+.diagram-label span { color: var(--cyan); }
+.er-diagram img { display: block; width: 100%; height: auto; }
+.diagram-viewer {
+  color: var(--text);
+  background: #0c141a;
+  border: 1px solid #395765;
+  border-radius: .75rem;
+  padding: 0;
+  width: min(66rem, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+}
+.diagram-viewer::backdrop { background: rgb(0 5 9 / .82); }
+.diagram-viewer .panel-head { padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+.diagram-viewer strong { flex: 1; }
+.diagram-viewer button { padding: .25rem .75rem; font-size: .9rem; }
+.diagram-viewport { overflow: auto; max-height: 75dvh; }
+.diagram-viewport img { min-width: 38rem; }
+.schema-fallback { font: .95rem/1.75 var(--mono); overflow-wrap: anywhere; }
 .exercise-list {
   --accent: #72e5f2;
   display: grid;

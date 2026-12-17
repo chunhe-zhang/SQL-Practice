@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="196" viewBox="0 0 560 196" role="img" aria-labelledby="title">
+<title id="title">A store can issue zero or more receipts. Each receipt refers to one store.</title>
+<defs>
+  <pattern id="paper" patternUnits="userSpaceOnUse" width="16" height="16">
+    <circle cx="8" cy="8" r=".9" fill="#30444e" opacity=".64"/>
+  </pattern>
+  <linearGradient id="jade"><stop stop-color="#16434a"/><stop offset="1" stop-color="#103137"/></linearGradient>
+  <linearGradient id="iris"><stop stop-color="#343258"/><stop offset="1" stop-color="#252640"/></linearGradient>
+  <g id="grid" fill="none" stroke="currentColor" stroke-width="1.6">
+    <rect width="16" height="15" rx="2.5"/><path d="M0 5h16M5 5v10M0 10h16"/>
+  </g>
+  <g id="pk"><rect x="0" y="-10" width="26" height="19" fill="#493821" rx="5"/><text x="13" y="4" class="tag" fill="#ffd581">PK</text></g>
+  <g id="fk"><rect x="0" y="-10" width="26" height="19" fill="#143e47" rx="5"/><text x="13" y="4" class="tag" fill="#7de9ef">FK</text></g>
+  <g id="one" class="wire"><path d="M0 0h26M8-8V8M14-8V8"/></g>
+  <g id="many" class="wire"><path d="M0 0h28M0-9L13 0 0 9"/><circle cx="21" cy="0" r="5" fill="#0c141a"/></g>
+  <g id="parent"><rect class="panel" width="212" height="76" rx="10"/>
+    <path fill="url(#jade)" d="M1 40V11Q1 1 11 1H201Q211 1 211 11V40Z"/>
+    <use xlink:href="#grid" x="13" y="13"/></g>
+  <g id="titleB"><path fill="url(#iris)" d="M1 40V11Q1 1 11 1H209Q219 1 219 11V40Z"/>
+    <use xlink:href="#grid" x="13" y="13"/></g>
+  <g id="child"><rect class="panel" width="220" height="148" rx="10"/>
+    <use xlink:href="#titleB"/><path class="rule" d="M0 76h220M0 112h220"/></g>
+  <g id="one-many">
+    <path class="wire" d="M253 0H297"/><use xlink:href="#one" x="228"/>
+    <use xlink:href="#many" transform="translate(324 0) scale(-1 1)"/>
+    <text class="count" x="240" y="26">1</text><text class="count" x="307" y="26">0..*</text>
+  </g>
+</defs>
+<style>
+  text { font: 15.5px 'Segoe UI',Arial,sans-serif; fill:#eef4f8 }
+  .name { font-weight:700; font-size:17px; fill:currentColor }
+  .tag { text-anchor:middle; font:bold 12px Arial,sans-serif; fill:inherit }
+  #pk {fill:#ffd581} #fk {fill:#7de9ef}
+  .type { text-anchor:end; fill:#abc0cf; font:14px 'Segoe UI',Arial,sans-serif }
+  .left {color:#86f0df} .right {color:#c8bdff} .middle {color:#91ceff}
+  .panel { fill:#111e27; stroke:currentColor; stroke-opacity:.56; stroke-width:1.2 }
+  .rule { fill:none; stroke:#2a3d49 }
+  .wire,.logical { fill:none; stroke:#87d8dd; stroke-width:1.9; stroke-linejoin:round }
+  .logical {stroke-dasharray:5 4}
+  .verb,.count { text-anchor:middle; font-size:14px; fill:#cde4ed; font-weight:600 }
+  .count { fill:#88dbe1; font-size:13px }
+</style>
+<rect width="100%" height="100%" fill="#0c141a"/>
+<rect width="100%" height="100%" fill="url(#paper)"/>
+<g class="left" transform="translate(16 60)">
+  <use xlink:href="#parent"/><text class="name" x="39" y="26">stores</text>
+  <text x="13" y="63">store_id</text><use xlink:href="#pk" x="84" y="58"/><text class="type" x="199" y="63">int</text>
+</g>
+<g class="right" transform="translate(324 24)">
+  <use xlink:href="#child"/><text class="name" x="39" y="26">receipts</text>
+  <text x="13" y="63">receipt_id</text><use xlink:href="#pk" x="97" y="58"/><text class="type" x="207" y="63">int</text>
+  <text x="13" y="99">store_id</text><use xlink:href="#fk" x="84" y="94"/><text class="type" x="207" y="99">int</text>
+  <text x="13" y="135">received_day</text><text class="type" x="207" y="135">date</text>
+</g>
+<use xlink:href="#one-many" y="118"/>
+<text class="verb" x="276" y="99">issues</text>
+</svg>

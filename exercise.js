@@ -42,7 +42,7 @@ function displayExercise(exercise) {
     question.append(p);
   }
   if (exercise.diagram) {
-    question.append(renderDiagram(exercise));
+    question.append(diagramFigure(exercise));
     return;
   }
   for (const { name, columns, sample } of exercise.tables) {
@@ -65,67 +65,60 @@ function displayExercise(exercise) {
   }
 }
 
-function renderDiagram({ tables, diagram }) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const card = 235;
-  const gap = 24;
-  const columnHeight = 24;
-  const padding = 16;
-  const bottom = padding + 39 + Math.max(...tables.map(table => table.columns.length)) * columnHeight;
-  const height = bottom + 34 + diagram.relationships.length * 43;
-  const width = padding * 2 + tables.length * card + (tables.length - 1) * gap;
-  const positions = new Map();
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-  svg.setAttribute('width', width);
-  svg.setAttribute('height', height);
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-labelledby', 'erd-title erd-description');
-  function add(tag, attributes, value = '') {
-    const shape = document.createElementNS(ns, tag);
-    for (const [key, setting] of Object.entries(attributes)) shape.setAttribute(key, setting);
-    if (value) shape.textContent = value;
-    svg.append(shape);
-  }
-  add('title', { id: 'erd-title' }, 'Entity relationship diagram');
-  const schemas = tables.map(({ name, columns }) => name + ': ' + columns.map(([column, type]) => column + ' ' + type).join(', '));
-  const relationships = diagram.relationships.map(([a, countA, b, countB, key]) =>
-    countA + ' ' + a + ' to ' + countB + ' ' + b + ' by ' + key);
-  add('desc', { id: 'erd-description' }, [...schemas, ...relationships].join('. '));
-  tables.forEach(({ name, columns }, index) => {
-    const x = padding + index * (card + gap);
-    const h = 38 + columns.length * columnHeight;
-    positions.set(name, { mid: x + card / 2, bottom: padding + h });
-    add('rect', { x, y: padding, width: card, height: h, rx: 7, class: 'entity-box' });
-    add('text', { x: x + 12, y: padding + 24, class: 'entity-title' }, name);
-    add('line', { x1: x, y1: padding + 36, x2: x + card, y2: padding + 36, class: 'entity-divider' });
-    columns.forEach(([column, type], i) => {
-      const y = padding + 55 + i * columnHeight;
-      add('text', { x: x + 12, y, class: 'entity-column' }, column + '  ' + type);
-      if (diagram.keys[name]?.includes(column)) {
-        add('text', { x: x + card - 12, y, 'text-anchor': 'end', class: 'entity-key' }, 'PK');
-      }
-    });
+function diagramFigure({ id, title, tables, diagram }) {
+  const schema = tables.map(({ name, columns }) => {
+    const fields = columns.map(([column, type]) =>
+      column + ' ' + type + (diagram.keys[name]?.includes(column) ? ' PK' : ''));
+    return name + ' (' + fields.join(', ') + ')';
   });
-  diagram.relationships.forEach(([first, firstCount, last, lastCount, label], index) => {
-    const a = positions.get(first);
-    const b = positions.get(last);
-    const offsets = first === last ? [-64, 64] : [index * 12 - 6, index * 12 - 6];
-    const start = a.mid + offsets[0];
-    const end = b.mid + offsets[1];
-    const y = bottom + 33 + index * 43;
-    add('path', { d: 'M ' + start + ' ' + a.bottom + ' V ' + y + ' H ' + end + ' V ' + b.bottom, class: 'entity-edge' });
-    add('text', { x: start + 7, y: a.bottom + 17, class: 'entity-key' }, firstCount);
-    add('text', { x: end - 7, y: b.bottom + 17, 'text-anchor': 'end', class: 'entity-key' }, lastCount);
-    add('text', { x: (start + end) / 2, y: y + 18, 'text-anchor': 'middle', class: 'entity-column' }, label);
+  const links = diagram.relationships.map(([a, n, b, m, match]) =>
+    a + ' ' + n + ' to ' + b + ' ' + m + ' by ' + match);
+  const description = [...schema, ...links].join('. ');
+
+  const figure = document.createElement('figure');
+  figure.className = 'er-diagram';
+  const expand = document.createElement('button');
+  expand.type = 'button';
+  expand.setAttribute('aria-haspopup', 'dialog');
+  const label = document.createElement('span');
+  label.className = 'diagram-label';
+  label.textContent = 'ER diagram';
+  const action = document.createElement('span');
+  action.textContent = 'Expand ⤢';
+  label.append(action);
+  const image = new Image();
+  image.alt = description;
+  image.addEventListener('error', () => {
+    figure.classList.add('schema-fallback');
+    figure.textContent = description;
   });
-  const diagramWrap = document.createElement('div');
-  diagramWrap.className = 'table-wrap er-diagram';
-  diagramWrap.tabIndex = 0;
-  diagramWrap.setAttribute('role', 'region');
-  diagramWrap.setAttribute('aria-label', 'Entity relationship diagram');
-  diagramWrap.append(svg);
-  return diagramWrap;
+  image.src = './diagrams/' + id + '.svg';
+  expand.append(label, image);
+  figure.append(expand);
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'diagram-viewer';
+  dialog.setAttribute('aria-label', 'ER diagram for ' + title);
+  const bar = document.createElement('div');
+  bar.className = 'panel-head';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Close ×';
+  bar.append(heading, close);
+  const viewport = document.createElement('div');
+  viewport.className = 'diagram-viewport';
+  viewport.tabIndex = 0;
+  viewport.append(image.cloneNode());
+  dialog.append(bar, viewport);
+  figure.append(dialog);
+  expand.addEventListener('click', () => dialog.showModal());
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  return figure;
 }
 
 function configureNavigation(params, exercise) {
