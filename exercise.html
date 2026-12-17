@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#080a0b">
   <title>SQL Practice</title>
   <link rel="stylesheet" href="./styles.css?v=10">
-  <script type="module" src="./exercise.js?v=9"></script>
+  <link rel="stylesheet" href="./editor/editor.css?v=1">
+  <link rel="modulepreload" href="./editor/sql-editor.js?v=1">
+  <script type="module" src="./exercise.js?v=10"></script>
 </head>
 <body>
   <header>
@@ -26,10 +28,23 @@
       <section class="panel" aria-labelledby="editor-title">
         <form class="editor" id="query-form">
           <div class="panel-head">
-            <h2 id="editor-title"><label for="query">SQL editor</label></h2>
-            <span class="muted">PostgreSQL</span>
+            <h2 id="editor-title">SQL editor</h2>
+            <div class="editor-tools">
+              <span class="muted">PostgreSQL</span>
+              <button type="button" id="maximize" title="Expand editor" aria-label="Expand editor" aria-pressed="false">
+                <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/>
+                </svg>
+              </button>
+            </div>
           </div>
-          <textarea id="query" placeholder="Write your query here" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+          <div class="code-pane">
+            <textarea aria-labelledby="editor-title" id="query" placeholder="Write your query here" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+          </div>
+          <div id="editor-meta" hidden>
+            <span id="editor-keys">Tab to complete or indent · Ctrl+/ to comment</span>
+            <span id="cursor-position"></span>
+          </div>
           <div class="actions">
             <button type="submit" value="run" aria-keyshortcuts="Control+Enter Meta+Enter">Run</button>
             <button type="submit" value="check" class="primary">Submit</button>

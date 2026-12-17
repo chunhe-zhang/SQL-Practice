@@ -4,7 +4,53 @@ const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
 const status = document.querySelector('#status');
 const output = document.querySelector('#result');
-const [runButton, checkButton] = form.querySelectorAll('button');
+const [runButton, checkButton] = form.querySelectorAll('button[type=submit]');
+let codeView;
+
+function focusQuery() {
+  (codeView || editor).focus();
+}
+
+async function setupEditor(exercise) {
+  const panel = form.closest('.panel');
+  const expand = document.querySelector('#maximize');
+  const apple = /Mac|iPhone|iPad/.test(navigator.platform);
+  const shortcut = apple ? '⌘' : 'Ctrl+';
+  const action = exercise.diagram ? checkButton : runButton;
+  action.title = shortcut + 'Enter';
+  action.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
+  const hotkey = document.createElement('kbd');
+  hotkey.textContent = shortcut + 'Enter';
+  action.append(hotkey);
+  function resize(expanded) {
+    panel.classList.toggle('expanded', expanded);
+    document.querySelector('header').inert = expanded;
+    document.querySelector('.prompt').inert = expanded;
+    expand.setAttribute('aria-pressed', String(expanded));
+    expand.title = expanded ? 'Restore editor (Esc)' : 'Expand editor';
+    expand.setAttribute('aria-label', expand.title);
+    expand.querySelector('path').setAttribute('d', expanded
+      ? 'M3 8h5V3m4 0v5h5M3 12h5v5m4 0v-5h5'
+      : 'M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5');
+    focusQuery();
+    codeView?.requestMeasure();
+  }
+  expand.addEventListener('click', () => resize(!panel.classList.contains('expanded')));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.defaultPrevented && panel.classList.contains('expanded')) resize(false);
+  });
+  // Keep the textarea usable if the optional editor bundle fails to load.
+  try {
+    const { mount } = await import('./editor/sql-editor.js?v=1');
+    codeView = mount(editor, exercise.tables, document.querySelector('#cursor-position'), () => {
+      if (!action.disabled) form.requestSubmit(action);
+    });
+    document.querySelector('#editor-keys').textContent = 'Tab to complete or indent · ' + shortcut + '/ to comment';
+    document.querySelector('#editor-meta').hidden = false;
+  } catch (error) {
+    console.warn('Using the plain SQL editor.', error);
+  }
+}
 
 function makeTable(columns, rows, label) {
   const wrap = document.createElement('div');
@@ -254,7 +300,7 @@ async function submit(event, exercise, progressKey) {
   output.replaceChildren();
   if (!query) {
     setStatus('Enter a SQL query first.', 'error');
-    editor.focus();
+    focusQuery();
     return;
   }
 
@@ -319,6 +365,7 @@ async function initialize() {
     });
     loading.remove();
     document.querySelector('#exercise').hidden = false;
+    setupEditor(exercise);
   } catch (error) {
     loading.textContent = error.message;
   }
