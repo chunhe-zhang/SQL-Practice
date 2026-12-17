@@ -216,6 +216,7 @@ function configureNavigation(params, exercise) {
     const practice = new URLSearchParams({ mode: 'practice' });
     if (params.has('practice')) practice.set('topic', params.get('practice'));
     if (params.has('format')) practice.set('format', params.get('format'));
+    for (const key of ['q', 'status']) if (params.has(key)) practice.set(key, params.get(key));
     back.href = './?' + practice;
     back.textContent = '← Practice';
   }
