@@ -1,47 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="212" viewBox="0 0 560 212" role="img" aria-labelledby="title">
-<title id="title">An employee reports to zero or one manager. A manager may have any number of direct reports. Both roles refer to employees.</title>
-<defs>
-  <pattern id="paper" patternUnits="userSpaceOnUse" width="16" height="16">
-    <circle cx="8" cy="8" r=".9" fill="#30444e" opacity=".64"/>
-  </pattern>
-  <linearGradient id="jade"><stop stop-color="#16434a"/><stop offset="1" stop-color="#103137"/></linearGradient>
-  <g id="grid" fill="none" stroke="currentColor" stroke-width="1.6">
-    <rect width="16" height="15" rx="2.5"/><path d="M0 5h16M5 5v10M0 10h16"/>
-  </g>
-  <g id="pk"><rect x="0" y="-10" width="26" height="19" fill="#493821" rx="5"/><text x="13" y="4" class="tag" fill="#ffd581">PK</text></g>
-  <g id="fk"><rect x="0" y="-10" width="26" height="19" fill="#143e47" rx="5"/><text x="13" y="4" class="tag" fill="#7de9ef">FK</text></g>
-  <g id="maybe" class="wire"><path d="M0 0h26M8-8V8"/><circle cx="19" cy="0" r="5" fill="#0c141a"/></g>
-  <g id="many" class="wire"><path d="M0 0h28M0-9L13 0 0 9"/><circle cx="21" cy="0" r="5" fill="#0c141a"/></g>
-</defs>
-<style>
-  text { font: 15.5px 'Segoe UI',Arial,sans-serif; fill:#eef4f8 }
-  .name { font-weight:700; font-size:17px; fill:currentColor }
-  .tag { text-anchor:middle; font:bold 12px Arial,sans-serif; fill:inherit }
-  #pk {fill:#ffd581} #fk {fill:#7de9ef}
-  .type { text-anchor:end; fill:#abc0cf; font:14px 'Segoe UI',Arial,sans-serif }
-  .left {color:#86f0df} .right {color:#c8bdff} .middle {color:#91ceff}
-  .panel { fill:#111e27; stroke:currentColor; stroke-opacity:.56; stroke-width:1.2 }
-  .rule { fill:none; stroke:#2a3d49 }
-  .wire,.logical { fill:none; stroke:#87d8dd; stroke-width:1.9; stroke-linejoin:round }
-  .logical {stroke-dasharray:5 4}
-  .verb,.count { text-anchor:middle; font-size:14px; fill:#cde4ed; font-weight:600 }
-  .count { fill:#88dbe1; font-size:13px }
-</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 891 420" width="891" height="420" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Roll Up an Organization Subtree</title><desc id="desc">employees.department_id works in departments.department_id. employees.title_id holds role job_titles.title_id. departments.office_id based in offices.office_id. employees.manager_id reports to employees.employee_id</desc>
 <rect width="100%" height="100%" fill="#0c141a"/>
-<rect width="100%" height="100%" fill="url(#paper)"/>
-<g class="left" transform="translate(30 48)">
-  <rect class="panel" width="248" height="112" rx="10"/>
-  <path fill="url(#jade)" d="M1 40V11Q1 1 11 1H237Q247 1 247 11V40Z"/>
-  <use xlink:href="#grid" x="13" y="13"/><text class="name" x="39" y="26">employees</text>
-  <path class="rule" d="M0 76h248"/>
-  <text x="13" y="63">employee_id</text><use xlink:href="#pk" x="118" y="58"/><text class="type" x="235" y="63">int</text>
-  <text x="13" y="99">manager_id</text><use xlink:href="#fk" x="118" y="94"/><text class="type" x="235" y="99">int</text>
+<g transform="translate(126 22)"><rect width="286" height="179" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#123738"/><rect width="286" height="179" fill="none" rx="10" stroke="#5fe1d1" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#5fe1d1" font-size="20" font-weight="700" text-anchor="start" >employees</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >employee_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >manager_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >department_id</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="118" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="132.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 145H285" stroke="#29404e"/>
+<text x="14" y="168" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >title_id</text>
+<text x="273" y="167.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="152" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="166.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
 </g>
-<use xlink:href="#maybe" x="278" y="106"/>
-<use xlink:href="#many" x="278" y="142"/>
-<path class="wire" d="M303 106H474Q490 106 490 122V126Q490 142 474 142H305"/>
-<text class="verb" x="393" y="85">manager</text>
-<text class="count" x="302" y="85">0..1</text>
-<text class="verb" x="394" y="170">direct reports</text>
-<text class="count" x="302" y="170">0..*</text>
+<g transform="translate(551 90)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#23334d"/><rect width="286" height="145" fill="none" rx="10" stroke="#9cc5ff" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#9cc5ff" font-size="20" font-weight="700" text-anchor="start" >departments</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >department_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >office_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >name</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(126 253)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#292643"/><rect width="286" height="111" fill="none" rx="10" stroke="#c4b2fa" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#c4b2fa" font-size="20" font-weight="700" text-anchor="start" >job_titles</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >title_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >title</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(551 287)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#173747"/><rect width="286" height="111" fill="none" rx="10" stroke="#82d8fc" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#82d8fc" font-size="20" font-weight="700" text-anchor="start" >offices</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >office_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >city</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g><path d="M412 150H551" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M541 145L551 150L541 155Z" fill="#72c5ce"/>
+<text x="481.5" y="139" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >works in</text>
+</g>
+<g><path d="M126 184H107Q98 184 98 193V304Q98 313 107 313H126" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M116 308L126 313L116 318Z" fill="#72c5ce"/>
+<text x="88" y="248.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 88 248.5)">holds role</text>
+</g>
+<g><path d="M837 184H856Q865 184 865 193V338Q865 347 856 347H837" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M847 342L837 347L847 352Z" fill="#72c5ce"/>
+<text x="875" y="265.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 875 265.5)">based in</text>
+</g>
+<g><path d="M126 116H29Q20 116 20 107V91Q20 82 29 82H126" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M116 77L126 82L116 87Z" fill="#72c5ce"/>
+<text x="65" y="70" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >reports to</text>
+</g>
 </svg>

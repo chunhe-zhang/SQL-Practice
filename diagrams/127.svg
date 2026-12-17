@@ -1,33 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="210" viewBox="0 0 560 210" role="img" aria-labelledby="title">
-<title id="title">A submission has a unique ID, a team and a score.</title>
-<defs>
-  <pattern id="paper" patternUnits="userSpaceOnUse" width="16" height="16">
-    <circle cx="8" cy="8" r=".9" fill="#30444e" opacity=".64"/>
-  </pattern>
-  <linearGradient id="jade"><stop stop-color="#16434a"/><stop offset="1" stop-color="#103137"/></linearGradient>
-  <g id="pk">
-    <rect width="30" height="21" fill="#493821" rx="5"/>
-    <text x="15" y="15" text-anchor="middle" style="font:bold 13px Arial,sans-serif;fill:#ffd581">PK</text>
-  </g>
-</defs>
-<style>
-  text { font: 17px 'Segoe UI',Arial,sans-serif; fill:#eef4f8 }
-  .name { font-weight:700; font-size:19px; fill:#86f0df }
-  .type { text-anchor:end; fill:#abc0cf; font-size:16px }
-  .rule { fill:none; stroke:#2a3d49 }
-</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 454" width="819" height="454" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Balanced Review Batches</title><desc id="desc">submissions.team entered by teams.team. reviews.submission_id assesses submissions.id. reviews.reviewer_id written by reviewers.reviewer_id. reviewers.team works for teams.team</desc>
 <rect width="100%" height="100%" fill="#0c141a"/>
-<rect width="100%" height="100%" fill="url(#paper)"/>
-<g transform="translate(96 22)">
-  <rect width="368" height="166" rx="10" fill="#111e27" stroke="#549b97"/>
-  <path class="rule" d="M0 86h368M0 126h368"/>
-  <path fill="url(#jade)" d="M1 46V11Q1 1 11 1H357Q367 1 367 11V46Z"/>
-  <g transform="translate(18 15)" fill="none" stroke="#86f0df" stroke-width="1.6">
-    <rect width="18" height="16" rx="2.5"/><path d="M0 5h18M6 5v11M0 10.5h18"/>
-  </g>
-  <text class="name" x="47" y="30">submissions</text>
-  <text x="18" y="72">id</text><use xlink:href="#pk" x="49" y="56"/><text class="type" x="350" y="72">int</text>
-  <text x="18" y="112">team</text><text class="type" x="350" y="112">text</text>
-  <text x="18" y="152">score</text><text class="type" x="350" y="152">int</text>
+<g transform="translate(54 56)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#123738"/><rect width="286" height="111" fill="none" rx="10" stroke="#5fe1d1" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#5fe1d1" font-size="20" font-weight="700" text-anchor="start" >teams</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >team</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >division</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(479 22)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#23334d"/><rect width="286" height="145" fill="none" rx="10" stroke="#9cc5ff" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#9cc5ff" font-size="20" font-weight="700" text-anchor="start" >submissions</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >team</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >score</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+</g>
+<g transform="translate(54 287)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#292643"/><rect width="286" height="145" fill="none" rx="10" stroke="#c4b2fa" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#c4b2fa" font-size="20" font-weight="700" text-anchor="start" >reviewers</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >reviewer_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >team</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >name</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(479 219)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#173747"/><rect width="286" height="145" fill="none" rx="10" stroke="#82d8fc" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#82d8fc" font-size="20" font-weight="700" text-anchor="start" >reviews</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >review_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >submission_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >reviewer_id</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="118" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="132.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+</g>
+<g><path d="M479 116H340" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M350 111L340 116L350 121Z" fill="#72c5ce"/>
+<text x="409.5" y="105" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >entered by</text>
+</g>
+<g><path d="M765 313H784Q793 313 793 304V91Q793 82 784 82H765" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M775 77L765 82L775 87Z" fill="#72c5ce"/>
+<text x="803" y="197.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 803 197.5)">assesses</text>
+</g>
+<g><path d="M479 347H340" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M350 342L340 347L350 352Z" fill="#72c5ce"/>
+<text x="409.5" y="336" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >written by</text>
+</g>
+<g><path d="M54 381H35Q26 381 26 372V125Q26 116 35 116H54" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M44 111L54 116L44 121Z" fill="#72c5ce"/>
+<text x="16" y="248.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 16 248.5)">works for</text>
 </g>
 </svg>

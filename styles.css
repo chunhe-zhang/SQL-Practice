@@ -164,7 +164,18 @@ h2 { font-size: 1rem; }
 .diagram-viewer strong { flex: 1; }
 .diagram-viewer button { padding: .25rem .75rem; font-size: .9rem; }
 .diagram-viewport { overflow: auto; max-height: 75dvh; }
-.diagram-viewport img { min-width: 38rem; }
+.diagram-viewport img { min-width: 44rem; }
+.er-diagram figcaption { margin-top: .65rem; font-size: .88rem; color: var(--muted); }
+.er-diagram figcaption::before { content: ""; display: inline-block; width: 1.65rem; margin: 0 .5rem .25rem 0; border-top: 2px dashed #e0b676; }
+main.wrap:has(.with-diagram) { width: min(100% - 2rem, 87rem); }
+@media (min-width: 65rem) {
+  .grid.with-diagram { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.35rem, 2.6vw, 2.6rem); }
+  .with-diagram .panel { position: sticky; top: 1rem; }
+}
+@media (max-width: 64.99rem) {
+  .grid.with-diagram { grid-template-columns: minmax(0, 1fr); }
+  .with-diagram .er-diagram { max-width: 50rem; }
+}
 .schema-fallback { font: .95rem/1.75 var(--mono); overflow-wrap: anywhere; }
 .exercise-list {
   --accent: #72e5f2;

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 515" width="819" height="515" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Products in the Same Sale</title><desc id="desc">sales.customer_id placed by customers.customer_id. sale_lines.sale itemizes sales.sale. sale_lines.product_id lists products.product_id. addresses.customer_id saved by customers.customer_id</desc>
+<rect width="100%" height="100%" fill="#0c141a"/>
+<g transform="translate(54 22)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#123738"/><rect width="286" height="111" fill="none" rx="10" stroke="#5fe1d1" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#5fe1d1" font-size="20" font-weight="700" text-anchor="start" >sales</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >sale</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >customer_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+</g>
+<g transform="translate(479 22)"><rect width="286" height="179" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#23334d"/><rect width="286" height="179" fill="none" rx="10" stroke="#9cc5ff" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#9cc5ff" font-size="20" font-weight="700" text-anchor="start" >sale_lines</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >sale</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="145" y="50" rx="5" width="48" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK/FK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >line</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="98.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >price</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<path d="M1 145H285" stroke="#29404e"/>
+<text x="14" y="168" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >product_id</text>
+<text x="273" y="167.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="152" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="166.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+</g>
+<g transform="translate(54 185)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#292643"/><rect width="286" height="111" fill="none" rx="10" stroke="#c4b2fa" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#c4b2fa" font-size="20" font-weight="700" text-anchor="start" >customers</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >customer_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >name</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(479 253)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#173747"/><rect width="286" height="111" fill="none" rx="10" stroke="#82d8fc" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#82d8fc" font-size="20" font-weight="700" text-anchor="start" >products</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >product_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >name</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(54 348)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#362f25"/><rect width="286" height="145" fill="none" rx="10" stroke="#ffcb8a" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#ffcb8a" font-size="20" font-weight="700" text-anchor="start" >addresses</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >address_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >customer_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >city</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g><path d="M54 116H35Q26 116 26 125V236Q26 245 35 245H54" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M44 240L54 245L44 250Z" fill="#72c5ce"/>
+<text x="16" y="180.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 16 180.5)">placed by</text>
+</g>
+<g><path d="M479 82H340" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M350 77L340 82L350 87Z" fill="#72c5ce"/>
+<text x="409.5" y="71" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >itemizes</text>
+</g>
+<g><path d="M765 184H784Q793 184 793 193V304Q793 313 784 313H765" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M775 308L765 313L775 318Z" fill="#72c5ce"/>
+<text x="803" y="248.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 803 248.5)">lists</text>
+</g>
+<g><path d="M54 442H35Q26 442 26 433V254Q26 245 35 245H54" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M44 240L54 245L44 250Z" fill="#72c5ce"/>
+<text x="16" y="343.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 16 343.5)">saved by</text>
+</g>
+</svg>

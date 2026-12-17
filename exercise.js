@@ -1,4 +1,4 @@
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=5';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -68,13 +68,16 @@ function displayExercise(exercise) {
 function diagramFigure(exercise) {
   const { id, title, tables, diagram } = exercise;
   const format = formatLabels[exerciseFormat(exercise)];
+  document.querySelector('#exercise').classList.add('with-diagram');
   const schema = tables.map(({ name, columns }) => {
     const fields = columns.map(([column, type]) =>
-      column + ' ' + type + (diagram.keys[name]?.includes(column) ? ' PK' : ''));
+      column + ' ' + type + (diagram.keys[name]?.includes(column) ? ' PK' : '') +
+      (diagram.relationships.some(e => e.kind === 'fk' && e.from === name && e.field === column) ? ' FK' : ''));
     return name + ' (' + fields.join(', ') + ')';
   });
-  const links = diagram.relationships.map(([a, n, b, m, match]) =>
-    a + ' ' + n + ' to ' + b + ' ' + m + ' by ' + match);
+  const links = diagram.relationships.map(e => e.kind === 'fk'
+    ? e.from + '.' + e.field + ' references ' + e.to + '.' + e.target + ' (' + e.verb + ')'
+    : diagram.note);
   const description = [...schema, ...links].join('. ');
 
   const figure = document.createElement('figure');
@@ -94,9 +97,14 @@ function diagramFigure(exercise) {
     figure.classList.add('schema-fallback');
     figure.textContent = description;
   });
-  image.src = './diagrams/' + id + '.svg?v=2';
+  image.src = './diagrams/' + id + '.svg?v=3';
   expand.append(label, image);
   figure.append(expand);
+  if (diagram.note) {
+    const caption = document.createElement('figcaption');
+    caption.textContent = diagram.note;
+    figure.append(caption);
+  }
 
   const dialog = document.createElement('dialog');
   dialog.className = 'diagram-viewer';
@@ -199,7 +207,7 @@ function saveProgress(key, passed = false) {
   }
 }
 
-function execute(query, tables, checking) {
+function execute(query, tables, checking, diagram) {
   return new Promise((resolve, reject) => {
     let worker;
     let timeout;
@@ -210,7 +218,7 @@ function execute(query, tables, checking) {
       else resolve(results);
     }
     try {
-      worker = new Worker('./postgres-worker.js?v=2', { type: 'module' });
+      worker = new Worker('./postgres-worker.js?v=3', { type: 'module' });
     } catch {
       finish('Your browser could not start PostgreSQL.');
       return;
@@ -225,7 +233,7 @@ function execute(query, tables, checking) {
         finish(data.error, data.results);
       }
     };
-    worker.postMessage({ query, tables, checking });
+    worker.postMessage({ query, tables, checking, diagram });
   });
 }
 
@@ -254,7 +262,7 @@ async function submit(event, exercise, progressKey) {
   runButton.disabled = checkButton.disabled = true;
   setStatus(checking ? 'Checking your query…' : 'Running your query…');
   try {
-    const results = await execute(query, exercise.tables, checking);
+    const results = await execute(query, exercise.tables, checking, exercise.diagram);
     const [sample] = results;
     if (!exercise.diagram) output.append(makeTable(sample.columns, sample.values, 'Sample query results'));
 

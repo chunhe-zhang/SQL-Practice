@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 583" width="819" height="583" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">First Cancellation per Market</title><desc id="desc">orders.market_id booked in markets.market_id. markets.country_code located in countries.code. cancellations.order_id cancels orders.order_id. refunds.cancellation_id settles cancellations.cancellation_id</desc>
+<rect width="100%" height="100%" fill="#0c141a"/>
+<g transform="translate(54 56)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#123738"/><rect width="286" height="145" fill="none" rx="10" stroke="#5fe1d1" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#5fe1d1" font-size="20" font-weight="700" text-anchor="start" >markets</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >market_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >country_code</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >name</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(479 22)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#23334d"/><rect width="286" height="145" fill="none" rx="10" stroke="#9cc5ff" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#9cc5ff" font-size="20" font-weight="700" text-anchor="start" >orders</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >order_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >market_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >placed_at</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >timestamp</text>
+</g>
+<g transform="translate(54 253)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#292643"/><rect width="286" height="111" fill="none" rx="10" stroke="#c4b2fa" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#c4b2fa" font-size="20" font-weight="700" text-anchor="start" >countries</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >code</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >name</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g transform="translate(479 219)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#173747"/><rect width="286" height="145" fill="none" rx="10" stroke="#82d8fc" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#82d8fc" font-size="20" font-weight="700" text-anchor="start" >cancellations</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >order_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="64.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >cancellation_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="176" y="84" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="190.5" y="98.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >cancelled_at</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >timestamp</text>
+</g>
+<g transform="translate(479 416)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#362f25"/><rect width="286" height="145" fill="none" rx="10" stroke="#ffcb8a" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#ffcb8a" font-size="20" font-weight="700" text-anchor="start" >refunds</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >refund_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >cancellation_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="176" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="190.5" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >amount</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >numeric</text>
+</g>
+<g><path d="M479 116H340" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M350 111L340 116L350 121Z" fill="#72c5ce"/>
+<text x="409.5" y="105" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >booked in</text>
+</g>
+<g><path d="M54 150H35Q26 150 26 159V304Q26 313 35 313H54" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M44 308L54 313L44 318Z" fill="#72c5ce"/>
+<text x="16" y="231.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 16 231.5)">located in</text>
+</g>
+<g><path d="M765 279H784Q793 279 793 270V91Q793 82 784 82H765" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M775 77L765 82L775 87Z" fill="#72c5ce"/>
+<text x="803" y="180.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 803 180.5)">cancels</text>
+</g>
+<g><path d="M765 510H784Q793 510 793 501V322Q793 313 784 313H765" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M775 308L765 313L775 318Z" fill="#72c5ce"/>
+<text x="803" y="411.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 803 411.5)">settles</text>
+</g>
+</svg>

@@ -1,56 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="266" viewBox="0 0 560 266" role="img" aria-labelledby="title">
-<title id="title">An incoming customer may match multiple historical versions. A version may have zero or one corresponding incoming record.</title>
-<defs>
-  <pattern id="paper" patternUnits="userSpaceOnUse" width="16" height="16">
-    <circle cx="8" cy="8" r=".9" fill="#30444e" opacity=".64"/>
-  </pattern>
-  <linearGradient id="jade"><stop stop-color="#16434a"/><stop offset="1" stop-color="#103137"/></linearGradient>
-  <linearGradient id="iris"><stop stop-color="#343258"/><stop offset="1" stop-color="#252640"/></linearGradient>
-  <g id="grid" fill="none" stroke="currentColor" stroke-width="1.6">
-    <rect width="16" height="15" rx="2.5"/><path d="M0 5h16M5 5v10M0 10h16"/>
-  </g>
-  <g id="pk"><rect x="0" y="-10" width="26" height="19" fill="#493821" rx="5"/><text x="13" y="4" class="tag" fill="#ffd581">PK</text></g>
-  <g id="maybe" class="wire"><path d="M0 0h26M8-8V8"/><circle cx="19" cy="0" r="5" fill="#0c141a"/></g>
-  <g id="many" class="wire"><path d="M0 0h28M0-9L13 0 0 9"/><circle cx="21" cy="0" r="5" fill="#0c141a"/></g>
-  <g id="titleA"><path fill="url(#jade)" d="M1 40V11Q1 1 11 1H201Q211 1 211 11V40Z"/>
-    <use xlink:href="#grid" x="13" y="13"/></g>
-  <g id="titleB"><path fill="url(#iris)" d="M1 40V11Q1 1 11 1H209Q219 1 219 11V40Z"/>
-    <use xlink:href="#grid" x="13" y="13"/></g>
-</defs>
-<style>
-  text { font: 15.5px 'Segoe UI',Arial,sans-serif; fill:#eef4f8 }
-  .name { font-weight:700; font-size:17px; fill:currentColor }
-  .tag { text-anchor:middle; font:bold 12px Arial,sans-serif; fill:inherit }
-  #pk {fill:#ffd581} #fk {fill:#7de9ef}
-  .type { text-anchor:end; fill:#abc0cf; font:14px 'Segoe UI',Arial,sans-serif }
-  .left {color:#86f0df} .right {color:#c8bdff} .middle {color:#91ceff}
-  .panel { fill:#111e27; stroke:currentColor; stroke-opacity:.56; stroke-width:1.2 }
-  .rule { fill:none; stroke:#2a3d49 }
-  .wire,.logical { fill:none; stroke:#87d8dd; stroke-width:1.9; stroke-linejoin:round }
-  .logical {stroke-dasharray:5 4}
-  .verb,.count { text-anchor:middle; font-size:14px; fill:#cde4ed; font-weight:600 }
-  .count { fill:#88dbe1; font-size:13px }
-</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 420" width="819" height="420" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Detect New Customer Versions</title><desc id="desc">incoming.customer_id describes customers.customer_id. customer_dim.customer_id version of customers.customer_id. customer_dim.plan used plan plans.plan. incoming.plan requests plans.plan</desc>
 <rect width="100%" height="100%" fill="#0c141a"/>
-<rect width="100%" height="100%" fill="url(#paper)"/>
-<g class="left" transform="translate(16 59)">
-  <rect class="panel" width="212" height="148" rx="10"/><use xlink:href="#titleA"/>
-  <text class="name" x="39" y="26">incoming</text><path class="rule" d="M0 76h212M0 112h212"/>
-  <text x="13" y="63">customer_id</text><use xlink:href="#pk" x="114" y="58"/><text class="type" x="199" y="63">int</text>
-  <text x="13" y="99">plan</text><text class="type" x="199" y="99">text</text>
-  <text x="13" y="135">city</text><text class="type" x="199" y="135">text</text>
+<g transform="translate(54 22)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#123738"/><rect width="286" height="111" fill="none" rx="10" stroke="#5fe1d1" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#5fe1d1" font-size="20" font-weight="700" text-anchor="start" >customers</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >customer_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >email</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
 </g>
-<g class="right" transform="translate(324 23)">
-  <rect class="panel" width="220" height="220" rx="10"/><use xlink:href="#titleB"/>
-  <text class="name" x="39" y="26">customer_dim</text>
-  <path class="rule" d="M0 76h220M0 112h220M0 148h220M0 184h220"/>
-  <text x="13" y="63">version_id</text><use xlink:href="#pk" x="103" y="58"/><text class="type" x="207" y="63">int</text>
-  <text x="13" y="99">customer_id</text><text class="type" x="207" y="99">int</text>
-  <text x="13" y="135">plan</text><text class="type" x="207" y="135">text</text>
-  <text x="13" y="171">city</text><text class="type" x="207" y="171">text</text>
-  <text x="13" y="207">valid_to</text><text class="type" x="207" y="207">date</text>
+<g transform="translate(479 22)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#23334d"/><rect width="286" height="145" fill="none" rx="10" stroke="#9cc5ff" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#9cc5ff" font-size="20" font-weight="700" text-anchor="start" >incoming</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >customer_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="145" y="50" rx="5" width="48" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK/FK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >plan</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >city</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
 </g>
-<use xlink:href="#maybe" x="228" y="117"/><use xlink:href="#many" transform="translate(324 117) scale(-1 1)"/>
-<path class="logical" d="M254 117H297"/><text class="verb" x="276" y="98">matches</text>
-<text class="count" x="247" y="143">0..1</text><text class="count" x="306" y="143">0..*</text>
+<g transform="translate(54 185)"><rect width="286" height="213" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#292643"/><rect width="286" height="213" fill="none" rx="10" stroke="#c4b2fa" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#c4b2fa" font-size="20" font-weight="700" text-anchor="start" >customer_dim</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >version_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >customer_id</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >plan</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="118" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="132.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 145H285" stroke="#29404e"/>
+<text x="14" y="168" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >city</text>
+<text x="273" y="167.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<path d="M1 179H285" stroke="#29404e"/>
+<text x="14" y="202" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >valid_to</text>
+<text x="273" y="201.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >date</text>
+</g>
+<g transform="translate(479 253)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#173747"/><rect width="286" height="111" fill="none" rx="10" stroke="#82d8fc" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#82d8fc" font-size="20" font-weight="700" text-anchor="start" >plans</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >plan</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >price</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >numeric</text>
+</g>
+<g><path d="M479 82H340" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M350 77L340 82L350 87Z" fill="#72c5ce"/>
+<text x="409.5" y="71" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >describes</text>
+</g>
+<g><path d="M54 279H35Q26 279 26 270V91Q26 82 35 82H54" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M44 77L54 82L44 87Z" fill="#72c5ce"/>
+<text x="16" y="180.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 16 180.5)">version of</text>
+</g>
+<g><path d="M340 313H479" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M469 308L479 313L469 318Z" fill="#72c5ce"/>
+<text x="409.5" y="302" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >used plan</text>
+</g>
+<g><path d="M765 116H784Q793 116 793 125V304Q793 313 784 313H765" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M775 308L765 313L775 318Z" fill="#72c5ce"/>
+<text x="803" y="214.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 803 214.5)">requests</text>
+</g>
 </svg>

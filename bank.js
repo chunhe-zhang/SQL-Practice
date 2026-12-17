@@ -5,7 +5,7 @@ async function readBank(file) {
 }
 
 export async function loadBank() {
-  const banks = await Promise.all([readBank('./exercises.json'), readBank('./schema-exercises.json?v=2')]);
+  const banks = await Promise.all([readBank('./exercises.json'), readBank('./schema-exercises.json?v=3')]);
   return banks.flat();
 }
 
@@ -29,11 +29,10 @@ export function loadMock() {
 
 export function exerciseFormat(exercise) {
   if (!exercise.diagram) return 'sample';
-  return exercise.diagram.relationships.length ? 'diagram' : 'schema';
+  return 'diagram';
 }
 
 export const formatLabels = {
   diagram: 'ER diagram',
-  schema: 'Table schema',
   sample: 'With sample data'
 };

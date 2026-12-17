@@ -1,53 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="196" viewBox="0 0 560 196" role="img" aria-labelledby="title">
-<title id="title">An event ID can exist on either or both sides. Each side has at most one row for a given ID.</title>
-<defs>
-  <pattern id="paper" patternUnits="userSpaceOnUse" width="16" height="16">
-    <circle cx="8" cy="8" r=".9" fill="#30444e" opacity=".64"/>
-  </pattern>
-  <linearGradient id="jade"><stop stop-color="#16434a"/><stop offset="1" stop-color="#103137"/></linearGradient>
-  <linearGradient id="iris"><stop stop-color="#343258"/><stop offset="1" stop-color="#252640"/></linearGradient>
-  <g id="grid" fill="none" stroke="currentColor" stroke-width="1.6">
-    <rect width="16" height="15" rx="2.5"/><path d="M0 5h16M5 5v10M0 10h16"/>
-  </g>
-  <g id="pk"><rect x="0" y="-10" width="26" height="19" fill="#493821" rx="5"/><text x="13" y="4" class="tag" fill="#ffd581">PK</text></g>
-  <g id="maybe" class="wire"><path d="M0 0h26M8-8V8"/><circle cx="19" cy="0" r="5" fill="#0c141a"/></g>
-  <g id="titleA"><path fill="url(#jade)" d="M1 40V11Q1 1 11 1H201Q211 1 211 11V40Z"/>
-    <use xlink:href="#grid" x="13" y="13"/></g>
-  <g id="titleB"><path fill="url(#iris)" d="M1 40V11Q1 1 11 1H209Q219 1 219 11V40Z"/>
-    <use xlink:href="#grid" x="13" y="13"/></g>
-  <g id="child"><rect class="panel" width="220" height="148" rx="10"/>
-    <use xlink:href="#titleB"/><path class="rule" d="M0 76h220M0 112h220"/></g>
-</defs>
-<style>
-  text { font: 15.5px 'Segoe UI',Arial,sans-serif; fill:#eef4f8 }
-  .name { font-weight:700; font-size:17px; fill:currentColor }
-  .tag { text-anchor:middle; font:bold 12px Arial,sans-serif; fill:inherit }
-  #pk {fill:#ffd581} #fk {fill:#7de9ef}
-  .type { text-anchor:end; fill:#abc0cf; font:14px 'Segoe UI',Arial,sans-serif }
-  .left {color:#86f0df} .right {color:#c8bdff} .middle {color:#91ceff}
-  .panel { fill:#111e27; stroke:currentColor; stroke-opacity:.56; stroke-width:1.2 }
-  .rule { fill:none; stroke:#2a3d49 }
-  .wire,.logical { fill:none; stroke:#87d8dd; stroke-width:1.9; stroke-linejoin:round }
-  .logical {stroke-dasharray:5 4}
-  .verb,.count { text-anchor:middle; font-size:14px; fill:#cde4ed; font-weight:600 }
-  .count { fill:#88dbe1; font-size:13px }
-</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 420" width="819" height="420" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Reconcile a Daily Warehouse Load</title><desc id="desc">source_events.batch_day arrives on load_days.batch_day. target_events.run_id loaded by load_runs.run_id. load_runs.batch_day processes load_days.batch_day. target_events.event_id same event source_events.event_id</desc>
 <rect width="100%" height="100%" fill="#0c141a"/>
-<rect width="100%" height="100%" fill="url(#paper)"/>
-<g class="left" transform="translate(16 24)">
-  <rect class="panel" width="212" height="148" rx="10"/><use xlink:href="#titleA"/>
-  <text class="name" x="39" y="26">source_events</text><path class="rule" d="M0 76h212M0 112h212"/>
-  <text x="13" y="63">event_id</text><use xlink:href="#pk" x="87" y="58"/><text class="type" x="199" y="63">int</text>
-  <text x="13" y="99">batch_day</text><text class="type" x="199" y="99">date</text>
-  <text x="13" y="135">amount</text><text class="type" x="199" y="135">numeric</text>
+<g transform="translate(54 22)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#123738"/><rect width="286" height="145" fill="none" rx="10" stroke="#5fe1d1" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#5fe1d1" font-size="20" font-weight="700" text-anchor="start" >source_events</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >event_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >batch_day</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >date</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >amount</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >numeric</text>
 </g>
-<g class="right" transform="translate(324 24)">
-  <use xlink:href="#child"/><text class="name" x="39" y="26">target_events</text>
-  <text x="13" y="63">event_id</text><use xlink:href="#pk" x="87" y="58"/><text class="type" x="207" y="63">int</text>
-  <text x="13" y="99">batch_day</text><text class="type" x="207" y="99">date</text>
-  <text x="13" y="135">amount</text><text class="type" x="207" y="135">numeric</text>
+<g transform="translate(479 22)"><rect width="286" height="179" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#23334d"/><rect width="286" height="179" fill="none" rx="10" stroke="#9cc5ff" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#9cc5ff" font-size="20" font-weight="700" text-anchor="start" >target_events</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >event_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >batch_day</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >date</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >amount</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >numeric</text>
+<path d="M1 145H285" stroke="#29404e"/>
+<text x="14" y="168" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >run_id</text>
+<text x="273" y="167.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="152" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="166.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
 </g>
-<use xlink:href="#maybe" x="228" y="82"/><use xlink:href="#maybe" transform="translate(324 82) scale(-1 1)"/>
-<path class="logical" d="M254 82H298"/><text class="verb" x="276" y="63">matches</text>
-<text class="count" x="247" y="108">0..1</text><text class="count" x="305" y="108">0..1</text>
+<g transform="translate(54 287)"><rect width="286" height="111" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#292643"/><rect width="286" height="111" fill="none" rx="10" stroke="#c4b2fa" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#c4b2fa" font-size="20" font-weight="700" text-anchor="start" >load_days</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >batch_day</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >date</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >is_closed</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >boolean</text>
+</g>
+<g transform="translate(479 253)"><rect width="286" height="145" fill="#111f29" rx="10"/><path d="M0 43V10Q0 0 10 0H276Q286 0 286 10V43Z" fill="#173747"/><rect width="286" height="145" fill="none" rx="10" stroke="#82d8fc" stroke-opacity=".53" stroke-width="1.4"/>
+<text x="14" y="28" fill="#82d8fc" font-size="20" font-weight="700" text-anchor="start" >load_runs</text>
+<path d="M1 43H285" stroke="#29404e"/>
+<text x="14" y="66" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >run_id</text>
+<text x="273" y="65.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >int</text>
+<rect x="154.5" y="50" rx="5" width="29" height="20" fill="#47391f"/>
+<text x="169" y="64.5" fill="#ffda89" font-size="13" font-weight="700" text-anchor="middle" >PK</text>
+<path d="M1 77H285" stroke="#29404e"/>
+<text x="14" y="100" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >batch_day</text>
+<text x="273" y="99.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >date</text>
+<rect x="154.5" y="84" rx="5" width="29" height="20" fill="#153f4c"/>
+<text x="169" y="98.5" fill="#85e4f1" font-size="13" font-weight="700" text-anchor="middle" >FK</text>
+<path d="M1 111H285" stroke="#29404e"/>
+<text x="14" y="134" fill="#ecf3f8" font-size="17.5" font-weight="500" text-anchor="start" >state</text>
+<text x="273" y="133.5" fill="#abc0ce" font-size="16" font-weight="400" text-anchor="end" >text</text>
+</g>
+<g><path d="M54 116H35Q26 116 26 125V338Q26 347 35 347H54" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M44 342L54 347L44 352Z" fill="#72c5ce"/>
+<text x="16" y="231.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(-90 16 231.5)">arrives on</text>
+</g>
+<g><path d="M765 184H784Q793 184 793 193V304Q793 313 784 313H765" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M775 308L765 313L775 318Z" fill="#72c5ce"/>
+<text x="803" y="248.5" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" transform="rotate(90 803 248.5)">loaded by</text>
+</g>
+<g><path d="M479 347H340" stroke="#72c5ce" stroke-width="2.2" fill="none" />
+<path d="M350 342L340 347L350 352Z" fill="#72c5ce"/>
+<text x="409.5" y="336" fill="#bcdde2" font-size="15.5" font-weight="600" text-anchor="middle" >processes</text>
+</g>
+<g><path d="M479 82H340" stroke="#e0b676" stroke-width="2.2" fill="none" stroke-dasharray="6 5"/>
+<text x="409.5" y="71" fill="#ffcf81" font-size="15.5" font-weight="600" text-anchor="middle" >same event</text>
+</g>
 </svg>
