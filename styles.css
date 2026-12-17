@@ -109,6 +109,13 @@ h2 { font-size: 1rem; }
 }
 .lesson pre code { color: #d1f3f8; }
 .lesson-table { margin: 1.1rem 0; }
+.lesson-table td, .lesson-table th {
+  white-space: normal;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  line-height: 1.45;
+}
+.lesson-table th { min-width: 4rem; }
 .lesson-table caption { text-align: left; padding: .55rem .65rem; color: #c5eaf0; background: #122027; font: 650 .85rem system-ui, sans-serif; }
 .practice-links { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .practice-links h2 { font-size: 1.2rem; margin-bottom: .7rem; }

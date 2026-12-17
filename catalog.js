@@ -1,5 +1,5 @@
-import { chapters, topics } from './lessons.js?v=4';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadMock } from './bank.js?v=3';
+import { chapters, topics } from './lessons.js?v=5';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=4';
 
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode') || 'learn';
@@ -87,7 +87,10 @@ function renderLearn(bank) {
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
   practice.append(node('h2', 'Practice this topic'));
-  practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
+  appendLessonBlocks(practice, topic.checks);
+  if (topic.learn.length) {
+    practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
+  }
   page.append(practice);
 }
 
@@ -136,7 +139,7 @@ function exerciseList(exercises, from = {}) {
     const item = link(exerciseUrl(exercise.id, from), '');
     const title = node('span', exercise.title);
     if (exercise.diagram) title.append(node('small', formatLabels[exerciseFormat(exercise)], 'exercise-type'));
-    item.append(node('span', String(exercise.id).padStart(2, '0'), 'exercise-index'), title);
+    item.append(node('span', String(from.from ? list.childElementCount + 1 : exercise.id).padStart(2, '0'), 'exercise-index'), title);
     row.append(item);
     list.append(row);
   }
@@ -227,7 +230,12 @@ async function initialize() {
     page.replaceChildren();
     if (mode === 'practice') renderPractice(bank);
     else if (mode === 'mock') renderMock(bank);
-    else renderLearn(bank);
+    else {
+      if (params.has('topic')) {
+        for (const drill of await loadDrills()) bank.set(drill.id, drill);
+      }
+      renderLearn(bank);
+    }
   } catch (error) {
     page.replaceChildren(node('p', error.message, 'error'));
   }

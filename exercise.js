@@ -1,4 +1,4 @@
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadMock } from './bank.js?v=3';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=4';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -32,7 +32,7 @@ function makeTable(columns, rows, label) {
 
 function displayExercise(exercise) {
   document.title = `${exercise.title} | SQL Practice`;
-  document.querySelector('#question-index').textContent = `#${String(exercise.id).padStart(2, '0')}`;
+  document.querySelector('#question-index').textContent = exercise.id >= 1000 ? 'Learn · Exercise' : `#${String(exercise.id).padStart(2, '0')}`;
   document.querySelector('#question-title').textContent = exercise.title;
   const question = document.querySelector('#question');
 
@@ -286,7 +286,7 @@ async function initialize() {
   try {
     const params = new URLSearchParams(location.search);
     const id = Number(params.get('id'));
-    const exercises = await loadBank();
+    const exercises = id >= 1000 ? await loadDrills() : await loadBank();
     const exercise = exercises.find(item => item.id === id);
     if (!exercise) throw new Error('Exercise not found. Choose a question from the directory.');
     displayExercise(exercise);

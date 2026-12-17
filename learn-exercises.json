@@ -1,0 +1,3994 @@
+[
+  {
+    "id": 1001,
+    "title": "Available Books",
+    "prompt": [
+      "From books, show only available titles (status is available). Display book_id as id and title as book. List the first three in ascending book_id order.",
+      "Return id, book."
+    ],
+    "tables": [
+      {
+        "name": "books",
+        "columns": [
+          [
+            "book_id",
+            "int"
+          ],
+          [
+            "title",
+            "text"
+          ],
+          [
+            "status",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            8,
+            "Glass",
+            "available"
+          ],
+          [
+            1,
+            "Stone",
+            "loaned"
+          ],
+          [
+            6,
+            "Silt",
+            "available"
+          ],
+          [
+            3,
+            "Ink",
+            "available"
+          ],
+          [
+            9,
+            "Moss",
+            "available"
+          ]
+        ],
+        "test": [
+          [
+            2,
+            "Tin",
+            "available"
+          ],
+          [
+            1,
+            "Ash",
+            "loaned"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "book"
+    ],
+    "expected": [
+      [
+        [
+          3,
+          "Ink"
+        ],
+        [
+          6,
+          "Silt"
+        ],
+        [
+          8,
+          "Glass"
+        ]
+      ],
+      [
+        [
+          2,
+          "Tin"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1002,
+    "title": "Fastest Completed Runs",
+    "prompt": [
+      "Return the two fastest successful jobs (state is ok). A smaller duration is faster. Break ties by smaller job_id. Show duration_ms as elapsed_ms.",
+      "Return job_id, elapsed_ms."
+    ],
+    "tables": [
+      {
+        "name": "jobs",
+        "columns": [
+          [
+            "job_id",
+            "int"
+          ],
+          [
+            "duration_ms",
+            "int"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            7,
+            40,
+            "ok"
+          ],
+          [
+            4,
+            40,
+            "ok"
+          ],
+          [
+            2,
+            9,
+            "error"
+          ],
+          [
+            5,
+            21,
+            "ok"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            110,
+            "ok"
+          ],
+          [
+            3,
+            40,
+            "ok"
+          ],
+          [
+            2,
+            40,
+            "ok"
+          ],
+          [
+            5,
+            2,
+            "error"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "job_id",
+      "elapsed_ms"
+    ],
+    "expected": [
+      [
+        [
+          5,
+          21
+        ],
+        [
+          4,
+          40
+        ]
+      ],
+      [
+        [
+          2,
+          40
+        ],
+        [
+          3,
+          40
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1003,
+    "title": "Eligible Shelves",
+    "prompt": [
+      "Return shelf IDs in ascending order for the east or north wing with capacity from 20 through 50 inclusive. Exclude shelves marked closed.",
+      "Return shelf_id."
+    ],
+    "tables": [
+      {
+        "name": "shelves",
+        "columns": [
+          [
+            "shelf_id",
+            "int"
+          ],
+          [
+            "wing",
+            "text"
+          ],
+          [
+            "capacity",
+            "int"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            4,
+            "east",
+            51,
+            "open"
+          ],
+          [
+            2,
+            "north",
+            50,
+            "open"
+          ],
+          [
+            3,
+            "south",
+            34,
+            "open"
+          ],
+          [
+            1,
+            "east",
+            20,
+            "open"
+          ],
+          [
+            5,
+            "east",
+            36,
+            "closed"
+          ]
+        ],
+        "test": [
+          [
+            8,
+            "north",
+            19,
+            "open"
+          ],
+          [
+            9,
+            "north",
+            47,
+            "closed"
+          ],
+          [
+            2,
+            "east",
+            45,
+            "ready"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "shelf_id"
+    ],
+    "expected": [
+      [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1004,
+    "title": "Changed Labels",
+    "prompt": [
+      "Return item IDs whose old and new labels differ. A move between a missing label and a known label is a change. Two missing labels count as unchanged. Sort by item_id ascending.",
+      "Return item_id."
+    ],
+    "tables": [
+      {
+        "name": "labels",
+        "columns": [
+          [
+            "item_id",
+            "int"
+          ],
+          [
+            "old_label",
+            "text"
+          ],
+          [
+            "new_label",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            null,
+            null
+          ],
+          [
+            2,
+            "a",
+            null
+          ],
+          [
+            4,
+            null,
+            "x"
+          ],
+          [
+            3,
+            "a",
+            "a"
+          ],
+          [
+            5,
+            "b",
+            "c"
+          ]
+        ],
+        "test": [
+          [
+            9,
+            "b",
+            "b"
+          ],
+          [
+            7,
+            "a",
+            "b"
+          ],
+          [
+            1,
+            null,
+            null
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "item_id"
+    ],
+    "expected": [
+      [
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      [
+        [
+          7
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1005,
+    "title": "Market and Brand Directory",
+    "prompt": [
+      "List each market and brand combination once, sorted by market and then brand, both ascending. Different listings may have different prices.",
+      "Return market, brand."
+    ],
+    "tables": [
+      {
+        "name": "listings",
+        "columns": [
+          [
+            "market",
+            "text"
+          ],
+          [
+            "brand",
+            "text"
+          ],
+          [
+            "price",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "B",
+            "Oak",
+            3
+          ],
+          [
+            "A",
+            "Oak",
+            6
+          ],
+          [
+            "A",
+            "Oak",
+            10
+          ],
+          [
+            "A",
+            "Elm",
+            8
+          ]
+        ],
+        "test": [
+          [
+            "C",
+            "Art",
+            1
+          ],
+          [
+            "C",
+            "Art",
+            1
+          ],
+          [
+            "C",
+            "Zoo",
+            1
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "market",
+      "brand"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          "Elm"
+        ],
+        [
+          "A",
+          "Oak"
+        ],
+        [
+          "B",
+          "Oak"
+        ]
+      ],
+      [
+        [
+          "C",
+          "Art"
+        ],
+        [
+          "C",
+          "Zoo"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1006,
+    "title": "Freight Classes",
+    "prompt": [
+      "For every parcel, label a missing weight as unknown, a weight of at least 20 kg as heavy, a weight of at least 5 but below 20 as standard, and any smaller weight as light. Sort by id ascending.",
+      "Return id, class."
+    ],
+    "tables": [
+      {
+        "name": "parcels",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "kg",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            4,
+            20
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            null
+          ]
+        ],
+        "test": [
+          [
+            8,
+            30
+          ],
+          [
+            6,
+            19
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "class"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "unknown"
+        ],
+        [
+          2,
+          "standard"
+        ],
+        [
+          3,
+          "light"
+        ],
+        [
+          4,
+          "heavy"
+        ]
+      ],
+      [
+        [
+          3,
+          "light"
+        ],
+        [
+          6,
+          "standard"
+        ],
+        [
+          8,
+          "heavy"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1007,
+    "title": "Capacity Used",
+    "prompt": [
+      "Display missing site names as Unnamed. For each site return occupied divided by capacity as a fraction rounded to two decimal places. Leave the fraction NULL if capacity is zero or unknown. Sort by id ascending.",
+      "Return id, site, fraction."
+    ],
+    "tables": [
+      {
+        "name": "spaces",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "name",
+            "text"
+          ],
+          [
+            "occupied",
+            "int"
+          ],
+          [
+            "capacity",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            3,
+            null,
+            1,
+            3
+          ],
+          [
+            2,
+            "Elm",
+            0,
+            8
+          ],
+          [
+            1,
+            "Oak",
+            0,
+            0
+          ]
+        ],
+        "test": [
+          [
+            1,
+            null,
+            0,
+            null
+          ],
+          [
+            2,
+            "Bay",
+            7,
+            8
+          ],
+          [
+            3,
+            "Park",
+            2,
+            3
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "site",
+      "fraction"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "Oak",
+          null
+        ],
+        [
+          2,
+          "Elm",
+          0
+        ],
+        [
+          3,
+          "Unnamed",
+          0.33
+        ]
+      ],
+      [
+        [
+          1,
+          "Unnamed",
+          null
+        ],
+        [
+          2,
+          "Bay",
+          0.88
+        ],
+        [
+          3,
+          "Park",
+          0.67
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1008,
+    "title": "Support Mailboxes",
+    "prompt": [
+      "Remove surrounding spaces from each address. Keep only addresses ending in @example.org regardless of case. Return the part before the @ in lowercase as mailbox. Each address contains exactly one @. Sort by id ascending.",
+      "Return id, mailbox."
+    ],
+    "tables": [
+      {
+        "name": "directory",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "address",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            3,
+            " TEAM@example.ORG "
+          ],
+          [
+            2,
+            "a@example.org.uk"
+          ],
+          [
+            1,
+            " Lee@EXAMPLE.org"
+          ],
+          [
+            5,
+            null
+          ]
+        ],
+        "test": [
+          [
+            9,
+            "Q@EXAMPLE.ORG"
+          ],
+          [
+            4,
+            "XX@xexample.org"
+          ],
+          [
+            2,
+            "A+B@example.org "
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "mailbox"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "lee"
+        ],
+        [
+          3,
+          "team"
+        ]
+      ],
+      [
+        [
+          2,
+          "a+b"
+        ],
+        [
+          9,
+          "q"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1009,
+    "title": "June Dispatch Window",
+    "prompt": [
+      "Return dispatches in June 2025 in ascending sent_at order, breaking ties by smaller id. Include the first day of the dispatch month as a date. All times are local.",
+      "Return id, month_start."
+    ],
+    "tables": [
+      {
+        "name": "dispatches",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "sent_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            3,
+            "2025-06-30 23:59:59.999"
+          ],
+          [
+            2,
+            "2025-06-01"
+          ],
+          [
+            1,
+            "2025-07-01"
+          ],
+          [
+            4,
+            "2025-05-31"
+          ]
+        ],
+        "test": [
+          [
+            7,
+            "2025-06-12"
+          ],
+          [
+            1,
+            "2025-06-12"
+          ],
+          [
+            5,
+            "2024-06-12"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "month_start"
+    ],
+    "expected": [
+      [
+        [
+          2,
+          "2025-06-01"
+        ],
+        [
+          3,
+          "2025-06-01"
+        ]
+      ],
+      [
+        [
+          1,
+          "2025-06-01"
+        ],
+        [
+          7,
+          "2025-06-01"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1010,
+    "title": "Local Arrival Dates",
+    "prompt": [
+      "For each arrival, return its calendar date in America/Vancouver as local_day. Sort by id ascending.",
+      "Return id, local_day."
+    ],
+    "tables": [
+      {
+        "name": "arrivals",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "arrived_at",
+            "timestamptz"
+          ]
+        ],
+        "sample": [
+          [
+            2,
+            "2025-01-01 08:00+00"
+          ],
+          [
+            1,
+            "2025-01-01 07:59+00"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            "2025-07-03 07:00+00"
+          ],
+          [
+            2,
+            "2025-07-03 06:59+00"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "local_day"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "2024-12-31"
+        ],
+        [
+          2,
+          "2025-01-01"
+        ]
+      ],
+      [
+        [
+          2,
+          "2025-07-02"
+        ],
+        [
+          3,
+          "2025-07-03"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1011,
+    "title": "Meetings and Owners",
+    "prompt": [
+      "For the entire schedule return one row with the number of meetings, the number with a recorded owner, and the number of different known owners. An owner may appear more than once.",
+      "Return meetings, assigned, owners."
+    ],
+    "tables": [
+      {
+        "name": "schedule",
+        "columns": [
+          [
+            "meeting_id",
+            "int"
+          ],
+          [
+            "owner_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "test": [
+          [
+            1,
+            null
+          ],
+          [
+            2,
+            null
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "meetings",
+      "assigned",
+      "owners"
+    ],
+    "expected": [
+      [
+        [
+          4,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1012,
+    "title": "Outlet Visit Counts",
+    "prompt": [
+      "For each outlet with at least one completed visit, report the number of completed visit rows and the number of unique known members among them. A completed visit has state done. Sort by outlet ascending.",
+      "Return outlet, visits, members."
+    ],
+    "tables": [
+      {
+        "name": "visits",
+        "columns": [
+          [
+            "outlet",
+            "text"
+          ],
+          [
+            "member",
+            "int"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "B",
+            null,
+            "done"
+          ],
+          [
+            "A",
+            4,
+            "done"
+          ],
+          [
+            "A",
+            4,
+            "done"
+          ],
+          [
+            "A",
+            5,
+            "open"
+          ],
+          [
+            "C",
+            1,
+            "open"
+          ]
+        ],
+        "test": [
+          [
+            "D",
+            1,
+            "done"
+          ],
+          [
+            "D",
+            2,
+            "done"
+          ],
+          [
+            "D",
+            null,
+            "done"
+          ],
+          [
+            "B",
+            1,
+            "done"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "outlet",
+      "visits",
+      "members"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          2,
+          1
+        ],
+        [
+          "B",
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          "B",
+          1,
+          1
+        ],
+        [
+          "D",
+          3,
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1013,
+    "title": "Shipment Weight Summary",
+    "prompt": [
+      "For each depot report the total, mean, smallest and largest recorded weight. Round the mean to two decimals. Keep depots where no weight is known and leave all four measures NULL. Sort by depot ascending.",
+      "Return depot, total, mean, lightest, heaviest."
+    ],
+    "tables": [
+      {
+        "name": "loads",
+        "columns": [
+          [
+            "depot",
+            "text"
+          ],
+          [
+            "kg",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            4
+          ],
+          [
+            "A",
+            null
+          ],
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            null
+          ]
+        ],
+        "test": [
+          [
+            "D",
+            7
+          ],
+          [
+            "D",
+            1
+          ],
+          [
+            "D",
+            2
+          ],
+          [
+            "B",
+            0
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "depot",
+      "total",
+      "mean",
+      "lightest",
+      "heaviest"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          5,
+          2.5,
+          1,
+          4
+        ],
+        [
+          "B",
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        [
+          "B",
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "D",
+          10,
+          3.33,
+          1,
+          7
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1014,
+    "title": "Repeat Buyers",
+    "prompt": [
+      "List customers with at least two paid orders. Each row is one order. Return the customer and the number of paid orders, highest count first, then smallest customer ID.",
+      "Return customer_id, paid_orders."
+    ],
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "customer_id",
+            "int"
+          ],
+          [
+            "status",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            "paid"
+          ],
+          [
+            2,
+            1,
+            "void"
+          ],
+          [
+            3,
+            2,
+            "paid"
+          ],
+          [
+            4,
+            2,
+            "paid"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            5,
+            "paid"
+          ],
+          [
+            2,
+            4,
+            "paid"
+          ],
+          [
+            3,
+            4,
+            "paid"
+          ],
+          [
+            4,
+            5,
+            "paid"
+          ],
+          [
+            5,
+            2,
+            "void"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "customer_id",
+      "paid_orders"
+    ],
+    "expected": [
+      [
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1015,
+    "title": "All Desks and Their Active Reservations",
+    "prompt": [
+      "Show every desk with each of its active reservations. When a desk has no active reservation show it once with a NULL reservation_id. Sort by desk_id and reservation_id ascending.",
+      "Return desk_id, reservation_id."
+    ],
+    "tables": [
+      {
+        "name": "desks",
+        "columns": [
+          [
+            "desk_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "test": [
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      {
+        "name": "reservations",
+        "columns": [
+          [
+            "reservation_id",
+            "int"
+          ],
+          [
+            "desk_id",
+            "int"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            5,
+            1,
+            "active"
+          ],
+          [
+            4,
+            1,
+            "active"
+          ],
+          [
+            6,
+            2,
+            "cancelled"
+          ]
+        ],
+        "test": [
+          [
+            9,
+            4,
+            "cancelled"
+          ],
+          [
+            8,
+            5,
+            "active"
+          ],
+          [
+            10,
+            5,
+            "cancelled"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "desk_id",
+      "reservation_id"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          null
+        ]
+      ],
+      [
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1016,
+    "title": "Price Pairs",
+    "prompt": [
+      "Find every pair of distinct products in the same category that have the same price. Show each pair once, smaller product ID first. Sort by both IDs ascending.",
+      "Return first_id, second_id."
+    ],
+    "tables": [
+      {
+        "name": "products",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "category",
+            "text"
+          ],
+          [
+            "price",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "A",
+            8
+          ],
+          [
+            4,
+            "A",
+            8
+          ],
+          [
+            3,
+            "B",
+            8
+          ],
+          [
+            2,
+            "A",
+            8
+          ]
+        ],
+        "test": [
+          [
+            5,
+            "C",
+            1
+          ],
+          [
+            3,
+            "C",
+            2
+          ],
+          [
+            2,
+            "C",
+            1
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "first_id",
+      "second_id"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        [
+          2,
+          5
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1017,
+    "title": "Missing Size Options",
+    "prompt": [
+      "Return all model and size combinations missing from stock. Each model and size occurs once in its own directory. Sort by model and then size ascending.",
+      "Return model, size."
+    ],
+    "tables": [
+      {
+        "name": "models",
+        "columns": [
+          [
+            "model",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "B"
+          ],
+          [
+            "A"
+          ]
+        ],
+        "test": [
+          [
+            "C"
+          ]
+        ]
+      },
+      {
+        "name": "sizes",
+        "columns": [
+          [
+            "size",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "test": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "name": "stock",
+        "columns": [
+          [
+            "model",
+            "text"
+          ],
+          [
+            "size",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "A",
+            1
+          ]
+        ],
+        "test": [
+          [
+            "C",
+            2
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "model",
+      "size"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          2
+        ],
+        [
+          "B",
+          2
+        ]
+      ],
+      [
+        [
+          "C",
+          1
+        ],
+        [
+          "C",
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1018,
+    "title": "Overlapping Studio Slots",
+    "prompt": [
+      "Return each pair of overlapping reservations for the same room once, smaller id first. A slot includes start_min and excludes end_min. Sort by both IDs ascending.",
+      "Return a_id, b_id."
+    ],
+    "tables": [
+      {
+        "name": "slots",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "room",
+            "text"
+          ],
+          [
+            "start_min",
+            "int"
+          ],
+          [
+            "end_min",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "X",
+            10,
+            20
+          ],
+          [
+            2,
+            "X",
+            20,
+            25
+          ],
+          [
+            3,
+            "X",
+            19,
+            21
+          ],
+          [
+            4,
+            "Y",
+            12,
+            15
+          ]
+        ],
+        "test": [
+          [
+            6,
+            "A",
+            4,
+            8
+          ],
+          [
+            5,
+            "A",
+            2,
+            10
+          ],
+          [
+            3,
+            "A",
+            10,
+            12
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "a_id",
+      "b_id"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          5,
+          6
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1019,
+    "title": "Members Without Scans",
+    "prompt": [
+      "Report the number of scan records and number of recorded gate values for every member. Each scan has a non-NULL scan_id. Include members with no scans. Sort by member_id ascending.",
+      "Return member_id, scans, recorded_gates."
+    ],
+    "tables": [
+      {
+        "name": "members",
+        "columns": [
+          [
+            "member_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "test": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "name": "scans",
+        "columns": [
+          [
+            "scan_id",
+            "int"
+          ],
+          [
+            "member_id",
+            "int"
+          ],
+          [
+            "gate",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            1,
+            null
+          ],
+          [
+            2,
+            1,
+            "A"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            2,
+            "B"
+          ],
+          [
+            4,
+            2,
+            "B"
+          ],
+          [
+            5,
+            3,
+            null
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "member_id",
+      "scans",
+      "recorded_gates"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          1,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1020,
+    "title": "Median and Observed Midpoint",
+    "prompt": [
+      "Return the continuous median of all recorded scores and the smallest observed score at which at least half the known scores have been reached in ascending order.",
+      "Return median, midpoint_score."
+    ],
+    "tables": [
+      {
+        "name": "results",
+        "columns": [
+          [
+            "score",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            6
+          ],
+          [
+            8
+          ],
+          [
+            null
+          ]
+        ],
+        "test": [
+          [
+            4
+          ],
+          [
+            7
+          ],
+          [
+            7
+          ],
+          [
+            11
+          ],
+          [
+            12
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "median",
+      "midpoint_score"
+    ],
+    "expected": [
+      [
+        [
+          4.5,
+          3
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1021,
+    "title": "Unknown Exclusions",
+    "prompt": [
+      "For each label, return whether its non-NULL ID appears in exclusions. Mark a match as yes, a definite non-match as no and an unknown comparison as unknown. Use SQL membership semantics. Sort by id ascending.",
+      "Return id, outcome."
+    ],
+    "tables": [
+      {
+        "name": "labels",
+        "columns": [
+          [
+            "id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "test": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "name": "exclusions",
+        "columns": [
+          [
+            "id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            2
+          ],
+          [
+            null
+          ]
+        ],
+        "test": [
+          [
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "outcome"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "unknown"
+        ],
+        [
+          2,
+          "yes"
+        ]
+      ],
+      [
+        [
+          2,
+          "yes"
+        ],
+        [
+          3,
+          "no"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1022,
+    "title": "Previous and Next Stops",
+    "prompt": [
+      "For every route stop, show the stop name immediately before and after it along that route. Sequence numbers are unique within each route but may skip values. Use NULL at either end. Sort by route and seq ascending.",
+      "Return route, seq, previous_stop, next_stop."
+    ],
+    "tables": [
+      {
+        "name": "stops",
+        "columns": [
+          [
+            "route",
+            "int"
+          ],
+          [
+            "seq",
+            "int"
+          ],
+          [
+            "name",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            4,
+            "Bay"
+          ],
+          [
+            1,
+            1,
+            "Hill"
+          ],
+          [
+            2,
+            1,
+            "Mall"
+          ],
+          [
+            1,
+            7,
+            "Park"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            2,
+            "Pier"
+          ],
+          [
+            3,
+            4,
+            "Dock"
+          ],
+          [
+            5,
+            4,
+            "Hall"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "route",
+      "seq",
+      "previous_stop",
+      "next_stop"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          1,
+          null,
+          "Bay"
+        ],
+        [
+          1,
+          4,
+          "Hill",
+          "Park"
+        ],
+        [
+          1,
+          7,
+          "Bay",
+          null
+        ],
+        [
+          2,
+          1,
+          null,
+          null
+        ]
+      ],
+      [
+        [
+          3,
+          2,
+          null,
+          "Dock"
+        ],
+        [
+          3,
+          4,
+          "Pier",
+          null
+        ],
+        [
+          5,
+          4,
+          null,
+          null
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1023,
+    "title": "Prior Reading or Prior Day",
+    "prompt": [
+      "For each observation produce two totals. The first includes this row and the preceding row in day and id order. The second includes every observation on this calendar day and the day before it. All observations are from one meter. Sort by day then id ascending.",
+      "Return id, row_total, day_total."
+    ],
+    "tables": [
+      {
+        "name": "observations",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "day",
+            "date"
+          ],
+          [
+            "units",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-02-01",
+            5
+          ],
+          [
+            2,
+            "2025-02-05",
+            9
+          ],
+          [
+            3,
+            "2025-02-05",
+            1
+          ]
+        ],
+        "test": [
+          [
+            5,
+            "2025-03-01",
+            4
+          ],
+          [
+            4,
+            "2025-03-01",
+            2
+          ],
+          [
+            6,
+            "2025-03-02",
+            3
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "row_total",
+      "day_total"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          5,
+          5
+        ],
+        [
+          2,
+          14,
+          10
+        ],
+        [
+          3,
+          10,
+          10
+        ]
+      ],
+      [
+        [
+          4,
+          2,
+          6
+        ],
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          6,
+          7,
+          9
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1024,
+    "title": "Activity by Signup Month",
+    "prompt": [
+      "For each signup month and calendar-month offset with activity, count distinct active members. Signup month is the first day of that month. The signup month has offset 0. Ignore events before signup. Sort by cohort and month_no ascending.",
+      "Return cohort, month_no, active."
+    ],
+    "tables": [
+      {
+        "name": "members",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "joined",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2024-12-31"
+          ],
+          [
+            2,
+            "2024-12-01"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            "2024-03-03"
+          ]
+        ]
+      },
+      {
+        "name": "activity",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "day",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-01-01"
+          ],
+          [
+            1,
+            "2025-01-02"
+          ],
+          [
+            2,
+            "2025-01-03"
+          ],
+          [
+            2,
+            "2024-12-10"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            "2024-03-01"
+          ],
+          [
+            3,
+            "2025-03-03"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "cohort",
+      "month_no",
+      "active"
+    ],
+    "expected": [
+      [
+        [
+          "2024-12-01",
+          0,
+          1
+        ],
+        [
+          "2024-12-01",
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          "2024-03-01",
+          12,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1025,
+    "title": "Rebuild Affected Business Dates",
+    "prompt": [
+      "The April 8 load delivers new, unique receipts. Return the replacement total for every sale date affected by that load, using all receipts received through April 8, 2025. A later load may also be present. Sort by sale_day ascending.",
+      "Return sale_day, replacement_total."
+    ],
+    "tables": [
+      {
+        "name": "receipts",
+        "columns": [
+          [
+            "sale_day",
+            "date"
+          ],
+          [
+            "received",
+            "date"
+          ],
+          [
+            "amount",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "2025-04-01",
+            "2025-04-02",
+            8
+          ],
+          [
+            "2025-04-01",
+            "2025-04-08",
+            2
+          ],
+          [
+            "2025-04-01",
+            "2025-04-09",
+            1
+          ],
+          [
+            "2025-04-03",
+            "2025-04-03",
+            4
+          ]
+        ],
+        "test": [
+          [
+            "2025-04-07",
+            "2025-04-08",
+            4
+          ],
+          [
+            "2025-04-07",
+            "2025-04-08",
+            6
+          ],
+          [
+            "2025-04-08",
+            "2025-04-08",
+            2
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "sale_day",
+      "replacement_total"
+    ],
+    "expected": [
+      [
+        [
+          "2025-04-01",
+          10
+        ]
+      ],
+      [
+        [
+          "2025-04-07",
+          10
+        ],
+        [
+          "2025-04-08",
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1026,
+    "title": "Classify Inventory Changes",
+    "prompt": [
+      "Both daily snapshots are complete and contain at most one row per non-NULL SKU. Report only changed keys, labelling them insert, delete or update. A change between a known and a missing quantity counts as an update. Sort by sku ascending.",
+      "Return sku, action."
+    ],
+    "tables": [
+      {
+        "name": "yesterday",
+        "columns": [
+          [
+            "sku",
+            "text"
+          ],
+          [
+            "qty",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            2
+          ],
+          [
+            "B",
+            null
+          ],
+          [
+            "D",
+            null
+          ]
+        ],
+        "test": [
+          [
+            "Y",
+            7
+          ],
+          [
+            "X",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "today",
+        "columns": [
+          [
+            "sku",
+            "text"
+          ],
+          [
+            "qty",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "B",
+            3
+          ],
+          [
+            "C",
+            0
+          ],
+          [
+            "D",
+            null
+          ]
+        ],
+        "test": [
+          [
+            "X",
+            null
+          ],
+          [
+            "Y",
+            7
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "sku",
+      "action"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          "delete"
+        ],
+        [
+          "B",
+          "update"
+        ],
+        [
+          "C",
+          "insert"
+        ]
+      ],
+      [
+        [
+          "X",
+          "update"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1027,
+    "title": "API Log Range Rewrite",
+    "prompt": [
+      "An existing report filters by DATE_TRUNC('day', logged_at) = TIMESTAMP '2025-07-31'. Rewrite it using direct bounds on logged_at, which has a B-tree index. Return matching IDs in ascending order. The checker verifies results only.",
+      "Return id."
+    ],
+    "tables": [
+      {
+        "name": "logs",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "logged_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-07-30 23:59"
+          ],
+          [
+            2,
+            "2025-07-31"
+          ],
+          [
+            3,
+            "2025-07-31 23:59:59.9"
+          ],
+          [
+            4,
+            "2025-08-01"
+          ]
+        ],
+        "test": [
+          [
+            9,
+            "2024-07-31"
+          ],
+          [
+            7,
+            "2025-07-31 09:00"
+          ],
+          [
+            2,
+            "2025-07-31 16:00"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id"
+    ],
+    "expected": [
+      [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1028,
+    "title": "Spending by Calendar Month",
+    "prompt": [
+      "Within 2025, total the payments for each calendar month with activity. Return the month number and total, sorted by month number ascending.",
+      "Return month_no, total."
+    ],
+    "tables": [
+      {
+        "name": "payments",
+        "columns": [
+          [
+            "day",
+            "date"
+          ],
+          [
+            "amount",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "2025-01-01",
+            1
+          ],
+          [
+            "2025-01-05",
+            2
+          ],
+          [
+            "2025-04-23",
+            5
+          ],
+          [
+            "2024-04-01",
+            4
+          ]
+        ],
+        "test": [
+          [
+            "2025-12-31",
+            9
+          ],
+          [
+            "2026-01-01",
+            1
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "month_no",
+      "total"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      [
+        [
+          12,
+          9
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1029,
+    "title": "Event Expiry Dates",
+    "prompt": [
+      "For each trial, return the date exactly 14 calendar days after its start and the calendar year of that expiry date. Sort by id ascending.",
+      "Return id, expires, expiry_year."
+    ],
+    "tables": [
+      {
+        "name": "trials",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "started",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2024-12-24"
+          ],
+          [
+            2,
+            "2025-01-01"
+          ]
+        ],
+        "test": [
+          [
+            4,
+            "2024-02-15"
+          ],
+          [
+            3,
+            "2025-04-19"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "expires",
+      "expiry_year"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "2025-01-07",
+          2025
+        ],
+        [
+          2,
+          "2025-01-15",
+          2025
+        ]
+      ],
+      [
+        [
+          3,
+          "2025-05-03",
+          2025
+        ],
+        [
+          4,
+          "2024-02-29",
+          2024
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1030,
+    "title": "Busiest Queues",
+    "prompt": [
+      "For each queue, count the rows with status accepted. Keep only queues with at least two accepted rows and show at most the two busiest qualifying queues. Break ties by queue name ascending.",
+      "Return queue, accepted."
+    ],
+    "tables": [
+      {
+        "name": "intake",
+        "columns": [
+          [
+            "queue",
+            "text"
+          ],
+          [
+            "status",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "C",
+            "accepted"
+          ],
+          [
+            "C",
+            "rejected"
+          ],
+          [
+            "A",
+            "accepted"
+          ],
+          [
+            "B",
+            "accepted"
+          ],
+          [
+            "A",
+            "accepted"
+          ],
+          [
+            "B",
+            "accepted"
+          ]
+        ],
+        "test": [
+          [
+            "X",
+            "accepted"
+          ],
+          [
+            "X",
+            "accepted"
+          ],
+          [
+            "B",
+            "accepted"
+          ],
+          [
+            "B",
+            "accepted"
+          ],
+          [
+            "C",
+            "accepted"
+          ],
+          [
+            "C",
+            "accepted"
+          ],
+          [
+            "X",
+            "accepted"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "queue",
+      "accepted"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          2
+        ],
+        [
+          "B",
+          2
+        ]
+      ],
+      [
+        [
+          "X",
+          3
+        ],
+        [
+          "B",
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1031,
+    "title": "Claims and Their Plans",
+    "prompt": [
+      "Return each claim with its plan name. Include claims with a missing or unknown plan ID and leave their plan name NULL. Sort by claim_id ascending.",
+      "Return claim_id, plan_name."
+    ],
+    "tables": [
+      {
+        "name": "claims",
+        "columns": [
+          [
+            "claim_id",
+            "int"
+          ],
+          [
+            "plan_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            3,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            null
+          ]
+        ],
+        "test": [
+          [
+            1,
+            5
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      {
+        "name": "plans",
+        "columns": [
+          [
+            "plan_id",
+            "int"
+          ],
+          [
+            "plan_name",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            7,
+            "Plus"
+          ],
+          [
+            8,
+            "Basic"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            "Team"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "claim_id",
+      "plan_name"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "Plus"
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          "Plus"
+        ]
+      ],
+      [
+        [
+          1,
+          null
+        ],
+        [
+          4,
+          "Team"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1032,
+    "title": "Known Users Without Messages",
+    "prompt": [
+      "Return all account IDs with no message. A message may have a missing author. Sort by account_id ascending.",
+      "Return account_id."
+    ],
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          [
+            "account_id",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "test": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "name": "messages",
+        "columns": [
+          [
+            "author",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            null
+          ]
+        ],
+        "test": [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "account_id"
+    ],
+    "expected": [
+      [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      []
+    ]
+  },
+  {
+    "id": 1033,
+    "title": "Items Appearing More Than Once",
+    "prompt": [
+      "Return the number of different item codes that appear more than once in the batch. Return zero if none repeat. Use a named intermediate result for the per-item totals.",
+      "Return repeated_items."
+    ],
+    "tables": [
+      {
+        "name": "batch",
+        "columns": [
+          [
+            "item",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "A"
+          ],
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "C"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "test": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "repeated_items"
+    ],
+    "expected": [
+      [
+        [
+          2
+        ]
+      ],
+      [
+        [
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1034,
+    "title": "First and Last by Task",
+    "prompt": [
+      "For every individual status update, display the first and last states ever recorded for its task. Sequence values are unique within a task. Sort by task then seq, both ascending.",
+      "Return task, seq, initial_state, final_state."
+    ],
+    "tables": [
+      {
+        "name": "history",
+        "columns": [
+          [
+            "task",
+            "int"
+          ],
+          [
+            "seq",
+            "int"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            4,
+            "closed"
+          ],
+          [
+            1,
+            3,
+            "open"
+          ],
+          [
+            2,
+            1,
+            "new"
+          ]
+        ],
+        "test": [
+          [
+            3,
+            4,
+            "new"
+          ],
+          [
+            3,
+            6,
+            "fixed"
+          ],
+          [
+            3,
+            9,
+            "open"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "task",
+      "seq",
+      "initial_state",
+      "final_state"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          3,
+          "open",
+          "closed"
+        ],
+        [
+          1,
+          4,
+          "open",
+          "closed"
+        ],
+        [
+          2,
+          1,
+          "new",
+          "new"
+        ]
+      ],
+      [
+        [
+          3,
+          4,
+          "new",
+          "open"
+        ],
+        [
+          3,
+          6,
+          "new",
+          "open"
+        ],
+        [
+          3,
+          9,
+          "new",
+          "open"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1035,
+    "title": "Stores and Statuses",
+    "prompt": [
+      "Return each store code present in either extract. Label codes appearing in both as both, only in the first as old and only in the second as new. Codes are unique and non-NULL within each extract. Sort by code ascending.",
+      "Return code, presence."
+    ],
+    "tables": [
+      {
+        "name": "previous",
+        "columns": [
+          [
+            "code",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "test": [
+          [
+            "D"
+          ]
+        ]
+      },
+      {
+        "name": "current_list",
+        "columns": [
+          [
+            "code",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "B"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "test": [
+          [
+            "D"
+          ],
+          [
+            "B"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "code",
+      "presence"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          "old"
+        ],
+        [
+          "B",
+          "both"
+        ],
+        [
+          "C",
+          "new"
+        ]
+      ],
+      [
+        [
+          "B",
+          "new"
+        ],
+        [
+          "D",
+          "both"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1036,
+    "title": "Available Fare Categories",
+    "prompt": [
+      "Use GROUP BY to return one row per distinct zone and fare type offered on active routes. Only rows with state active qualify. Sort by zone and then fare_type ascending.",
+      "Return zone, fare_type."
+    ],
+    "tables": [
+      {
+        "name": "routes",
+        "columns": [
+          [
+            "route",
+            "int"
+          ],
+          [
+            "zone",
+            "text"
+          ],
+          [
+            "fare_type",
+            "text"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "B",
+            "day",
+            "active"
+          ],
+          [
+            2,
+            "A",
+            "day",
+            "active"
+          ],
+          [
+            3,
+            "B",
+            "day",
+            "active"
+          ],
+          [
+            4,
+            "A",
+            "day",
+            "paused"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "B",
+            "week",
+            "active"
+          ],
+          [
+            2,
+            "B",
+            "day",
+            "active"
+          ],
+          [
+            3,
+            "A",
+            "day",
+            "paused"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "zone",
+      "fare_type"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          "day"
+        ],
+        [
+          "B",
+          "day"
+        ]
+      ],
+      [
+        [
+          "B",
+          "day"
+        ],
+        [
+          "B",
+          "week"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1037,
+    "title": "Average Test Duration",
+    "prompt": [
+      "For each suite return its mean known duration in seconds, rounded to two decimals. A recorded zero is a measurement. Preserve suites with only unknown durations. Sort by suite ascending.",
+      "Return suite, avg_seconds."
+    ],
+    "tables": [
+      {
+        "name": "runs",
+        "columns": [
+          [
+            "suite",
+            "text"
+          ],
+          [
+            "seconds",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            null
+          ],
+          [
+            "A",
+            null
+          ],
+          [
+            "A",
+            0
+          ]
+        ],
+        "test": [
+          [
+            "A",
+            4
+          ],
+          [
+            "A",
+            1
+          ],
+          [
+            "A",
+            3
+          ],
+          [
+            "B",
+            5
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "suite",
+      "avg_seconds"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          0.5
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      [
+        [
+          "A",
+          2.67
+        ],
+        [
+          "B",
+          5
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1038,
+    "title": "Lowest Known Price",
+    "prompt": [
+      "For each symbol return its lowest known price. Keep symbols with no recorded price and leave their result NULL. Sort by symbol ascending.",
+      "Return symbol, low_price."
+    ],
+    "tables": [
+      {
+        "name": "quotes",
+        "columns": [
+          [
+            "symbol",
+            "text"
+          ],
+          [
+            "price",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "A",
+            null
+          ],
+          [
+            "A",
+            0
+          ]
+        ],
+        "test": [
+          [
+            "D",
+            4
+          ],
+          [
+            "D",
+            1
+          ],
+          [
+            "D",
+            1
+          ],
+          [
+            "C",
+            null
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "symbol",
+      "low_price"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          0
+        ],
+        [
+          "B",
+          4
+        ]
+      ],
+      [
+        [
+          "C",
+          null
+        ],
+        [
+          "D",
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1040,
+    "title": "Queue Volume by Day",
+    "prompt": [
+      "For each date from July 1 through July 4, 2025 inclusive, report the number of incoming tickets. Include dates without tickets and return zero on those dates. Sort by day ascending.",
+      "Return day, tickets."
+    ],
+    "tables": [
+      {
+        "name": "inbox",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "opened",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "2025-07-01"
+          ],
+          [
+            2,
+            "2025-07-03"
+          ],
+          [
+            3,
+            "2025-07-03"
+          ]
+        ],
+        "test": [
+          [
+            1,
+            "2025-07-04"
+          ],
+          [
+            2,
+            "2025-06-30"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "day",
+      "tickets"
+    ],
+    "expected": [
+      [
+        [
+          "2025-07-01",
+          1
+        ],
+        [
+          "2025-07-02",
+          0
+        ],
+        [
+          "2025-07-03",
+          2
+        ],
+        [
+          "2025-07-04",
+          0
+        ]
+      ],
+      [
+        [
+          "2025-07-01",
+          0
+        ],
+        [
+          "2025-07-02",
+          0
+        ],
+        [
+          "2025-07-03",
+          0
+        ],
+        [
+          "2025-07-04",
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1041,
+    "title": "Value Bands by Score",
+    "prompt": [
+      "For each score, show its relative rank and the fraction of scores at or below it. Use ascending scores and preserve ties. Round both fractions to two decimals on a scale from 0 to 1. Sort by id ascending.",
+      "Return id, relative_rank, cumulative."
+    ],
+    "tables": [
+      {
+        "name": "exam",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "score",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            20
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            3,
+            20
+          ],
+          [
+            4,
+            40
+          ]
+        ],
+        "test": [
+          [
+            3,
+            7
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id",
+      "relative_rank",
+      "cumulative"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          0.33,
+          0.75
+        ],
+        [
+          2,
+          0,
+          0.25
+        ],
+        [
+          3,
+          0.33,
+          0.75
+        ],
+        [
+          4,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1042,
+    "title": "Settled Balance by Currency",
+    "prompt": [
+      "Each row is an independent signed movement. For each currency with at least one settled movement return its total settled amount. Distinct movements can have equal amounts. Sort by currency ascending.",
+      "Return currency, net_amount."
+    ],
+    "tables": [
+      {
+        "name": "movements",
+        "columns": [
+          [
+            "currency",
+            "text"
+          ],
+          [
+            "amount",
+            "int"
+          ],
+          [
+            "state",
+            "text"
+          ]
+        ],
+        "sample": [
+          [
+            "EUR",
+            10,
+            "settled"
+          ],
+          [
+            "EUR",
+            10,
+            "settled"
+          ],
+          [
+            "USD",
+            -5,
+            "settled"
+          ],
+          [
+            "USD",
+            9,
+            "open"
+          ]
+        ],
+        "test": [
+          [
+            "CAD",
+            2,
+            "open"
+          ],
+          [
+            "USD",
+            -1,
+            "settled"
+          ],
+          [
+            "USD",
+            1,
+            "settled"
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "currency",
+      "net_amount"
+    ],
+    "expected": [
+      [
+        [
+          "EUR",
+          20
+        ],
+        [
+          "USD",
+          -5
+        ]
+      ],
+      [
+        [
+          "USD",
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1043,
+    "title": "Faster Than the Team Mean",
+    "prompt": [
+      "List runners whose finish time is strictly less than the average time in their own team. Include the runner’s own time in that average. Sort by id ascending.",
+      "Return id."
+    ],
+    "tables": [
+      {
+        "name": "finishers",
+        "columns": [
+          [
+            "id",
+            "int"
+          ],
+          [
+            "team",
+            "text"
+          ],
+          [
+            "seconds",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            "a",
+            10
+          ],
+          [
+            2,
+            "a",
+            15
+          ],
+          [
+            3,
+            "b",
+            1
+          ]
+        ],
+        "test": [
+          [
+            4,
+            "c",
+            5
+          ],
+          [
+            1,
+            "c",
+            5
+          ],
+          [
+            2,
+            "b",
+            6
+          ],
+          [
+            3,
+            "b",
+            9
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "id"
+    ],
+    "expected": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "id": 1044,
+    "title": "Weekly Price Extremes",
+    "prompt": [
+      "Find the lowest and highest observed prices per product. Also return the difference between the highest and lowest as spread. Sort by product ascending.",
+      "Return product, low, high, spread."
+    ],
+    "tables": [
+      {
+        "name": "prices",
+        "columns": [
+          [
+            "product",
+            "text"
+          ],
+          [
+            "price",
+            "int"
+          ]
+        ],
+        "sample": [
+          [
+            "A",
+            12
+          ],
+          [
+            "A",
+            7
+          ],
+          [
+            "B",
+            5
+          ]
+        ],
+        "test": [
+          [
+            "C",
+            null
+          ],
+          [
+            "A",
+            4
+          ],
+          [
+            "A",
+            4
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "product",
+      "low",
+      "high",
+      "spread"
+    ],
+    "expected": [
+      [
+        [
+          "A",
+          7,
+          12,
+          5
+        ],
+        [
+          "B",
+          5,
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          "A",
+          4,
+          4,
+          0
+        ],
+        [
+          "C",
+          null,
+          null,
+          null
+        ]
+      ]
+    ]
+  }
+]
