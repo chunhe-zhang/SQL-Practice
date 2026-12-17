@@ -1,0 +1,28 @@
+:root { --green: #76e8aa; }
+.topic-card.completed, .exercise-list a.completed {
+  background: #0e211c;
+  border-color: #297855;
+}
+.topic-card.completed:hover, .exercise-list a.completed:hover { border-color: var(--green); }
+.completed h2, .completed .lesson-number, .exercise-list a.completed, .completed .exercise-index,
+.question-index.completed, .progress-info.completed { color: var(--green); }
+.exercise-list a.completed { grid-template-columns: 2.45rem minmax(0, 1fr) auto; }
+.exercise-list a.completed::after, .topic-card.completed h2::before, .question-index.completed::after {
+  content: '✓';
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  color: #092319;
+  background: var(--green);
+  font: bold .85rem/1 system-ui, sans-serif;
+  vertical-align: .1em;
+}
+.topic-card.completed h2::before { margin-right: .5rem; }
+.question-index.completed::after { margin-left: .55rem; vertical-align: middle; }
+.progress-info { margin-top: .65rem; font-size: .82rem; color: var(--muted); }
+.lesson-progress { display: flex; flex-wrap: wrap; align-items: baseline; gap: .8rem; }
+.lesson-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; align-items: center; }
+.lesson-actions button { font-size: .875rem; padding: .35rem .75rem; }
+.lesson-actions button[aria-pressed=true] { border-color: #297855; background: #0e211c; color: var(--green); }

@@ -1,3 +1,4 @@
+import { isSolved, lessonDone, setLessonDone } from './progress.js?v=1';
 import { chapters, topics } from './lessons.js?v=7';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
 
@@ -33,6 +34,55 @@ function topicLabel(topic) {
   return node('span', topic.priority, 'priority ' + topic.priority.toLowerCase());
 }
 
+function syncProgress() {
+  const solved = new Map();
+  const done = id => {
+    if (!solved.has(id)) solved.set(id, isSolved(id));
+    return solved.get(id);
+  };
+  const questions = page.querySelectorAll('[data-question]');
+  let count = 0;
+  for (const item of questions) {
+    const complete = done(Number(item.dataset.question));
+    item.classList.toggle('completed', complete);
+    item.setAttribute('aria-label', item.textContent + (complete ? ', solved' : ''));
+    if (complete) count++;
+  }
+  const counter = page.querySelector('.result-count');
+  if (counter) counter.textContent = questions.length + (questions.length === 1 ? ' question' : ' questions') + ' · ' + count + ' solved';
+
+  for (const card of page.querySelectorAll('[data-chapter]')) {
+    const chapter = chapters.find(c => c.id === card.dataset.chapter);
+    const finished = chapter.parts.filter(lessonDone).length;
+    card.classList.toggle('completed', finished === chapter.parts.length);
+    card.querySelector('.lesson-number').textContent = 'Chapter ' + (chapters.indexOf(chapter) + 1)
+      + ' · ' + finished + '/' + chapter.parts.length + ' lessons completed';
+  }
+  for (const block of page.querySelectorAll('[data-lesson]')) {
+    const topic = topics.find(t => t.id === block.dataset.lesson);
+    const complete = lessonDone(topic);
+    const solvedCount = topic.learn.filter(done).length;
+    const info = block.querySelector('.progress-info');
+    block.classList.toggle('completed', complete);
+    info.classList.toggle('completed', complete);
+    const parts = [];
+    if (complete) parts.push('Completed');
+    if (topic.learn.length) parts.push(solvedCount + '/' + topic.learn.length + ' solved');
+    info.textContent = parts.join(' · ') || 'Reading';
+    const toggle = page.querySelector('#mark-lesson');
+    if (toggle) {
+      toggle.textContent = complete ? '✓ Completed' : 'Mark as complete';
+      toggle.setAttribute('aria-pressed', String(complete));
+      toggle.title = complete ? 'Mark this lesson as incomplete' : 'Mark this lesson as complete';
+    }
+  }
+}
+
+window.addEventListener('pageshow', syncProgress);
+window.addEventListener('storage', event => {
+  if (!event.key || event.key.startsWith('sql-practice:')) syncProgress();
+});
+
 function renderLearn(bank) {
   const topic = topics.find(item => item.id === params.get('topic'));
   const chapter = chapters.find(item => item.id === (topic?.chapterId || params.get('chapter')));
@@ -47,9 +97,10 @@ function renderLearn(bank) {
         legend.append(item);
       }
       page.append(legend);
-      chapters.forEach((section, index) => {
+      chapters.forEach(section => {
         const card = link('?chapter=' + section.id, '', 'topic-card');
-        card.append(node('span', 'Chapter ' + (index + 1) + ' · ' + section.parts.length + ' lessons', 'lesson-number'));
+        card.dataset.chapter = section.id;
+        card.append(node('span', '', 'lesson-number'));
         card.append(node('h2', section.title), node('p', section.summary, 'muted'));
         list.append(card);
       });
@@ -63,7 +114,8 @@ function renderLearn(bank) {
       const card = link('?topic=' + section.id, '', 'topic-card');
       const label = node('div', '', 'topic-title');
       label.append(node('h2', section.number + ' ' + section.title), topicLabel(section));
-      card.append(label, node('p', section.summary, 'muted'));
+      card.dataset.lesson = section.id;
+      card.append(label, node('p', section.summary, 'muted'), node('div', '', 'progress-info'));
       list.append(card);
     }
     page.append(list);
@@ -72,7 +124,10 @@ function renderLearn(bank) {
 
   page.append(link('?chapter=' + chapter.id, '← ' + chapter.title, 'back-link'));
   heading(topic.number + ' ' + topic.title);
-  page.lastElementChild.append(topicLabel(topic));
+  const meta = node('div', '', 'lesson-progress');
+  meta.dataset.lesson = topic.id;
+  meta.append(topicLabel(topic), node('span', '', 'progress-info'));
+  page.lastElementChild.append(meta);
   const article = node('article', '', 'lesson');
   const concepts = node('section', '', 'lesson-concepts');
   concepts.append(node('h2', 'Concepts'));
@@ -90,7 +145,16 @@ function renderLearn(bank) {
   article.append(examples);
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
-  practice.append(node('h2', 'Practice this topic'));
+  const actions = node('div', '', 'lesson-actions');
+  const toggle = node('button');
+  toggle.id = 'mark-lesson';
+  toggle.type = 'button';
+  toggle.addEventListener('click', () => {
+    setLessonDone(topic, !lessonDone(topic));
+    syncProgress();
+  });
+  actions.append(node('h2', 'Practice this topic'), toggle);
+  practice.append(actions);
   appendLessonBlocks(practice, topic.checks);
   if (topic.learn.length) {
     practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
@@ -141,6 +205,7 @@ function exerciseList(exercises, from = {}) {
   for (const exercise of exercises) {
     const row = node('li');
     const item = link(exerciseUrl(exercise.id, from), '');
+    item.dataset.question = exercise.id;
     const title = node('span', exercise.title);
     if (exercise.diagram) title.append(node('small', formatLabels[exerciseFormat(exercise)], 'exercise-type'));
     item.append(node('span', String(from.from ? list.childElementCount + 1 : exercise.id).padStart(2, '0'), 'exercise-index'), title);
@@ -182,10 +247,10 @@ function renderPractice(bank) {
       || exerciseFormat(exercise) === formatFilter.value);
     const state = new URLSearchParams({ mode: 'practice', topic: topicsFilter.value, format: formatFilter.value });
     history.replaceState(null, '', '?' + state);
-    count.textContent = selection.length + (selection.length === 1 ? ' question' : ' questions');
     grid.replaceChildren(selection.length ? exerciseList(selection, {
       practice: topicsFilter.value, format: formatFilter.value
     }) : node('p', 'No questions match these filters.', 'empty'));
+    syncProgress();
   }
   filters.addEventListener('change', refresh);
   refresh();
@@ -239,6 +304,7 @@ async function initialize() {
         for (const drill of await loadDrills()) bank.set(drill.id, drill);
       }
       renderLearn(bank);
+      syncProgress();
     }
   } catch (error) {
     page.replaceChildren(node('p', error.message, 'error'));

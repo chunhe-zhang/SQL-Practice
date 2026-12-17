@@ -1,3 +1,4 @@
+import { isSolved, rememberSolved } from './progress.js?v=1';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
 
 const form = document.querySelector('#query-form');
@@ -17,11 +18,7 @@ async function setupEditor(exercise) {
   const apple = /Mac|iPhone|iPad/.test(navigator.platform);
   const shortcut = apple ? '⌘' : 'Ctrl+';
   const action = exercise.diagram ? checkButton : runButton;
-  action.title = shortcut + 'Enter';
   action.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
-  const hotkey = document.createElement('kbd');
-  hotkey.textContent = shortcut + 'Enter';
-  action.append(hotkey);
   function resize(expanded) {
     panel.classList.toggle('expanded', expanded);
     document.querySelector('header').inert = expanded;
@@ -230,12 +227,68 @@ function setStatus(message, state = '') {
   status.className = `muted ${state}`;
 }
 
+const suiteVersion = 1;
+let extraCases;
+
+async function prepareCases(exercise, checking) {
+  const { tables, expected } = exercise;
+  if (!checking) return { tables, datasets: ['sample'] };
+  if (!extraCases) {
+    const response = await fetch('./test-cases.json?v=' + suiteVersion);
+    if (!response.ok) throw new Error('Could not load test cases. Please try again.');
+    extraCases = await response.json();
+  }
+  const extra = extraCases[exercise.id];
+  if (!extra?.length || extra.some(c => c.data.length !== tables.length || !Array.isArray(c.expected))) {
+    throw new Error('Test cases unavailable. Refresh and try again.');
+  }
+  const names = extra.map((_, i) => 'case' + (i + 3));
+  return {
+    datasets: ['sample', 'test', ...names],
+    tables: tables.map((table, index) => ({
+      ...table, ...Object.fromEntries(names.map((name, i) => [name, extra[i].data[index]]))
+    })),
+    expected: [...expected, ...extra.map(c => c.expected)]
+  };
+}
+
+function showDatabaseError(error, query) {
+  if (!error.code) {
+    setStatus(error.message, 'error');
+    return;
+  }
+  const parts = [error.severity, error.code].filter(Boolean);
+  setStatus(parts.join(' ') + ': ' + error.message, 'error');
+  const lines = [];
+  const pos = Number(error.position);
+  if (pos > 0) {
+    const before = Array.from(query).slice(0, pos - 1).join('');
+    const chunks = before.split('\n');
+    const line = chunks.length;
+    const column = Array.from(chunks.at(-1)).length + 1;
+    const source = query.split('\n')[line - 1] ?? '';
+    lines.push('LINE ' + line + ', COLUMN ' + column, source, chunks.at(-1).replace(/[^\t]/gu, ' ') + '^');
+  }
+  if (error.detail) lines.push('DETAIL: ' + error.detail);
+  if (error.hint) lines.push('HINT: ' + error.hint);
+  if (error.where) lines.push('CONTEXT: ' + error.where);
+  if (lines.length) {
+    const diagnostic = document.createElement('pre');
+    diagnostic.className = 'sql-error';
+    diagnostic.textContent = lines.join('\n');
+    output.append(diagnostic);
+  }
+}
+
 function restoreProgress(key) {
   try {
     const progress = JSON.parse(localStorage.getItem(key));
     if (typeof progress?.query !== 'string') return;
     editor.value = progress.query;
-    if (progress.passed === true) setStatus('Passed both test cases.', 'passed');
+    if (progress.passed === true) {
+      if (progress.suiteVersion === suiteVersion) setStatus('Passed all test cases.', 'passed');
+      else setStatus('Previously passed. Submit again to check the new test cases.');
+    }
   } catch {
     // An unreadable or unavailable saved draft should not prevent practice.
   }
@@ -244,7 +297,7 @@ function restoreProgress(key) {
 function saveProgress(key, passed = false) {
   try {
     if (editor.value) {
-      localStorage.setItem(key, JSON.stringify({ query: editor.value, passed }));
+      localStorage.setItem(key, JSON.stringify({ query: editor.value, passed, suiteVersion }));
     } else {
       localStorage.removeItem(key);
     }
@@ -253,18 +306,18 @@ function saveProgress(key, passed = false) {
   }
 }
 
-function execute(query, tables, checking, diagram) {
+function execute(query, tables, datasets, diagram) {
   return new Promise((resolve, reject) => {
     let worker;
     let timeout;
     function finish(error, results) {
       clearTimeout(timeout);
       worker?.terminate();
-      if (error) reject(new Error(error));
+      if (error) reject(typeof error === 'string' ? new Error(error) : error);
       else resolve(results);
     }
     try {
-      worker = new Worker('./postgres-worker.js?v=3', { type: 'module' });
+      worker = new Worker('./postgres-worker.js?v=4', { type: 'module' });
     } catch {
       finish('Your browser could not start PostgreSQL.');
       return;
@@ -279,7 +332,7 @@ function execute(query, tables, checking, diagram) {
         finish(data.error, data.results);
       }
     };
-    worker.postMessage({ query, tables, checking, diagram });
+    worker.postMessage({ query, tables, datasets, diagram });
   });
 }
 
@@ -296,9 +349,9 @@ function matchesRows(result, rows) {
 async function submit(event, exercise, progressKey) {
   event.preventDefault();
   if (runButton.disabled) return;
-  const query = editor.value.trim();
+  const query = editor.value;
   output.replaceChildren();
-  if (!query) {
+  if (!query.trim()) {
     setStatus('Enter a SQL query first.', 'error');
     focusQuery();
     return;
@@ -308,7 +361,9 @@ async function submit(event, exercise, progressKey) {
   runButton.disabled = checkButton.disabled = true;
   setStatus(checking ? 'Checking your query…' : 'Running your query…');
   try {
-    const results = await execute(query, exercise.tables, checking, exercise.diagram);
+    const { tables, datasets, expected } = await prepareCases(exercise, checking);
+    const results = await execute(query, tables, datasets, exercise.diagram);
+    if (results.length !== datasets.length) throw new Error('Incomplete results. Please try again.');
     const [sample] = results;
     if (!exercise.diagram) output.append(makeTable(sample.columns, sample.values, 'Sample query results'));
 
@@ -318,18 +373,22 @@ async function submit(event, exercise, progressKey) {
     } else if (!results.every(result => result.columns.length === exercise.columns.length &&
       result.columns.every((name, i) => name.toLowerCase() === exercise.columns[i]))) {
       setStatus('Check the names and order of your output columns.', 'error');
-    } else if (!matchesRows(sample, exercise.expected[0])) {
+    } else if (!matchesRows(sample, expected[0])) {
       setStatus(exercise.diagram ? 'One or more checks failed.' : 'Check your sample results and sort order.', 'error');
-    } else if (!matchesRows(results[1], exercise.expected[1])) {
+    } else if (!results.every((result, i) => matchesRows(result, expected[i]))) {
       setStatus(exercise.diagram ? 'One or more checks failed.' : 'The sample passed. Check your query against the other cases described in the question.', 'error');
-    } else if (editor.value.trim() !== query) {
-      setStatus('The submitted query passed both test cases. Submit your latest edits to check them.');
+    } else if (editor.value !== query) {
+      setStatus('The submitted query passed all test cases. Submit your latest edits to check them.');
     } else {
       saveProgress(progressKey, true);
-      setStatus('Passed both test cases.', 'passed');
+      rememberSolved(exercise.id);
+      const index = document.querySelector('#question-index');
+      index.classList.add('completed');
+      index.title = 'Solved';
+      setStatus('Passed all test cases.', 'passed');
     }
   } catch (error) {
-    setStatus(error.message, 'error');
+    showDatabaseError(error, query);
   } finally {
     runButton.disabled = checkButton.disabled = false;
   }
@@ -347,9 +406,14 @@ async function initialize() {
     const progressKey = configureNavigation(params, exercise);
     if (exercise.diagram) {
       runButton.hidden = true;
-      setStatus('Submit to check your query against two internal datasets.');
+      setStatus('Submit to check your query against all test cases.');
     }
     restoreProgress(progressKey);
+    const index = document.querySelector('#question-index');
+    if (isSolved(exercise.id)) {
+      index.classList.add('completed');
+      index.title = 'Solved';
+    }
     editor.addEventListener('input', () => {
       saveProgress(progressKey);
       if (status.classList.contains('passed')) {
