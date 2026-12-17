@@ -148,7 +148,7 @@ h2 { font-size: 1rem; }
   border: 1px solid #395765;
   border-radius: .75rem;
   padding: 0;
-  width: min(66rem, 94vw);
+  width: min(66rem, 94vw, max(39rem, 125dvh));
   max-width: none;
   max-height: 94dvh;
 }
