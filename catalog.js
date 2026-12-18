@@ -174,10 +174,13 @@ function renderLearn(bank) {
   page.append(link('?chapter=' + chapter.id, '← ' + chapter.title, 'back-link'));
   page.classList.add('reading');
   try { localStorage.setItem(resumeKey, topic.id); } catch {}
-  heading(topic.number + ' ' + topic.title);
+  heading(topic.title);
+  const title = page.querySelector('h1');
+  title.prepend(node('span', topic.number + ' ', 'lesson-id'));
   const meta = node('div', '', 'lesson-progress');
   meta.dataset.lesson = topic.id;
   meta.append(topicLabel(topic), node('span', '', 'progress-info'));
+  meta.append(readingSize());
   page.lastElementChild.append(meta);
   const article = node('article', '', 'lesson');
   const concepts = node('section', '', 'lesson-concepts');
@@ -219,6 +222,36 @@ function renderLearn(bank) {
   page.append(nav);
 }
 
+function readingSize() {
+  const group = node('div', '', 'reading-size');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Lesson text size');
+  const key = 'practice:reading-size';
+  const choices = [['small', 'Smaller'], ['normal', 'Default'], ['large', 'Larger']];
+  function select(size) {
+    page.dataset.text = size;
+    for (const button of group.children) {
+      button.setAttribute('aria-pressed', String(button.value === size));
+    }
+  }
+  for (const [value, label] of choices) {
+    const button = node('button', 'A');
+    button.type = 'button';
+    button.value = value;
+    button.title = label + ' text';
+    button.setAttribute('aria-label', button.title);
+    button.addEventListener('click', () => {
+      select(value);
+      try { localStorage.setItem(key, value); } catch {}
+    });
+    group.append(button);
+  }
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  select(choices.some(([v]) => v === saved) ? saved : 'normal');
+  return group;
+}
+
 function appendLessonBlocks(section, blocks) {
   for (const block of blocks) {
     if (typeof block === 'string') {
@@ -240,6 +273,10 @@ function lessonTable({ title, columns, rows }) {
   wrapper.setAttribute('role', 'region');
   wrapper.setAttribute('aria-label', title);
   const table = node('table');
+  // Explanations use proportional text. Keep data and code in the mono face.
+  if (columns.length === 2 && /^(Meaning|Use|How to read it|What .*|Outcome|Rule|Effect|Why it matters|Interpretation|Action|Evidence|Purpose|Question|Included rows|Qualifying offset in days)$/.test(columns[1])) {
+    table.classList.add('reference');
+  }
   table.append(node('caption', title));
   const header = table.createTHead().insertRow();
   for (const name of columns) {
