@@ -122,8 +122,8 @@ body:not(.catalog) main.wrap {width:min(100% - 4rem,85rem)}
 .panel-head h2,.output h2 {font-size:1.06rem}
 .panel-head h2::before {content:"›_";font:700 1.1rem var(--mono);color:var(--cyan);margin-right:.58rem}
 .code-pane .cm-editor {background:var(--ink);border-color:var(--frame);border-radius:.65rem}
-.code-pane .cm-gutters {background:#000;border-color:#45414c;color:#c1d4ed}
-.code-pane .cm-activeLine,.code-pane .cm-activeLineGutter {background:#1b1721}
+.code-pane .cm-gutters {background:#000;border-color:#3d4253;color:#c1d4ed}
+.code-pane .cm-activeLine,.code-pane .cm-activeLineGutter {background:#161923}
 .code-pane textarea {background:var(--ink);border-color:var(--frame)}
 .code-pane .cm-editor.cm-focused,.code-pane textarea:focus {border-color:var(--cyan);box-shadow:0 0 0 2px var(--wash)}
 .output {background:#0a131f;border-top:1px solid var(--frame);border-radius:0 0 1rem 1rem}
@@ -305,7 +305,7 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .worked-example .example-heading + :is(pre,figure,.table-group) {margin-top:0}
 .worked-example > :last-child {margin-bottom:0}
 .lesson pre,.prompt pre,.output pre {
-  background:var(--ink);border:1px solid var(--frame);border-left:4px solid #f09ae0;
+  background:var(--ink);border:1px solid var(--frame);border-left:4px solid #9396ff;
   box-shadow:0 3px 8px #0002;
 }
 .prompt #expected,.output pre {border-left-color:var(--green)}
@@ -402,27 +402,22 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 }
 
 /* Shared by lesson examples and the CodeMirror syntax tags. */
-.syntax-key {color:#ff91d8;font-weight:610}
-.syntax-control {color:#ceadff;font-weight:610}
-.syntax-name {color:#fff4f8}
-.syntax-relation {color:#ffc98f}
-.syntax-alias {color:#e4bcff}
-.syntax-argument {color:#d3bbff}
-.cm-line :is(.syntax-call,.syntax-control) > :is(.syntax-key,.syntax-name) {color:inherit;font-weight:inherit}
-.syntax-type {color:#ffb080}
-.syntax-call {color:#baff75;font-weight:580}
-.syntax-value {color:#ffafed}
-.syntax-number {color:#ffcf75}
-.syntax-string {color:#ff9685}
-.syntax-comment {color:#aeefba;font-style:italic}
-.syntax-operator {color:#ff9bb1}
-.syntax-paren {color:#ffef87}
-.syntax-square {color:#e99eff}
-.syntax-brace {color:#a5ffb1}
-[data-site=python] .syntax-paren {color:#ffb2f9}
-[data-site=python] .syntax-number {color:#ffb18c}
-[data-site=python] .syntax-square {color:#b9bbff}
-[data-site=python] .syntax-string {color:#ff9da4}
+.syntax-key {color:#9396ff;font-weight:540}
+.syntax-control {color:#bf9aff;font-weight:550}
+.syntax-name,.syntax-relation {color:#f6f7fb}
+.syntax-alias,.syntax-argument {color:#95d4ff}
+.cm-line :is(.syntax-call,.syntax-control,.syntax-column) > :is(.syntax-key,.syntax-name,.syntax-type) {color:inherit;font-weight:inherit}
+.syntax-column {color:#f6f7fb}
+.syntax-type {color:#6ce0e8}
+.syntax-call {color:#ffd67e;font-weight:540}
+.syntax-value {color:#68e8ca}
+.syntax-number {color:#ee88ff}
+.syntax-string {color:#9de94d}
+.syntax-comment {color:#9aaac2;font-style:italic}
+.syntax-operator {color:#c9cbd6}
+.syntax-paren {color:#f1f2f7}
+.syntax-square {color:#9fcfff}
+.syntax-brace {color:#ffd68d}
 .learning p :is(.syntax-key,.syntax-call,.syntax-value,.syntax-type,.syntax-control) {font-weight:610}
 .code-pane .cm-placeholder,.code-pane .cm-completionDetail {color:var(--muted)}
 .code-pane .cm-editor,.code-pane textarea,.output pre {color:var(--text)}

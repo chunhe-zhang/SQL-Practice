@@ -39,7 +39,7 @@ async function setupEditor(exercise) {
   });
   // Keep the textarea usable if the optional editor bundle fails to load.
   try {
-    const { mount } = await import('./editor/sql-editor.js?v=2');
+    const { mount } = await import('./editor/sql-editor.js?v=3');
     codeView = mount(editor, exercise.tables, document.querySelector('#cursor-position'), () => {
       if (!action.disabled) form.requestSubmit(action);
     });

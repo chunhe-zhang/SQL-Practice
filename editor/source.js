@@ -37,27 +37,34 @@ const functionNames = new Set(('COUNT SUM AVG MIN MAX ROW_NUMBER RANK DENSE_RANK
 const controls = new Set('CASE WHEN THEN ELSE END OVER PARTITION FILTER WITHIN RECURSIVE UNION INTERSECT EXCEPT'.split(' '));
 const call = Decoration.mark({class: 'syntax-call'});
 const control = Decoration.mark({class: 'syntax-control'});
-function sqlAccents(view) {
+const column = Decoration.mark({class: 'syntax-column'});
+function sqlAccents(view, fields) {
   const marks = [];
   const tree = syntaxTree(view.state);
   for (const range of view.visibleRanges) {
     tree.iterate({from: range.from, to: range.to, enter({name, from, to}) {
-      if (name !== 'Keyword' && name !== 'Identifier') return;
+      if (name !== 'Keyword' && name !== 'Identifier' && name !== 'Type') return;
       const word = view.state.sliceDoc(from, to).toUpperCase();
-      if (functionNames.has(word)) marks.push(call.range(from, to));
+      // The SQL grammar also marks non-reserved column names like STATE as keywords.
+      const isField = fields.has(word) && !/^\s*\(/.test(view.state.sliceDoc(to, to + 20));
+      if (isField && name !== 'Identifier') marks.push(column.range(from, to));
+      else if (functionNames.has(word) && !isField) marks.push(call.range(from, to));
       else if (controls.has(word)) marks.push(control.range(from, to));
     }});
   }
   return Decoration.set(marks);
 }
-const accentPlugin = ViewPlugin.fromClass(class {
-  constructor(view) { this.decorations = sqlAccents(view); }
-  update(update) {
-    if (update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
-      this.decorations = sqlAccents(update.view);
+function accentPlugin(tables) {
+  const fields = new Set(tables.flatMap(t => t.columns.map(([name]) => name.toUpperCase())));
+  return ViewPlugin.fromClass(class {
+    constructor(view) { this.decorations = sqlAccents(view, fields); }
+    update(update) {
+      if (update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
+        this.decorations = sqlAccents(update.view, fields);
+      }
     }
-  }
-}, {decorations: plugin => plugin.decorations});
+  }, {decorations: plugin => plugin.decorations});
+}
 
 function completions(tables) {
   const schema = Object.fromEntries(tables.map(({name, columns}) => [
@@ -125,7 +132,7 @@ export function mount(field, tables, position, run) {
       lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), drawSelection(),
       history(), highlightSpecialChars(), rectangularSelection(), highlightSelectionMatches(),
       placeholder(field.placeholder), EditorState.tabSize.of(2), indentUnit.of('  '),
-      listIndent, PostgreSQL.language, syntaxHighlighting(sqlColors), accentPlugin, bracketMatching(), closeBrackets(),
+      listIndent, PostgreSQL.language, syntaxHighlighting(sqlColors), accentPlugin(tables), bracketMatching(), closeBrackets(),
       autocompletion({ override: [completions(tables)], maxRenderedOptions: 30,
         activateOnTypingDelay: 130, interactionDelay: 0, defaultKeymap: false }),
       Prec.highest(keymap.of([
