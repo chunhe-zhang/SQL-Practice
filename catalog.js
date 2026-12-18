@@ -221,7 +221,6 @@ function renderLearn(bank) {
     practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
   }
   page.append(practice);
-  colorLessonColumns(page);
   const nav = node('nav', '', 'lesson-nav');
   const next = topics[topics.indexOf(topic) + 1];
   nav.append(link('?chapter=' + chapter.id, '← ' + chapter.title));
@@ -298,44 +297,6 @@ function appendLessonBlocks(section, blocks) {
       const pre = node('pre');
       pre.append(node('code', block.sql || block.code));
       section.append(pre);
-    }
-  }
-}
-
-// Match repeated field names across a lesson, keeping siblings distinct.
-function colorLessonColumns(page) {
-  const colors = ['sky', 'violet', 'apricot', 'mint', 'rose', 'gold', 'aqua'];
-  const preferred = {
-    concept: ['violet', 'apricot', 'aqua'],
-    illustration: ['sky', 'rose', 'mint'],
-    source: ['sky', 'violet', 'apricot'],
-    step: ['sky', 'apricot', 'gold'],
-    result: ['violet', 'gold', 'mint']
-  };
-  const tables = [...page.querySelectorAll('.lesson-table table')].map(table => ({
-    table, names: [...table.tHead.rows[0].cells].map(cell => cell.textContent.trim().toLowerCase())
-  }));
-  // Two inputs can later appear together in the same joined result.
-  const fields = new Map();
-  for (const {table, names} of tables) {
-    const stage = table.closest('figure').dataset.stage;
-    const pair = table.closest('.source-tables');
-    const tones = names.map((name, i) => {
-      if (fields.has(name)) return fields.get(name);
-      const peers = tables.filter(t => t.names.includes(name) || (pair && pair.contains(t.table)));
-      const taken = new Set(peers.flatMap(t => t.names.map(n => fields.get(n))));
-      const first = stage === 'result' && i === names.length - 1 ? 'mint' : preferred[stage]?.[i];
-      const tone = [first, ...colors].find(color => color && !taken.has(color)) || colors[i % colors.length];
-      fields.set(name, tone);
-      return tone;
-    });
-    for (const row of table.rows) {
-      for (const cell of row.cells) {
-        cell.dataset.tone = tones[cell.cellIndex];
-        if (cell.tagName !== 'TD') continue;
-        const value = cell.textContent.trim().toLowerCase();
-        if (['true', 'false', 'null', 'none', 'unknown'].includes(value)) cell.dataset.literal = value;
-      }
     }
   }
 }

@@ -350,31 +350,31 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   content:"";display:inline-block;vertical-align:-.2em;margin-right:.55em;
   width:1.2em;height:1.2em;background:#bccbdd;mask:var(--glyph) center/contain no-repeat;
 }
-.lesson-table [data-tone=sky] {--column:#72ccff;--fill:#2198ff}
-.lesson-table [data-tone=violet] {--column:#d2aeff;--fill:#9956ff}
-.lesson-table [data-tone=apricot] {--column:#ffbb83;--fill:#ff812c}
-.lesson-table [data-tone=mint] {--column:#70f7ae;--fill:#15ce80}
-.lesson-table [data-tone=rose] {--column:#ff9fcd;--fill:#fb4598}
-.lesson-table [data-tone=gold] {--column:#ffdf70;--fill:#ffba22}
-.lesson-table [data-tone=aqua] {--column:#62f1ee;--fill:#06c8c2}
+/* Each table has one accent. The caption and outer frame stay neutral. */
+.lesson-table {--table-accent:#c3adff}
+.lesson-table[data-stage=illustration] {--table-accent:#ffbb90}
+.lesson-table[data-stage=illustration]:nth-of-type(3n) {--table-accent:#86cfeb}
+.lesson-table[data-stage=source] {--table-accent:#82cbff}
+.source-tables .lesson-table:nth-child(2) {--table-accent:#c2afff}
+.source-tables .lesson-table:nth-child(3) {--table-accent:#f8accd}
+.lesson-table[data-stage=step] {--table-accent:#ffcc7a}
+.lesson-table[data-stage=result] {--table-accent:#7be7b8}
 .lesson-table .table-wrap th {
-  color:color-mix(in srgb,var(--column),white 17%);font-weight:680;
-  background:color-mix(in srgb,var(--fill) 29%,#070b14);
-  box-shadow:inset 0 -2px 0 var(--column);
+  color:var(--table-accent);font-weight:660;
+  background:color-mix(in srgb,var(--table-accent) 18%,#080d16);
+  box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--table-accent) 72%,#080d16);
 }
-.lesson-table .table-wrap tbody tr:nth-child(even) {background:#ffffff0a}
+.lesson-table .table-wrap tbody tr:nth-child(even) {background:#ffffff09}
 .lesson-table .table-wrap tbody tr td {
-  color:color-mix(in srgb,var(--column),white 12%);font-weight:500;
-  background:color-mix(in srgb,var(--fill) 10%,transparent);
+  color:color-mix(in srgb,var(--table-accent) 48%,white);font-weight:480;
+  background:color-mix(in srgb,var(--table-accent) 6%,transparent);
   border-top-color:#ffffff24;
 }
-.lesson-table .table-wrap tbody tr:hover td {background-color:color-mix(in srgb,var(--fill) 20%,transparent)}
-.lesson-table .table-wrap :is(th,td) + :is(th,td) {border-left-color:#ffffff29}
-.lesson-table .table-wrap tbody tr td[data-literal] {color:#ebbcff;font-weight:650}
-.lesson-table .table-wrap tbody tr td[data-literal=true] {color:#84ffaf}
-.lesson-table .table-wrap tbody tr td[data-literal=false] {color:#ff999e}
+.lesson-table .table-wrap tbody tr:hover td {background-color:color-mix(in srgb,var(--table-accent) 14%,transparent)}
+.lesson-table .table-wrap :is(th,td) + :is(th,td) {border-left-color:#ffffff26}
+.lesson-table .table-wrap table:not(.reference) td span {color:inherit}
 .lesson-table .table-wrap table.reference tbody tr td:first-child {background:#000;color:#fff8fc}
-.lesson-table .table-wrap table.reference tbody tr td:last-child {color:#fff1e5;font-weight:420}
+.lesson-table .table-wrap table.reference tbody tr td:last-child {color:#eff5ff;font-weight:420}
 .source-tables {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));
   gap:1em;align-items:start;margin-block:1.25em;
