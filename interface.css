@@ -59,10 +59,6 @@ h1 {font-size:clamp(1.85rem,4vw,2.6rem);font-weight:700;line-height:1.15;letter-
 .topic-card p {margin:.55rem 0 1rem;font-size:.965rem}
 .topic-card .progress-info {margin-top:auto}
 .overview .topic-card {padding-left:5.1rem;--tone:var(--cyan)}
-.overview .topic-card:nth-child(5n+2) {--tone:#95baff}
-.overview .topic-card:nth-child(5n+3) {--tone:#c0a8ff}
-.overview .topic-card:nth-child(5n+4) {--tone:#ffa789}
-.overview .topic-card:nth-child(5n+5) {--tone:#82dfae}
 .symbol {position:absolute;left:1.3rem;top:1.35rem;display:grid;place-items:center;width:2.8rem;height:2.8rem;color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,var(--panel));border-radius:.75rem}
 .symbol svg {width:1.45rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lesson-number {font:650 .72rem/1.4 var(--sans);letter-spacing:.105em;text-transform:uppercase;color:var(--tone);margin-bottom:.4rem}
@@ -260,3 +256,68 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   .lesson-progress {justify-content:flex-start}
   .reading .lesson-actions {align-items:start}
 }
+
+/* Learn keeps one accent per language. Reserve green for completed work. */
+.learning {
+  --muted:#c6d4e4;
+  --secondary:#d5dfed;
+  --note:clamp(.915rem,.8rem + .15vw,1.02rem);
+}
+.learning .topic-card p {color:var(--secondary);font-size:clamp(1rem,.89rem + .16vw,1.135rem);line-height:1.64}
+.learning .topic-card h2 {font-size:clamp(1.125rem,1rem + .22vw,1.36rem)}
+.learning :is(.ratio,.path-status,.progress-info,.section-line span,.priority-guide .muted,.back-link,.lesson-nav) {font-size:var(--note);font-weight:475}
+.learning :is(.priority,.lesson-number) {font-size:clamp(.83rem,.75rem + .12vw,.96rem)}
+.learning .ratio {font-family:var(--sans);font-weight:560}
+.learning .priority-guide .priority {color:var(--cyan);background:var(--wash)}
+.learning .priority-guide .standard {color:var(--secondary);background:var(--line)}
+.learning .priority-guide .optional {color:var(--muted);box-shadow:inset 0 0 0 1px #435064;background:transparent}
+.learning .back-link {color:var(--muted)}
+.learning .back-link:hover {color:var(--cyan)}
+.learning .topic-card::after {color:var(--cyan)}
+.learning .chapter-progress progress {height:5px}
+.learning .chapter-progress progress::-webkit-progress-value {background:var(--cyan)}
+.learning .chapter-progress progress::-moz-progress-bar {background:var(--cyan)}
+.learning .completed .chapter-progress progress::-webkit-progress-value {background:var(--green)}
+.learning .completed .chapter-progress progress::-moz-progress-bar {background:var(--green)}
+.learning .lesson p,.learning .lesson-table table.reference td:last-child {color:#dce5f2}
+.learning .lesson-table td {color:#e1e9f6}
+.learning .lesson-table table.reference td:first-child {color:#e3ecf9}
+.learning .syntax-key {color:var(--cyan);font-weight:580}
+.learning .syntax-call {color:#b5d4ff;font-weight:560}
+.learning .syntax-value {color:#ffbf97}
+.learning .syntax-string {color:#b4e4a6}
+.learning .syntax-comment {color:#b0bfd3}
+.learning p :is(.syntax-key,.syntax-call,.syntax-value), .learning td:last-child .syntax-key {font-weight:610}
+.learning .lesson pre code {color:#e4ecf7}
+.learning .lesson pre,.learning .lesson-table .reference td:first-child {font-feature-settings:"liga" 0, "calt" 0}
+@media(min-width:80rem) {
+  .catalog:has(.learning) .modes,.catalog .learning.wrap {
+    width:min(calc(100% - 6rem),clamp(72rem,76vw,96rem));
+  }
+  .learning .topic-list {gap:clamp(1rem,1.15vw,1.7rem)}
+  .learning .topic-card {padding-block:clamp(1.35rem,1.2vw,1.85rem);padding-right:1.65rem}
+  .learning .topic-card .symbol {top:clamp(1.35rem,1.2vw,1.85rem)}
+  .learning .topic-card::after {top:clamp(1.05rem,1vw,1.5rem);right:1.6rem}
+  .learning .page-heading>p {font-size:clamp(1.06rem,.95rem + .16vw,1.23rem)}
+  .catalog #page.learning.reading {
+    max-width:clamp(56rem,55vw,70rem);
+    --copy:clamp(1.1rem,.955rem + .175vw,1.25rem);
+    --data:clamp(.985rem,.83rem + .18vw,1.146rem);
+    --code:clamp(.97rem,.85rem + .16vw,1.125rem);
+  }
+  .catalog #page.learning.reading[data-text=small] {--copy:1.025rem;--data:.94rem;--code:.925rem}
+  .catalog #page.learning.reading[data-text=large] {--copy:clamp(1.25rem,1rem + .26vw,1.45rem);--data:clamp(1.1rem,.9rem + .24vw,1.3rem);--code:clamp(1.07rem,.9rem + .22vw,1.24rem)}
+  .learning .lesson {max-width:none}
+  .learning .lesson p {max-width:80ch}
+  .learning.reading h1 {font-size:clamp(2.16rem,1.65rem + .65vw,2.6rem)}
+  .learning .lesson-table table.reference td:first-child {font-size:1em}
+  .learning .lesson-table td,.learning .lesson-table th {padding:.75em 1.05em}
+  .learning .lesson-table table.reference td:last-child {line-height:1.65}
+}
+@media(max-width:29rem) {
+  .learning .lesson-progress .progress-info {font-size:.83rem}
+  .learning .lesson-progress {column-gap:.45rem}
+  .learning .section-line span {font-size:.85rem}
+}
+
+.learning .syntax-term {font-weight:570;color:color-mix(in srgb,var(--cyan) 54%,white)}

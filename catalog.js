@@ -131,6 +131,7 @@ window.addEventListener('storage', event => {
 });
 
 function renderLearn(bank) {
+  page.classList.add('learning');
   const topic = topics.find(item => item.id === params.get('topic'));
   const chapter = chapters.find(item => item.id === (topic?.chapterId || params.get('chapter')));
   if (!topic) {
@@ -150,6 +151,7 @@ function renderLearn(bank) {
         card.dataset.chapter = section.id;
         card.append(node('span', '', 'lesson-number'));
         card.append(node('h2', section.title), node('p', section.summary, 'muted'));
+        syntaxText(card.querySelector('p'), /\b(?:query clauses|date operations|missing rows|joined result|reporting grain|distributions|membership|missing values|running totals|moving averages|sessions|execution plan|time windows|reporting dates|attribution windows|denominators|repeatable transformations|history)\b/gi, () => 'term');
         chapterCard(card, section);
         list.append(card);
       });
@@ -197,6 +199,7 @@ function renderLearn(bank) {
     examples.append(section);
   }
   article.append(examples);
+  highlightLesson(article);
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
   const actions = node('div', '', 'lesson-actions');
@@ -250,6 +253,43 @@ function readingSize() {
   try { saved = localStorage.getItem(key); } catch {}
   select(choices.some(([v]) => v === saved) ? saved : 'normal');
   return group;
+}
+
+
+// Mark only text nodes. Preserve the exact source when a learner copies a snippet.
+function syntaxText(el, pattern, classify) {
+  const text = el.textContent;
+  const out = document.createDocumentFragment();
+  let cursor = 0;
+  for (const m of text.matchAll(pattern)) {
+    const kind = classify(m[0]);
+    if (!kind) continue;
+    out.append(text.slice(cursor, m.index), node('span', m[0], 'syntax-' + kind));
+    cursor = m.index + m[0].length;
+  }
+  if (cursor) {
+    out.append(text.slice(cursor));
+    el.replaceChildren(out);
+  }
+}
+
+function highlightLesson(article) {
+  const tokens = /--[^\n]*|'(?:''|[^'])*'|"(?:""|[^"])*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|<>|>=|<=|!=|[=<>]/g;
+  const keywords = new Set('SELECT FROM JOIN ON WHERE ORDER BY LIMIT OFFSET AS DISTINCT ASC DESC NULLS FIRST LAST INNER OUTER LEFT RIGHT FULL CROSS NATURAL LATERAL GROUP HAVING UNION INTERSECT EXCEPT ALL AND OR NOT IS IN BETWEEN LIKE ILIKE ESCAPE EXISTS ANY SOME CASE WHEN THEN ELSE END WITH RECURSIVE OVER PARTITION ROWS RANGE GROUPS PRECEDING FOLLOWING UNBOUNDED CURRENT ROW FILTER WITHIN WINDOW ROLLUP CUBE GROUPING SETS EXPLAIN ANALYZE INTERVAL DATE TIMESTAMP TIME ZONE AT USING MATERIALIZED VALUES FETCH NEXT ONLY <> >= <= != = < >'.split(' '));
+  const calls = new Set('COUNT SUM MAX MIN AVG ROUND COALESCE NULLIF ROW_NUMBER RANK DENSE_RANK LAG LEAD FIRST_VALUE LAST_VALUE NTH_VALUE NTILE PERCENT_RANK CUME_DIST PERCENTILE_CONT PERCENTILE_DISC CAST TO_CHAR EXTRACT DATE_TRUNC GENERATE_SERIES LOWER UPPER TRIM LENGTH SUBSTRING CONCAT REPLACE ABS FLOOR CEIL GREATEST LEAST STRING_AGG ARRAY_AGG GROUPING'.split(' '));
+  function classify(word) {
+    if (word.startsWith('--')) return 'comment';
+    if (/^['"]/.test(word)) return 'string';
+    if (/^\d/.test(word) || ['TRUE', 'FALSE', 'NULL'].includes(word)) return 'value';
+    if (keywords.has(word)) return 'key';
+    if (calls.has(word)) return 'call';
+  }
+  for (const el of article.querySelectorAll('pre code, .reference td:first-child')) {
+    syntaxText(el, tokens, classify);
+  }
+  for (const el of article.querySelectorAll('p, .reference td:last-child')) {
+    syntaxText(el, /\b[A-Z][A-Z_0-9]+\b/g, word => classify(word));
+  }
 }
 
 function appendLessonBlocks(section, blocks) {
