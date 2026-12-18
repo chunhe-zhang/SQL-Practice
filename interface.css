@@ -13,7 +13,7 @@
 
 /* Shared reading and coding surfaces */
 :root {
-  --bg:#0b1018; --panel:#131c28; --line:#283646; --text:#eff4fa; --muted:#a6b6c9;
+  --bg:#0b1018; --panel:#131c28; --line:#283646; --text:#f8fbff; --muted:#d0def0;
   --cyan:#60e4ce; --accent:var(--cyan); --green:#7ae5ad;
   --wash:color-mix(in srgb,var(--cyan) 9%,var(--panel));
   --mono:"Practice Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
@@ -72,15 +72,15 @@ progress::-webkit-progress-value {background:var(--green);border-radius:1rem}
 progress::-moz-progress-bar {background:var(--green)}
 .priority-guide {margin-top:2rem}
 .priority {display:inline-flex;white-space:nowrap;line-height:1.5;font-weight:550;background:var(--wash);border:0;color:var(--cyan);padding:.21rem .52rem}
-.priority.standard {color:#accaff;background:#20324d}
-.priority.optional {color:#c3cbd6;background:#26303f}
+.priority.standard {color:#bfd9ff;background:#20324d}
+.priority.optional {color:#dce6f5;background:#26303f}
 .back-link {margin-bottom:1.25rem}
 .reading {max-width:53rem;font-size:1.04rem;line-height:1.72;overflow-wrap:anywhere}
 .reading .page-heading {border-bottom:1px solid var(--line);padding-bottom:1.6rem}
 .lesson h2 {font-size:1.4rem;margin-bottom:.55rem}
-.lesson p {color:#cbd6e3}
+.lesson p {color:#ecf3ff}
 .lesson-table {margin:1.45rem 0}
-.lesson-table caption,th {background:#182435;color:#d5e5f3}
+.lesson-table caption,th {background:#182435;color:#f1f8ff}
 .lesson-table caption {padding:.7rem .95rem;font-size:.93rem;border-bottom:1px solid var(--line)}
 .lesson-table th {color:var(--cyan);background:#131e2a}
 .lesson-table td,.lesson-table th,th,td {padding:.62rem .84rem}
@@ -97,7 +97,7 @@ table {background:#0f1721;font-size:.9rem}
 .lesson-nav {margin:2rem 0;justify-content:space-between;font-size:.92rem;border-top:1px solid var(--line);padding-top:1.25rem}
 .lesson-nav a {text-decoration:none}
 .filters {display:grid;grid-template-columns:1fr 1.3fr 1fr .75fr;gap:.8rem}
-.filters label {font-weight:550;color:#c0cedf}
+.filters label {font-weight:550;color:#dce7f7}
 .filters input,.filters select {font:400 .92rem var(--sans);color:var(--text);background:var(--panel);border:1px solid #304255;border-radius:.6rem;width:100%;min-width:0;height:2.8rem;padding:0 .7rem}
 .filters input::placeholder {color:var(--muted)}
 .result-count {margin:1.45rem 0 .9rem;color:var(--muted)}
@@ -121,14 +121,14 @@ body:not(.catalog) main.wrap {width:min(100% - 4rem,85rem)}
 .prompt {min-width:0;overflow-wrap:anywhere}
 .prompt h1 {font-size:clamp(1.75rem,2.6vw,2.2rem)}
 .prompt h2 {font-size:1.06rem}
-.prompt p {color:#d5deeb;font-size:1.045rem;line-height:1.74;max-width:68ch;text-wrap:pretty}
+.prompt p {color:#edf4ff;font-size:1.045rem;line-height:1.74;max-width:68ch;text-wrap:pretty}
 .question-index {font-size:.82rem;letter-spacing:.03em}
 .grid .panel {border-radius:1rem;border-color:#304055;box-shadow:0 12px 38px #02060930}
 .editor,.output {padding:1.18rem}
 .panel-head h2,.output h2 {font-size:1.06rem}
 .panel-head h2::before {content:"›_";font:700 1.1rem var(--mono);color:var(--cyan);margin-right:.58rem}
 .code-pane .cm-editor {background:#0a1019;border-color:#2c3a4d;border-radius:.65rem}
-.code-pane .cm-gutters {background:#0e1520;border-color:#1f2c3b;color:#8799b0}
+.code-pane .cm-gutters {background:#0e1520;border-color:#1f2c3b;color:#bdcfe5}
 .code-pane .cm-activeLine,.code-pane .cm-activeLineGutter {background:#172334}
 .output {background:#0f1723;border-radius:0 0 1rem 1rem}
 #status {font-size:.94rem;line-height:1.6}
@@ -185,14 +185,14 @@ h2,h3 {font-weight:630}
 .exercise-type,.progress-info,.ratio,.priority {font-size:.835rem}
 .exercise-type {margin-top:.36rem}
 .topic-card p,.page-heading p {text-wrap:pretty}
-.topic-card p {color:#b4c2d4;line-height:1.6}
+.topic-card p {color:#e3edfa;line-height:1.6}
 .reading {--copy:1.075rem;--data:.94rem;--code:.935rem}
 .reading[data-text=small] {--copy:.975rem;--data:.875rem;--code:.855rem}
 .reading[data-text=large] {--copy:1.225rem;--data:1.075rem;--code:1.05rem}
 .reading h1 {font-size:clamp(1.7rem,3vw,2.16rem);line-height:1.25;letter-spacing:-.03em}
 .lesson-id {color:var(--cyan);font-weight:540;white-space:nowrap;letter-spacing:-.025em}
 .reading .page-heading {padding-bottom:1.35rem;margin-bottom:1.8rem}
-.reading .back-link {font-size:.92rem;margin-bottom:1.1rem;color:#b0c3d9}
+.reading .back-link {font-size:.92rem;margin-bottom:1.1rem;color:#d0def0}
 .reading .back-link:hover,.lesson-nav a:hover {color:var(--text);text-decoration:underline}
 .lesson-progress {align-items:center;margin-top:1.1rem;row-gap:.6rem}
 .lesson-progress .priority,.lesson-progress .progress-info {margin:0}
@@ -204,7 +204,7 @@ h2,h3 {font-weight:630}
 .reading-size button[aria-pressed=true] {background:var(--wash);color:var(--cyan)}
 .lesson {font-size:var(--copy)}
 .lesson h2 {font-size:1.32em;line-height:1.35;margin:0 0 .72em}
-.lesson p {max-width:74ch;margin:.78em 0;color:#d0dbea;line-height:1.74;text-wrap:pretty}
+.lesson p {max-width:74ch;margin:.78em 0;color:#edf3ff;line-height:1.74;text-wrap:pretty}
 .lesson h2+p,.worked-example .example-question:first-child {margin-top:0}
 .lesson-examples {margin-top:2.45em}
 .worked-example {padding:clamp(1rem,2.4vw,1.65rem);margin-top:1.25rem}
@@ -216,9 +216,9 @@ h2,h3 {font-weight:630}
 .lesson-table caption {font-size:1.025em;padding:.78em 1em}
 .lesson-table table {font-size:var(--data);font-family:var(--mono);font-variant-numeric:tabular-nums}
 .lesson-table td,.lesson-table td:last-child,.lesson-table th {padding:.68em 1em;line-height:1.57}
-.lesson-table td,.lesson-table td:last-child {font:inherit;line-height:1.57;overflow-wrap:normal;word-break:normal;color:#d7e1ed}
+.lesson-table td,.lesson-table td:last-child {font:inherit;line-height:1.57;overflow-wrap:normal;word-break:normal;color:#eaf2ff}
 .lesson-table .reference td:first-child {color:#bde6f8;font-size:.966em;width:37%;overflow-wrap:anywhere}
-.lesson-table table.reference td:last-child {font-family:var(--sans);font-size:1.03em;line-height:1.62;color:#d1ddeb;overflow-wrap:break-word}
+.lesson-table table.reference td:last-child {font-family:var(--sans);font-size:1.03em;line-height:1.62;color:#e9f1ff;overflow-wrap:break-word}
 .lesson-table td:not(:only-child) {min-width:5.3em}
 .lesson-table table:not(.reference) td {max-width:35em}
 .lesson-table tr:hover td {background:#ffffff04}
@@ -259,8 +259,8 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 
 /* Learn keeps one accent per language. Reserve green for completed work. */
 .learning {
-  --muted:#c6d4e4;
-  --secondary:#d5dfed;
+  --muted:#d0def0;
+  --secondary:#e7effc;
   --note:clamp(.915rem,.8rem + .15vw,1.02rem);
 }
 .learning .topic-card p {color:var(--secondary);font-size:clamp(1rem,.89rem + .16vw,1.135rem);line-height:1.64}
@@ -279,16 +279,29 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .learning .chapter-progress progress::-moz-progress-bar {background:var(--cyan)}
 .learning .completed .chapter-progress progress::-webkit-progress-value {background:var(--green)}
 .learning .completed .chapter-progress progress::-moz-progress-bar {background:var(--green)}
-.learning .lesson p,.learning .lesson-table table.reference td:last-child {color:#dce5f2}
-.learning .lesson-table td {color:#e1e9f6}
-.learning .lesson-table table.reference td:first-child {color:#e3ecf9}
-.learning .syntax-key {color:var(--cyan);font-weight:580}
-.learning .syntax-call {color:#b5d4ff;font-weight:560}
-.learning .syntax-value {color:#ffbf97}
-.learning .syntax-string {color:#b4e4a6}
-.learning .syntax-comment {color:#b0bfd3}
-.learning p :is(.syntax-key,.syntax-call,.syntax-value), .learning td:last-child .syntax-key {font-weight:610}
-.learning .lesson pre code {color:#e4ecf7}
+.learning .lesson p,.learning .lesson-table table.reference td:last-child {color:#eff5ff}
+.learning .lesson-table td {color:#eef5ff}
+.learning .lesson-table table.reference td:first-child {color:#f2f7ff}
+/* Shared by lesson examples and the CodeMirror syntax tags. */
+.syntax-key {color:#81c5ff;font-weight:570}
+.syntax-control {color:#efa8ff;font-weight:570}
+.syntax-name {color:#a8e1ff}
+.cm-line :is(.syntax-call,.syntax-control) > :is(.syntax-key,.syntax-name) {color:inherit;font-weight:inherit}
+.syntax-type {color:#69efd2}
+.syntax-call {color:#ffe99c;font-weight:560}
+.syntax-value {color:#89c4ff}
+.syntax-number {color:#b9eea1}
+.syntax-string {color:#ffba97}
+.syntax-comment {color:#a0dca0;font-style:italic}
+.syntax-operator {color:#f4f5ff}
+.syntax-paren {color:#ffdf72}
+.syntax-square {color:#efa0ff}
+.syntax-brace {color:#79dafa}
+.learning p :is(.syntax-key,.syntax-call,.syntax-value,.syntax-type,.syntax-control) {font-weight:610}
+.code-pane .cm-placeholder,.code-pane .cm-completionDetail {color:var(--muted)}
+.code-pane .cm-editor,.code-pane textarea,.output pre {color:var(--text)}
+.code-pane .cm-activeLineGutter {color:var(--cyan)}
+.learning .lesson pre code {color:#f1f6ff}
 .learning .lesson pre,.learning .lesson-table .reference td:first-child {font-feature-settings:"liga" 0, "calt" 0}
 @media(min-width:80rem) {
   .catalog:has(.learning) .modes,.catalog .learning.wrap {

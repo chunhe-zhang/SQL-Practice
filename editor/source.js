@@ -1,9 +1,9 @@
 import { EditorState, Prec } from '@codemirror/state';
 import {
-  EditorView, lineNumbers, highlightActiveLine, highlightActiveLineGutter, keymap,
+  EditorView, ViewPlugin, Decoration, lineNumbers, highlightActiveLine, highlightActiveLineGutter, keymap,
   drawSelection, highlightSpecialChars, placeholder, rectangularSelection
 } from '@codemirror/view';
-import { bracketMatching, indentUnit, indentService, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { bracketMatching, indentUnit, indentService, HighlightStyle, syntaxTree, syntaxHighlighting } from '@codemirror/language';
 import { PostgreSQL, keywordCompletionSource, schemaCompletionSource } from '@codemirror/lang-sql';
 import { tags } from '@lezer/highlight';
 import {
@@ -13,16 +13,51 @@ import { defaultKeymap, history, historyKeymap, indentWithTab, insertNewlineAndI
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 
 const sqlColors = HighlightStyle.define([
-  { tag: tags.keyword, color: '#c3a6ff', fontWeight: '600' },
-  { tag: tags.operator, color: '#78dce8' },
-  { tag: tags.typeName, color: '#70e3e7' },
-  { tag: tags.special(tags.name), color: '#80cbff' },
-  { tag: tags.standard(tags.name), color: '#80cbff' },
-  { tag: tags.string, color: '#a6e39b' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#ffbf80' },
-  { tag: tags.comment, color: '#849b9e', fontStyle: 'italic' },
-  { tag: tags.punctuation, color: '#a2bdc8' }
+  { tag: tags.name, class: 'syntax-name' },
+  { tag: [tags.keyword, tags.definitionKeyword], class: 'syntax-key' },
+  { tag: [tags.controlKeyword, tags.moduleKeyword], class: 'syntax-control' },
+  { tag: tags.operator, class: 'syntax-operator' },
+  { tag: [tags.typeName, tags.className], class: 'syntax-type' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.standard(tags.name)], class: 'syntax-call' },
+  { tag: tags.string, class: 'syntax-string' },
+  { tag: tags.number, class: 'syntax-number' },
+  { tag: [tags.bool, tags.null], class: 'syntax-value' },
+  { tag: tags.comment, class: 'syntax-comment' },
+  { tag: tags.paren, class: 'syntax-paren' },
+  { tag: tags.squareBracket, class: 'syntax-square' },
+  { tag: tags.brace, class: 'syntax-brace' }
 ]);
+
+// PostgreSQL labels COUNT, RANK and other function names as plain keywords.
+// Check parsed tokens so a word inside a comment or string stays untouched.
+const functionNames = new Set(('COUNT SUM AVG MIN MAX ROW_NUMBER RANK DENSE_RANK LEAD LAG FIRST_VALUE LAST_VALUE ' +
+  'NTILE COALESCE NULLIF CAST ROUND ABS EXTRACT DATE_TRUNC CONCAT SUBSTRING LOWER UPPER TRIM LENGTH ' +
+  'REPLACE TO_CHAR TO_DATE GENERATE_SERIES STRING_AGG ARRAY_AGG PERCENT_RANK CUME_DIST PERCENTILE_CONT ' +
+  'PERCENTILE_DISC NTH_VALUE GREATEST LEAST FLOOR CEIL GROUPING').split(' '));
+const controls = new Set('CASE WHEN THEN ELSE END OVER PARTITION FILTER WITHIN RECURSIVE UNION INTERSECT EXCEPT'.split(' '));
+const call = Decoration.mark({class: 'syntax-call'});
+const control = Decoration.mark({class: 'syntax-control'});
+function sqlAccents(view) {
+  const marks = [];
+  const tree = syntaxTree(view.state);
+  for (const range of view.visibleRanges) {
+    tree.iterate({from: range.from, to: range.to, enter({name, from, to}) {
+      if (name !== 'Keyword' && name !== 'Identifier') return;
+      const word = view.state.sliceDoc(from, to).toUpperCase();
+      if (functionNames.has(word)) marks.push(call.range(from, to));
+      else if (controls.has(word)) marks.push(control.range(from, to));
+    }});
+  }
+  return Decoration.set(marks);
+}
+const accentPlugin = ViewPlugin.fromClass(class {
+  constructor(view) { this.decorations = sqlAccents(view); }
+  update(update) {
+    if (update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
+      this.decorations = sqlAccents(update.view);
+    }
+  }
+}, {decorations: plugin => plugin.decorations});
 
 function completions(tables) {
   const schema = Object.fromEntries(tables.map(({name, columns}) => [
@@ -34,9 +69,7 @@ function completions(tables) {
   const frequent = new Set(('SELECT FROM WHERE JOIN LEFT INNER RIGHT FULL OUTER ON AS AND OR NOT IN ' +
     'GROUP BY ORDER HAVING DISTINCT LIMIT OFFSET WITH CASE WHEN THEN ELSE END UNION ALL NULL IS ' +
     'OVER PARTITION BETWEEN ROWS RANGE ASC DESC INTERVAL LIKE EXISTS FILTER').split(' '));
-  const functions = new Set(('COUNT SUM AVG MIN MAX ROW_NUMBER RANK DENSE_RANK LEAD LAG FIRST_VALUE LAST_VALUE ' +
-    'NTILE COALESCE NULLIF CAST ROUND ABS EXTRACT DATE_TRUNC CONCAT SUBSTRING LOWER UPPER TRIM LENGTH ' +
-    'REPLACE TO_CHAR TO_DATE GENERATE_SERIES STRING_AGG ARRAY_AGG').split(' '));
+  const functions = new Set(functionNames);
   const words = keywordCompletionSource(PostgreSQL, true, (label, type) => {
     if (functions.delete(label)) return { label, type: 'function', boost: 6 };
     return { label, type, boost: frequent.has(label) ? 8 : 0 };
@@ -92,7 +125,7 @@ export function mount(field, tables, position, run) {
       lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), drawSelection(),
       history(), highlightSpecialChars(), rectangularSelection(), highlightSelectionMatches(),
       placeholder(field.placeholder), EditorState.tabSize.of(2), indentUnit.of('  '),
-      listIndent, PostgreSQL.language, syntaxHighlighting(sqlColors), bracketMatching(), closeBrackets(),
+      listIndent, PostgreSQL.language, syntaxHighlighting(sqlColors), accentPlugin, bracketMatching(), closeBrackets(),
       autocompletion({ override: [completions(tables)], maxRenderedOptions: 30,
         activateOnTypingDelay: 130, interactionDelay: 0, defaultKeymap: false }),
       Prec.highest(keymap.of([
