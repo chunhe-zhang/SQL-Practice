@@ -1,4 +1,4 @@
-import { highlightValue } from './highlights.js?v=1';
+import { highlightValue } from './highlights.js?v=2';
 import { isSolved, rememberSolved } from './progress.js?v=1';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
 

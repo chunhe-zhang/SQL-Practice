@@ -1,4 +1,4 @@
-import { highlightLesson, syntaxText } from './highlights.js?v=1';
+import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, setLessonDone } from './progress.js?v=1';
 import { chapters, topics } from './lessons.js?v=7';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
@@ -216,6 +216,7 @@ function renderLearn(bank) {
   actions.append(node('h2', 'Practice this topic'), toggle);
   practice.append(actions);
   appendLessonBlocks(practice, topic.checks);
+  if (topic.checks.length) highlightLesson(practice);
   if (topic.learn.length) {
     practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
   }
@@ -261,15 +262,41 @@ function readingSize() {
 
 // Mark only text nodes. Preserve the exact source when a learner copies a snippet.
 function appendLessonBlocks(section, blocks) {
-  for (const block of blocks) {
+  const concepts = !section.classList.contains('worked-example');
+  const isTable = block => Array.isArray(block.columns);
+  const codeIndex = blocks.findIndex(block => block.sql || block.code);
+  const tables = blocks.filter(isTable);
+  const lastTable = tables[tables.length - 1];
+  const inputs = blocks.slice(0, Math.max(codeIndex, 0)).filter(isTable);
+  let sources;
+
+  for (const [index, block] of blocks.entries()) {
     if (typeof block === 'string') {
       section.append(node('p', block));
-    } else if (block.sql) {
-      const pre = node('pre');
-      pre.append(node('code', block.sql));
-      section.append(pre);
+    } else if (isTable(block)) {
+      const figure = lessonTable(block);
+      if (concepts) {
+        figure.dataset.stage = block === tables[0] ? 'concept' : 'illustration';
+      } else if (index < codeIndex) {
+        figure.dataset.stage = 'source';
+        // Only put consecutive inputs side by side. Keep wide schemas full width.
+        if (inputs.length > 1 && inputs.length === codeIndex) {
+          if (!sources) {
+            sources = node('div', '', 'source-tables');
+            section.append(sources);
+          }
+          if (block.columns.length > 3) sources.classList.add('stacked');
+          sources.append(figure);
+          continue;
+        }
+      } else {
+        figure.dataset.stage = block === lastTable ? 'result' : 'step';
+      }
+      section.append(figure);
     } else {
-      section.append(lessonTable(block));
+      const pre = node('pre');
+      pre.append(node('code', block.sql || block.code));
+      section.append(pre);
     }
   }
 }
