@@ -267,8 +267,7 @@ function appendLessonBlocks(section, blocks) {
   const codeIndex = blocks.findIndex(block => block.sql || block.code);
   const tables = blocks.filter(isTable);
   const lastTable = tables[tables.length - 1];
-  const inputs = blocks.slice(0, Math.max(codeIndex, 0)).filter(isTable);
-  let sources;
+  let group;
 
   for (const [index, block] of blocks.entries()) {
     if (typeof block === 'string') {
@@ -279,20 +278,19 @@ function appendLessonBlocks(section, blocks) {
         figure.dataset.stage = block === tables[0] ? 'concept' : 'illustration';
       } else if (index < codeIndex) {
         figure.dataset.stage = 'source';
-        // Only put consecutive inputs side by side. Keep wide schemas full width.
-        if (inputs.length > 1 && inputs.length === codeIndex) {
-          if (!sources) {
-            sources = node('div', '', 'source-tables');
-            section.append(sources);
-          }
-          if (block.columns.length > 3) sources.classList.add('stacked');
-          sources.append(figure);
-          continue;
-        }
       } else {
         figure.dataset.stage = block === lastTable ? 'result' : 'step';
       }
-      section.append(figure);
+      // Group adjacent example tables without crossing a paragraph or code block.
+      if (!concepts && (blocks[index - 1]?.columns || blocks[index + 1]?.columns)) {
+        if (!blocks[index - 1]?.columns) {
+          group = node('div', '', 'table-group');
+          section.append(group);
+        }
+        group.append(figure);
+      } else {
+        section.append(figure);
+      }
     } else {
       const pre = node('pre');
       pre.append(node('code', block.sql || block.code));
@@ -303,6 +301,8 @@ function appendLessonBlocks(section, blocks) {
 
 function lessonTable({ title, columns, rows }) {
   const figure = node('figure', '', 'lesson-table');
+  // Native captions do not contribute their full text width to table sizing.
+  figure.style.setProperty('--caption-length', title.length);
   const wrapper = node('div', '', 'table-wrap');
   wrapper.tabIndex = 0;
   wrapper.setAttribute('role', 'region');

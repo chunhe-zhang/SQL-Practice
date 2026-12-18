@@ -13,6 +13,7 @@
 
 /* Shared reading and coding surfaces */
 :root {
+  --frame:#90a6c2; --grid-line:#72849b;
   --bg:#070b12; --panel:#162336; --line:#4a627e; --ink:#000; --text:#f8fbff; --muted:#d0def0;
   --cyan:#60e4ce; --accent:var(--cyan); --green:#7ae5ad;
   --wash:color-mix(in srgb,var(--cyan) 9%,var(--panel));
@@ -76,7 +77,7 @@ progress::-moz-progress-bar {background:var(--green)}
 .priority.optional {color:#dce6f5;background:#26303f}
 .back-link {margin-bottom:1.25rem}
 .reading {max-width:53rem;font-size:1.04rem;line-height:1.72;overflow-wrap:anywhere}
-.reading .page-heading {border-bottom:1px solid var(--line);padding-bottom:1.6rem}
+.reading .page-heading {border-bottom:1px solid var(--grid-line);padding-bottom:1.6rem}
 .lesson h2 {font-size:1.4rem;margin-bottom:.55rem}
 .lesson p {color:#ecf3ff}
 .lesson-table {margin:1.45rem 0}
@@ -87,7 +88,7 @@ table {background:#0f1721;font-size:.9rem}
 .lesson pre,.prompt pre,.output pre {border-radius:.6rem;font: .94rem/1.65 var(--mono);padding:1rem}
 .lesson pre code {color:#e1edf7}
 .worked-example h3 {color:#f6f9ff;font-size:1.08rem}
-.lesson-nav {margin:2rem 0;justify-content:space-between;font-size:.92rem;border-top:1px solid var(--line);padding-top:1.25rem}
+.lesson-nav {margin:2rem 0;justify-content:space-between;font-size:.92rem;border-top:1px solid var(--grid-line);padding-top:1.25rem}
 .lesson-nav a {text-decoration:none}
 .filters {display:grid;grid-template-columns:1fr 1.3fr 1fr .75fr;gap:.8rem}
 .filters label {font-weight:550;color:#dce7f7}
@@ -116,16 +117,16 @@ body:not(.catalog) main.wrap {width:min(100% - 4rem,85rem)}
 .prompt h2 {font-size:1.06rem}
 .prompt p {color:#edf4ff;font-size:1.045rem;line-height:1.74;max-width:68ch;text-wrap:pretty}
 .question-index {font-size:.82rem;letter-spacing:.03em}
-.grid .panel {border-radius:1rem;border-color:#6883a4;box-shadow:0 12px 38px #02060930}
+.grid .panel {border-radius:1rem;border:2px solid var(--frame);box-shadow:0 12px 38px #02060930}
 .editor,.output {padding:1.18rem}
 .panel-head h2,.output h2 {font-size:1.06rem}
 .panel-head h2::before {content:"›_";font:700 1.1rem var(--mono);color:var(--cyan);margin-right:.58rem}
-.code-pane .cm-editor {background:var(--ink);border-color:#6c839e;border-radius:.65rem}
+.code-pane .cm-editor {background:var(--ink);border-color:var(--frame);border-radius:.65rem}
 .code-pane .cm-gutters {background:#000;border-color:#45414c;color:#c1d4ed}
 .code-pane .cm-activeLine,.code-pane .cm-activeLineGutter {background:#1b1721}
-.code-pane textarea {background:var(--ink);border-color:#6c839e}
+.code-pane textarea {background:var(--ink);border-color:var(--frame)}
 .code-pane .cm-editor.cm-focused,.code-pane textarea:focus {border-color:var(--cyan);box-shadow:0 0 0 2px var(--wash)}
-.output {background:#0a131f;border-top:1px solid #627e9e;border-radius:0 0 1rem 1rem}
+.output {background:#0a131f;border-top:1px solid var(--frame);border-radius:0 0 1rem 1rem}
 #status {font-size:.94rem;line-height:1.6}
 #status.passed {color:var(--green)}
 button,.home-link {border-radius:.58rem;font-weight:600;font-size:.93rem;padding:.6rem 1.05rem}
@@ -284,12 +285,12 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .worked-example {
   --inset:clamp(.9rem,2.4vw,1.5rem);
   padding:var(--inset);margin-block:1.35em 1.8em;
-  background:#111925;border:1px solid #56677f;border-radius:.9rem;
+  background:#111925;border:2px solid var(--frame);border-radius:.9rem;
   box-shadow:0 6px 18px #0003;
 }
 .worked-example .example-heading {
   margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) var(--inset);
-  border-radius:.85rem .85rem 0 0;border-bottom:1px solid #47576d;
+  border-radius:.85rem .85rem 0 0;border-bottom:1px solid var(--frame);
   background:#1b2636;color:white;max-width:none;font-weight:620;line-height:1.55;
   padding:.92em var(--inset) .92em calc(var(--inset) + 1.85em);position:relative;
 }
@@ -301,21 +302,20 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   background:#c6d4e7;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9 9a3 3 0 1 1 4 2.83c-1 .4-1 1-1 1.9M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-.worked-example .example-heading + :is(pre,figure,.source-tables) {margin-top:0}
+.worked-example .example-heading + :is(pre,figure,.table-group) {margin-top:0}
 .worked-example > :last-child {margin-bottom:0}
 .lesson pre,.prompt pre,.output pre {
-  background:var(--ink);border:1px solid #81798b;border-left:4px solid #f09ae0;
+  background:var(--ink);border:1px solid var(--frame);border-left:4px solid #f09ae0;
   box-shadow:0 3px 8px #0002;
 }
 .prompt #expected,.output pre {border-left-color:var(--green)}
 .output .sql-error {border-left-color:#ff9b9b}
-.table-wrap {border:1px solid #719aca;background:#101c2b}
+.table-wrap {border:1px solid var(--frame);background:#101c2b}
 .table-wrap table {background:#101c2b}
 .table-wrap th {color:#a9deff;background:#192f49}
 .table-wrap tbody tr:nth-child(even) {background:#172639}
-.table-wrap tbody tr td {border-top-color:#425a73}
-.table-wrap tbody tr:first-child td {border-top-color:#53779b}
-.table-wrap :is(th,td) + :is(th,td) {border-left:1px solid #38516a}
+.table-wrap tbody tr td {border-top-color:var(--grid-line)}
+.table-wrap :is(th,td) + :is(th,td) {border-left:1px solid var(--grid-line)}
 .table-wrap tbody tr:hover td {background-color:#88c1ff10}
 .table-wrap table tbody td[data-kind=number] {color:#c0f2a6}
 .table-wrap table tbody td[data-kind=date] {color:#8cedde}
@@ -340,11 +340,11 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
 }
 /* A quiet frame keeps the column headers and their values in focus. */
-.lesson-table .table-wrap {background:#0b1019;border-color:#506075}
+.lesson-table .table-wrap {background:#0b1019}
 .lesson-table table {background:#090e17}
 .lesson-table caption {
   color:#f5f8ff;background:#182231;font-weight:640;
-  border-bottom:1px solid #435268;padding:.75em 1em;
+  border-bottom:1px solid var(--grid-line);padding:.75em 1em;
 }
 .lesson-table caption::before {
   content:"";display:inline-block;vertical-align:-.2em;margin-right:.55em;
@@ -355,33 +355,38 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .lesson-table[data-stage=illustration] {--table-accent:#ffbb90}
 .lesson-table[data-stage=illustration]:nth-of-type(3n) {--table-accent:#86cfeb}
 .lesson-table[data-stage=source] {--table-accent:#82cbff}
-.source-tables .lesson-table:nth-child(2) {--table-accent:#c2afff}
-.source-tables .lesson-table:nth-child(3) {--table-accent:#f8accd}
+.table-group [data-stage=source]:nth-child(2) {--table-accent:#c2afff}
+.table-group [data-stage=source]:nth-child(3) {--table-accent:#f8accd}
 .lesson-table[data-stage=step] {--table-accent:#ffcc7a}
 .lesson-table[data-stage=result] {--table-accent:#7be7b8}
 .lesson-table .table-wrap th {
   color:var(--table-accent);font-weight:660;
   background:color-mix(in srgb,var(--table-accent) 18%,#080d16);
-  box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--table-accent) 72%,#080d16);
+  box-shadow:inset 0 -2px 0 var(--table-accent);
 }
 .lesson-table .table-wrap tbody tr:nth-child(even) {background:#ffffff09}
 .lesson-table .table-wrap tbody tr td {
   color:color-mix(in srgb,var(--table-accent) 48%,white);font-weight:480;
   background:color-mix(in srgb,var(--table-accent) 6%,transparent);
-  border-top-color:#ffffff24;
 }
 .lesson-table .table-wrap tbody tr:hover td {background-color:color-mix(in srgb,var(--table-accent) 14%,transparent)}
-.lesson-table .table-wrap :is(th,td) + :is(th,td) {border-left-color:#ffffff26}
 .lesson-table .table-wrap table:not(.reference) td span {color:inherit}
 .lesson-table .table-wrap table.reference tbody tr td:first-child {background:#000;color:#fff8fc}
 .lesson-table .table-wrap table.reference tbody tr td:last-child {color:#eff5ff;font-weight:420}
-.source-tables {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));
-  gap:1em;align-items:start;margin-block:1.25em;
+/* Short tables follow the data width. Prose and long rows keep the space they need. */
+.lesson-table:not(:has(.reference)) {
+  --caption-width:clamp(15em,4em + var(--caption-length) * .51em,34em);
+  width:fit-content;min-width:min(100%,var(--caption-width));max-width:100%;margin-inline:auto;
 }
-.source-tables .lesson-table {margin:0}
-.source-tables.stacked {grid-template-columns:minmax(0,1fr)}
-.source-tables:has(> :nth-child(3)) {grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}
+.table-group {
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;
+  gap:1.25em;margin-block:1.35em;
+}
+.table-group .lesson-table {flex:0 1 auto;margin:0}
+.table-group .lesson-table:not(:has(.reference)) {margin-inline:0}
+@media(min-width:48rem) {
+  .lesson-table table:not(.reference) :is(th,td) {min-width:6.65em}
+}
 .worked-example > p:last-child {
   max-width:none;padding-left:1.85em;position:relative;margin-top:1.2em;
 }
@@ -391,6 +396,8 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 }
 @media(max-width:42rem) {
   .table-wrap table.reference td + td {border-left:0}
+  .lesson-table .table-wrap table.reference tbody tr td {border-top:1px solid var(--grid-line)}
+  .lesson-table:not(:has(.reference)) {width:100%}
   .worked-example {--inset:.78rem}
 }
 
