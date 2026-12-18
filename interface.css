@@ -86,7 +86,7 @@ table {background:#0f1721;font-size:.9rem}
 .table-wrap {border-radius:.7rem}
 .lesson pre,.prompt pre,.output pre {border-radius:.6rem;font: .94rem/1.65 var(--mono);padding:1rem}
 .lesson pre code {color:#e1edf7}
-.worked-example h3 {color:#ffb59a;font-size:1.08rem}
+.worked-example h3 {color:#f6f9ff;font-size:1.08rem}
 .lesson-nav {margin:2rem 0;justify-content:space-between;font-size:.92rem;border-top:1px solid var(--line);padding-top:1.25rem}
 .lesson-nav a {text-decoration:none}
 .filters {display:grid;grid-template-columns:1fr 1.3fr 1fr .75fr;gap:.8rem}
@@ -272,9 +272,7 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .learning .completed .chapter-progress progress::-moz-progress-bar {background:var(--green)}
 .learning .lesson p,.learning .lesson-table table.reference td:last-child {color:#eff5ff}
 .learning .lesson-table td {color:#eef5ff}
-.lesson-concepts {--section-color:#d2aeff}
-.lesson-examples {--section-color:#ffab91}
-.practice-links {--section-color:var(--cyan)}
+.lesson {--section-color:#ccd8ea}
 .lesson h2::before {
   content:"";display:inline-block;width:1.1em;height:1.1em;vertical-align:-.17em;
   margin-right:.42em;background:var(--section-color);
@@ -286,13 +284,13 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .worked-example {
   --inset:clamp(.9rem,2.4vw,1.5rem);
   padding:var(--inset);margin-block:1.35em 1.8em;
-  background:#151821;border:1px solid #786473;border-radius:.9rem;
+  background:#111925;border:1px solid #56677f;border-radius:.9rem;
   box-shadow:0 6px 18px #0003;
 }
 .worked-example .example-heading {
   margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) var(--inset);
-  border-radius:.85rem .85rem 0 0;border-bottom:1px solid #865a57;
-  background:linear-gradient(108deg,#442528,#2b202b);color:white;max-width:none;font-weight:620;line-height:1.55;
+  border-radius:.85rem .85rem 0 0;border-bottom:1px solid #47576d;
+  background:#1b2636;color:white;max-width:none;font-weight:620;line-height:1.55;
   padding:.92em var(--inset) .92em calc(var(--inset) + 1.85em);position:relative;
 }
 .learning .example-heading .example-question {margin:0;color:white;line-height:1.55;max-width:none;font-weight:610}
@@ -300,7 +298,7 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .learning .example-heading h3 + .example-question {font-weight:500}
 .example-heading::before {
   content:"";position:absolute;left:var(--inset);top:1.04em;width:1.3em;height:1.3em;
-  background:#ffab91;
+  background:#c6d4e7;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9 9a3 3 0 1 1 4 2.83c-1 .4-1 1-1 1.9M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .worked-example .example-heading + :is(pre,figure,.source-tables) {margin-top:0}
@@ -324,48 +322,59 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .table-wrap table tbody td[data-kind=time] {color:#ffd3a1}
 .table-wrap table tbody td[data-kind=value] {color:#efb5ff}
 .table-wrap table tbody td[data-kind=type] {color:#83eedb}
-/* Lessons use the same visual sequence for inputs, intermediate steps and output. */
+/* Table icons identify each stage without tinting the surrounding panel. */
 .lesson-table {
-  --tone:#cf9cff;
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E");
-  --rule:color-mix(in srgb,var(--tone) 61%,#141720);
-  --paper:color-mix(in srgb,var(--tone) 5%,#0b0d15);
   min-width:0;
 }
 .lesson-table[data-stage=illustration] {
-  --tone:#ffa47d;
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 7h7m-3.5-3.5v7M15 7h6M4 15l5 5m-5 0 5-5m6 0h6m-6 5h6'/%3E%3C/svg%3E");
 }
 .lesson-table[data-stage=source] {
-  --tone:#85cdff;
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cellipse cx='12' cy='5.5' rx='8.5' ry='3.5'/%3E%3Cpath d='M3.5 5.5v13c0 4.5 17 4.5 17 0v-13m-17 6.5c0 4.5 17 4.5 17 0'/%3E%3C/svg%3E");
 }
 .lesson-table[data-stage=step] {
-  --tone:#ffc553;
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 6h7v6h5v6h6m-3-3 3 3-3 3'/%3E%3Ccircle cx='4' cy='6' r='2'/%3E%3C/svg%3E");
 }
 .lesson-table[data-stage=result] {
-  --tone:#61f7ae;
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
 }
-.lesson-table .table-wrap {background:var(--paper);border-color:var(--rule)}
-.lesson-table table {background:var(--paper)}
+/* A quiet frame keeps the column headers and their values in focus. */
+.lesson-table .table-wrap {background:#0b1019;border-color:#506075}
+.lesson-table table {background:#090e17}
 .lesson-table caption {
-  font-weight:660;color:white;background:color-mix(in srgb,var(--tone) 28%,#070917);
-  border-bottom:1px solid var(--rule);padding:.75em 1em;
+  color:#f5f8ff;background:#182231;font-weight:640;
+  border-bottom:1px solid #435268;padding:.75em 1em;
 }
 .lesson-table caption::before {
   content:"";display:inline-block;vertical-align:-.2em;margin-right:.55em;
-  width:1.2em;height:1.2em;background:var(--tone);mask:var(--glyph) center/contain no-repeat;
+  width:1.2em;height:1.2em;background:#bccbdd;mask:var(--glyph) center/contain no-repeat;
 }
+.lesson-table [data-tone=sky] {--column:#72ccff;--fill:#2198ff}
+.lesson-table [data-tone=violet] {--column:#d2aeff;--fill:#9956ff}
+.lesson-table [data-tone=apricot] {--column:#ffbb83;--fill:#ff812c}
+.lesson-table [data-tone=mint] {--column:#70f7ae;--fill:#15ce80}
+.lesson-table [data-tone=rose] {--column:#ff9fcd;--fill:#fb4598}
+.lesson-table [data-tone=gold] {--column:#ffdf70;--fill:#ffba22}
+.lesson-table [data-tone=aqua] {--column:#62f1ee;--fill:#06c8c2}
 .lesson-table .table-wrap th {
-  color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,#10111c);
+  color:color-mix(in srgb,var(--column),white 17%);font-weight:680;
+  background:color-mix(in srgb,var(--fill) 29%,#070b14);
+  box-shadow:inset 0 -2px 0 var(--column);
 }
-.lesson-table .table-wrap tbody tr:nth-child(even) {background:#ffffff09}
-.lesson-table .table-wrap tbody tr td {border-top-color:color-mix(in srgb,var(--tone) 24%,#171b24)}
-.lesson-table .table-wrap :is(th,td) + :is(th,td) {border-left-color:color-mix(in srgb,var(--tone) 20%,#171b24)}
-.lesson-concepts .lesson-table .table-wrap {border-top:3px solid var(--tone)}
-.lesson-concepts .lesson-table caption {background:var(--paper);border-bottom-color:color-mix(in srgb,var(--tone) 29%,#171b24)}
+.lesson-table .table-wrap tbody tr:nth-child(even) {background:#ffffff0a}
+.lesson-table .table-wrap tbody tr td {
+  color:color-mix(in srgb,var(--column),white 12%);font-weight:500;
+  background:color-mix(in srgb,var(--fill) 10%,transparent);
+  border-top-color:#ffffff24;
+}
+.lesson-table .table-wrap tbody tr:hover td {background-color:color-mix(in srgb,var(--fill) 20%,transparent)}
+.lesson-table .table-wrap :is(th,td) + :is(th,td) {border-left-color:#ffffff29}
+.lesson-table .table-wrap tbody tr td[data-literal] {color:#ebbcff;font-weight:650}
+.lesson-table .table-wrap tbody tr td[data-literal=true] {color:#84ffaf}
+.lesson-table .table-wrap tbody tr td[data-literal=false] {color:#ff999e}
+.lesson-table .table-wrap table.reference tbody tr td:first-child {background:#000;color:#fff8fc}
+.lesson-table .table-wrap table.reference tbody tr td:last-child {color:#fff1e5;font-weight:420}
 .source-tables {
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));
   gap:1em;align-items:start;margin-block:1.25em;
@@ -373,8 +382,6 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .source-tables .lesson-table {margin:0}
 .source-tables.stacked {grid-template-columns:minmax(0,1fr)}
 .source-tables:has(> :nth-child(3)) {grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}
-.source-tables .lesson-table:nth-child(2) {--tone:#b4b1ff}
-.source-tables .lesson-table:nth-child(3) {--tone:#f6a8dc}
 .worked-example > p:last-child {
   max-width:none;padding-left:1.85em;position:relative;margin-top:1.2em;
 }
@@ -409,9 +416,6 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 [data-site=python] .syntax-number {color:#ffb18c}
 [data-site=python] .syntax-square {color:#b9bbff}
 [data-site=python] .syntax-string {color:#ff9da4}
-[data-site=python] .lesson-table[data-stage=result] th:last-child {background:#1b493a;color:#abffca}
-[data-site=python] .lesson-table[data-stage=result] td:last-child {background-color:#5effb90e}
-.learning .lesson-table .reference td:first-child {background:#000;color:#fff8fc}
 .learning p :is(.syntax-key,.syntax-call,.syntax-value,.syntax-type,.syntax-control) {font-weight:610}
 .code-pane .cm-placeholder,.code-pane .cm-completionDetail {color:var(--muted)}
 .code-pane .cm-editor,.code-pane textarea,.output pre {color:var(--text)}
