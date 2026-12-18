@@ -1,3 +1,4 @@
+import { highlightValue } from './highlights.js?v=1';
 import { isSolved, rememberSolved } from './progress.js?v=1';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
 
@@ -67,7 +68,11 @@ function makeTable(columns, rows, label) {
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    for (const value of row) tr.insertCell().textContent = value ?? 'NULL';
+    for (const value of row) {
+      const cell = tr.insertCell();
+      cell.textContent = value ?? 'NULL';
+      highlightValue(cell);
+    }
   }
   wrap.append(table);
   return wrap;

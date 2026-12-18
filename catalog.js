@@ -1,3 +1,4 @@
+import { highlightLesson, syntaxText } from './highlights.js?v=1';
 import { isSolved, lessonDone, setLessonDone } from './progress.js?v=1';
 import { chapters, topics } from './lessons.js?v=7';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
@@ -194,7 +195,9 @@ function renderLearn(bank) {
   examples.append(node('h2', 'Worked examples'));
   for (const example of topic.examples) {
     const section = node('section', '', 'worked-example');
-    section.append(node('h3', example.title), node('p', example.question, 'example-question'));
+    const heading = node('div', '', 'example-heading');
+    heading.append(node('h3', example.title), node('p', example.question, 'example-question'));
+    section.append(heading);
     appendLessonBlocks(section, example.blocks);
     examples.append(section);
   }
@@ -257,52 +260,6 @@ function readingSize() {
 
 
 // Mark only text nodes. Preserve the exact source when a learner copies a snippet.
-function syntaxText(el, pattern, classify) {
-  const text = el.textContent;
-  const out = document.createDocumentFragment();
-  let cursor = 0;
-  for (const m of text.matchAll(pattern)) {
-    const kind = classify(m[0], m);
-    if (!kind) continue;
-    out.append(text.slice(cursor, m.index), node('span', m[0], 'syntax-' + kind));
-    cursor = m.index + m[0].length;
-  }
-  if (cursor) {
-    out.append(text.slice(cursor));
-    el.replaceChildren(out);
-  }
-}
-
-function highlightLesson(article) {
-  const tokens = /--[^\n]*|'(?:''|[^'])*'|"(?:""|[^"])*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|<>|>=|<=|!=|[=<>]|[()[\]{}=<>+*/%!:|&^-]/g;
-  const keywords = new Set('SELECT FROM JOIN ON WHERE ORDER BY LIMIT OFFSET AS DISTINCT ASC DESC NULLS FIRST LAST INNER OUTER LEFT RIGHT FULL CROSS NATURAL LATERAL GROUP HAVING UNION INTERSECT EXCEPT ALL AND OR NOT IS IN BETWEEN LIKE ILIKE ESCAPE EXISTS ANY SOME CASE WHEN THEN ELSE END WITH RECURSIVE OVER PARTITION ROWS RANGE GROUPS PRECEDING FOLLOWING UNBOUNDED CURRENT ROW FILTER WITHIN WINDOW ROLLUP CUBE GROUPING SETS EXPLAIN ANALYZE INTERVAL DATE TIMESTAMP TIME ZONE AT USING MATERIALIZED VALUES FETCH NEXT ONLY <> >= <= != = < >'.split(' '));
-  const calls = new Set('COUNT SUM MAX MIN AVG ROUND COALESCE NULLIF ROW_NUMBER RANK DENSE_RANK LAG LEAD FIRST_VALUE LAST_VALUE NTH_VALUE NTILE PERCENT_RANK CUME_DIST PERCENTILE_CONT PERCENTILE_DISC CAST TO_CHAR EXTRACT DATE_TRUNC GENERATE_SERIES LOWER UPPER TRIM LENGTH SUBSTRING CONCAT REPLACE ABS FLOOR CEIL GREATEST LEAST STRING_AGG ARRAY_AGG GROUPING'.split(' '));
-  const controls = new Set('CASE WHEN THEN ELSE END OVER PARTITION FILTER WITHIN RECURSIVE UNION INTERSECT EXCEPT'.split(' '));
-  const types = new Set('DATE TIMESTAMP TIME NUMERIC INTEGER TEXT DECIMAL BOOLEAN BIGINT INT FLOAT VARCHAR'.split(' '));
-  function classify(word, match) {
-    if (word.startsWith('--')) return 'comment';
-    if (/^['"]/.test(word)) return 'string';
-    if (/^\d/.test(word)) return 'number';
-    if (word === '(' || word === ')') return 'paren';
-    if (word === '[' || word === ']') return 'square';
-    if (word === '{' || word === '}') return 'brace';
-    if (/^[^\w]/.test(word)) return 'operator';
-    const token = word.toUpperCase();
-    if (['TRUE', 'FALSE', 'NULL'].includes(token)) return 'value';
-    if (controls.has(token)) return 'control';
-    if (types.has(token)) return 'type';
-    if (calls.has(token)) return 'call';
-    if (keywords.has(token)) return 'key';
-    if (match) return match.input[match.index + word.length] === '(' ? 'call' : 'name';
-  }
-  for (const el of article.querySelectorAll('pre code, .reference td:first-child')) {
-    syntaxText(el, tokens, classify);
-  }
-  for (const el of article.querySelectorAll('p, .reference td:last-child')) {
-    syntaxText(el, /\b[A-Z][A-Z_0-9]+\b/g, word => classify(word));
-  }
-}
-
 function appendLessonBlocks(section, blocks) {
   for (const block of blocks) {
     if (typeof block === 'string') {
