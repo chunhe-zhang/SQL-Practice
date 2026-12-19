@@ -11,7 +11,8 @@
   <link rel="modulepreload" href="./editor/sql-editor.js?v=3">
   <link rel="stylesheet" href="./progress.css?v=1">
   <script type="module" src="./exercise.js?v=28"></script>
-  <link rel="stylesheet" href="./interface.css?v=10">
+  <link rel="stylesheet" href="./interface.css?v=11">
+  <script type="module" src="./splitter.js?v=1"></script>
 </head>
 <body>
   <header>
@@ -29,7 +30,7 @@
         <h1 id="question-title"></h1>
         <div id="question"></div>
       </section>
-      <section class="panel" aria-labelledby="editor-title">
+      <section class="panel split-panel" aria-labelledby="editor-title">
         <form class="editor" id="query-form">
           <div class="panel-head">
             <h2 id="editor-title">SQL editor</h2>
@@ -54,7 +55,10 @@
             <button type="submit" value="check" class="primary">Submit</button>
           </div>
         </form>
-        <div class="output">
+        <div class="split-handle" role="separator" tabindex="0" aria-orientation="horizontal"
+             aria-label="Editor height" aria-controls="query-form" aria-valuenow="65"
+             title="Drag or use ↑ / ↓ to resize · Double-click or press Enter to reset"></div>
+        <div class="output" tabindex="0" role="region" aria-label="Results">
           <h2>Results</h2>
           <p id="status" class="muted" role="status">Run your query on the sample data or submit it to check all test cases.</p>
           <div id="result"></div>

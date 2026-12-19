@@ -455,3 +455,75 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 }
 
 .learning .syntax-term {font-weight:570;color:color-mix(in srgb,var(--cyan) 54%,white)}
+
+/* Keep reading width independent of the question bank and coding workspace. */
+@media (min-width:77rem) {
+  .catalog:has(.practice-page) .modes,.catalog .practice-page.wrap {width:min(100% - 5rem,96rem)}
+  .exercise-nav.wrap,body:not(.catalog) main.wrap {width:min(100% - 5rem,112.5rem)}
+}
+@media (min-width:98rem) {
+  .practice-page .exercise-list {grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+}
+
+/* One compact meter, scoped to the current course, chapter or question list. */
+.study-progress {
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:.42rem 1rem;
+  width:min(100%,18rem);color:var(--muted);font-size:.93rem;line-height:1.4;
+  font-variant-numeric:tabular-nums;
+}
+.study-progress strong {font-size:1rem;color:var(--cyan);font-weight:680}
+.study-progress progress {grid-column:1/-1;width:100%;height:.42rem}
+.study-progress:not(.finished) progress::-webkit-progress-value {background:var(--cyan)}
+.study-progress:not(.finished) progress::-moz-progress-bar {background:var(--cyan)}
+.study-progress.finished strong {color:var(--green)}
+.learning .chapter-meter {margin:1.25rem 0 1.5rem}
+.path-info .study-progress {margin-inline-start:.35rem}
+@media (max-width:36rem) {
+  .path-info .study-progress {margin:.4rem 0 0}
+}
+
+/* Move space between editor and results without moving the surrounding page. */
+.grid .panel.split-panel {
+  display:flex;flex-direction:column;height:clamp(32rem,100dvh - 9rem,70rem);
+  min-width:0;overflow:hidden;max-height:none;
+}
+.grid .panel.split-panel.expanded {height:100dvh;min-height:0;overflow:auto;border-radius:0;border:0}
+.split-panel .editor {
+  display:flex;flex-direction:column;flex:0 0 var(--editor-height,65%);min-height:0;
+  padding-bottom:.35rem;
+}
+.split-panel .editor > :not(.code-pane) {flex:none}
+.split-panel .code-pane {position:relative;flex:1;min-height:0}
+.split-panel .code-pane :is(.cm-editor,textarea) {
+  position:absolute;inset:0;height:100% !important;min-height:0;resize:none;
+}
+.split-panel .output {
+  min-height:104px;flex:1;overflow:auto;max-height:none;border-top:0;padding-top:.65rem;
+}
+.split-handle {
+  display:grid;place-items:center;position:relative;flex:0 0 1.5rem;
+  cursor:row-resize;touch-action:none;user-select:none;color:var(--muted);
+  background:linear-gradient(to bottom,transparent 49%,var(--frame) 49% 53%,#0a131f 53%);
+}
+.split-handle::after {
+  content:"";width:3rem;height:.3rem;background:currentColor;
+  border-radius:1rem;box-shadow:0 0 0 4px var(--panel);
+}
+.split-handle:is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
+.split-handle:focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
+@media (pointer:coarse) {.split-handle {flex-basis:2rem}}
+
+/* No movement for users who prefer reduced motion. */
+@media (prefers-reduced-motion:no-preference) {
+  :is(.topic-card,.exercise-list a,.cta,.actions button,#mark-lesson,#maximize) {
+    transition:transform .16s ease,box-shadow .16s ease,border-color .16s,background-color .16s,color .16s;
+  }
+  .overview .topic-card::after,.split-handle::after {transition:transform .16s ease,color .16s}
+  @media (hover:hover) {
+    :is(.topic-card,.exercise-list a):hover {transform:translateY(-2px);box-shadow:0 6px 16px #03081055}
+    .overview .topic-card:hover::after {transform:translateX(.22rem)}
+    :is(.cta,.actions button:enabled,#mark-lesson):hover {transform:translateY(-1px)}
+  }
+  .split-handle:is(:hover,.dragging,:focus-visible)::after {transform:scaleX(1.25)}
+  :is(.topic-card,.exercise-list a,.cta,.actions button:enabled,#mark-lesson,#maximize):active {transform:translateY(1px)}
+}

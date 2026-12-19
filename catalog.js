@@ -52,7 +52,30 @@ function overview() {
   page.append(line);
 }
 
+function showProgress(container, finished, total, unit) {
+  const percent = total ? Math.round(100 * finished / total) : 0;
+  const label = unit === 'question'
+    ? total + (total === 1 ? ' question' : ' questions') + ' · ' + finished + ' solved'
+    : finished + ' of ' + total + ' lessons completed';
+  container.classList.add('study-progress');
+  container.replaceChildren(node('span', label));
+  if (!total) return;
+  const bar = node('progress');
+  bar.max = total;
+  bar.value = finished;
+  bar.setAttribute('aria-label', unit === 'question' ? 'Questions solved in this view' : 'Lessons completed');
+  const figure = node('strong', percent + '%');
+  figure.setAttribute('aria-hidden', 'true');
+  container.append(figure, bar);
+  container.classList.toggle('finished', finished === total);
+}
+
 function refreshPath() {
+  const meter = page.querySelector('.chapter-meter');
+  if (meter) {
+    const chapter = chapters.find(c => c.id === meter.dataset.section);
+    showProgress(meter, chapter.parts.filter(lessonDone).length, chapter.parts.length);
+  }
   const resume = page.querySelector('#resume');
   if (!resume) return;
   let recent;
@@ -63,7 +86,7 @@ function refreshPath() {
   resume.textContent = !pending.length ? 'Review lessons →' : recent || pending.length < topics.length
     ? 'Continue ' + target.number + ' →' : 'Start learning →';
   resume.title = target.title;
-  page.querySelector('.path-status').textContent = (topics.length - pending.length) + ' of ' + topics.length + ' lessons completed';
+  showProgress(page.querySelector('.path-status'), topics.length - pending.length, topics.length);
 }
 
 function chapterCard(card, section) {
@@ -96,7 +119,7 @@ function syncProgress() {
     if (complete) count++;
   }
   const counter = page.querySelector('.result-count');
-  if (counter) counter.textContent = questions.length + (questions.length === 1 ? ' question' : ' questions') + ' · ' + count + ' solved';
+  if (counter) showProgress(counter, count, questions.length, 'question');
 
   for (const card of page.querySelectorAll('[data-chapter]')) {
     const chapter = chapters.find(c => c.id === card.dataset.chapter);
@@ -162,6 +185,9 @@ function renderLearn(bank) {
     page.append(link('./', '← All chapters', 'back-link'));
     const chapterNumber = chapters.indexOf(chapter) + 1;
     heading('Chapter ' + chapterNumber + ' · ' + chapter.title, chapter.summary);
+    const meter = node('div', '', 'chapter-meter');
+    meter.dataset.section = chapter.id;
+    page.querySelector('.page-heading').append(meter);
     for (const section of topics.filter(item => item.chapterId === chapter.id)) {
       const card = link('?topic=' + section.id, '', 'topic-card');
       const label = node('div', '', 'topic-title');
@@ -345,6 +371,7 @@ function exerciseList(exercises, from = {}) {
 }
 
 function renderPractice(bank) {
+  page.classList.add('practice-page');
   heading('Practice', 'Find questions by topic or work through the full bank.');
   const filters = node('div', '', 'filters');
   const fields = [
