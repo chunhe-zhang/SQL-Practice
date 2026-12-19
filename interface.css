@@ -266,11 +266,6 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .learning .back-link {color:var(--muted)}
 .learning .back-link:hover {color:var(--cyan)}
 .learning .topic-card::after {color:var(--cyan)}
-.learning .chapter-progress progress {height:5px}
-.learning .chapter-progress progress::-webkit-progress-value {background:var(--cyan)}
-.learning .chapter-progress progress::-moz-progress-bar {background:var(--cyan)}
-.learning .completed .chapter-progress progress::-webkit-progress-value {background:var(--green)}
-.learning .completed .chapter-progress progress::-moz-progress-bar {background:var(--green)}
 .learning .lesson p,.learning .lesson-table table.reference td:last-child {color:#eff5ff}
 .learning .lesson-table td {color:#eef5ff}
 .lesson {--section-color:#ccd8ea}
@@ -476,10 +471,48 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .study-progress:not(.finished) progress::-webkit-progress-value {background:var(--cyan)}
 .study-progress:not(.finished) progress::-moz-progress-bar {background:var(--cyan)}
 .study-progress.finished strong {color:var(--green)}
+/* Learn tracks the three priorities separately. Only Essential sets the percentage. */
+.learning .path-status,.learning .chapter-meter {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.45rem;
+  width:min(100%,21rem);
+}
 .learning .chapter-meter {margin:1.25rem 0 1.5rem}
-.path-info .study-progress {margin-inline-start:.35rem}
-@media (max-width:36rem) {
-  .path-info .study-progress {margin:.4rem 0 0}
+.learning .chapter-progress {container-type:inline-size;flex-wrap:wrap;gap:.9rem 1.25rem;align-items:end}
+.learning .chapter-progress .tier-meter:only-child {flex:1 1 100%}
+.learning .tier-meter {
+  display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:.43rem .48rem;
+  flex:1;min-width:0;line-height:1.35;font-size:.875rem;
+  font-variant-numeric:tabular-nums;white-space:nowrap;--tier:var(--cyan);
+}
+.learning .tier-meter[data-tier="Standard"] {--tier:#a8ccff}
+.learning .tier-meter[data-tier="Optional"] {--tier:#d1c1fb}
+.learning .tier-label {color:var(--tier);font-weight:590}
+.learning .tier-count {color:var(--text);text-align:right}
+.learning .tier-meter strong {color:var(--cyan);font-size:1.02rem}
+.learning .tier-meter.finished :is(.tier-count,strong) {color:var(--green)}
+.learning :is(.path-status,.chapter-meter) [data-tier="Essential"] {
+  grid-column:1/-1;grid-template-columns:auto 1fr auto;font-size:1rem;gap:.43rem .75rem;
+}
+.learning :is(.path-status,.chapter-meter) [data-tier="Essential"] .tier-count {text-align:left}
+.learning .tier-meter progress {
+  grid-column:1/-1;width:100%;height:5px;background:#4b607b;--fill:var(--tier);
+}
+.learning .tier-meter.finished progress {--fill:var(--green)}
+.learning .tier-meter progress::-webkit-progress-value {background:var(--fill)}
+.learning .tier-meter progress::-moz-progress-bar {background:var(--fill)}
+.learning [data-tier="Essential"] progress {height:7px}
+.learning [data-tier="Standard"] progress {mask-image:repeating-linear-gradient(90deg,#000 0 11px,transparent 11px 15px)}
+.learning [data-tier="Optional"] progress {mask:radial-gradient(circle at center,#000 2px,transparent 2.6px) left center / 8px 5px repeat-x}
+@container (max-width:26rem) {
+  .learning .chapter-progress:has([data-tier="Optional"]) .tier-meter {flex:1 1 40%}
+  .learning .chapter-progress:has([data-tier="Optional"]) [data-tier="Essential"] {flex-basis:100%}
+}
+@container (max-width:17rem) {
+  .learning .chapter-progress:has(progress) .tier-meter {flex-basis:100%}
+}
+@media (max-width:23rem) {
+  .learning .path-status,.learning .chapter-meter {column-gap:1rem}
+  .learning .tier-meter {font-size:.805rem;column-gap:.25rem}
 }
 
 /* Move space between editor and results without moving the surrounding page. */

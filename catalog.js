@@ -52,41 +52,67 @@ function overview() {
   page.append(line);
 }
 
-function showProgress(container, finished, total, unit) {
+function showQuestions(container, finished, total) {
   const percent = total ? Math.round(100 * finished / total) : 0;
-  const label = unit === 'question'
-    ? total + (total === 1 ? ' question' : ' questions') + ' · ' + finished + ' solved'
-    : finished + ' of ' + total + ' lessons completed';
+  const label = total + (total === 1 ? ' question' : ' questions') + ' · ' + finished + ' solved';
   container.classList.add('study-progress');
   container.replaceChildren(node('span', label));
   if (!total) return;
   const bar = node('progress');
   bar.max = total;
   bar.value = finished;
-  bar.setAttribute('aria-label', unit === 'question' ? 'Questions solved in this view' : 'Lessons completed');
+  bar.setAttribute('aria-label', 'Questions solved in this view');
   const figure = node('strong', percent + '%');
   figure.setAttribute('aria-hidden', 'true');
   container.append(figure, bar);
   container.classList.toggle('finished', finished === total);
 }
 
+function showLessons(container, lessons) {
+  container.replaceChildren();
+  const compact = container.classList.contains('chapter-progress');
+  for (const tier of ['Essential', 'Standard', 'Optional']) {
+    const group = lessons.filter(topic => topic.priority === tier);
+    if (!group.length) continue;
+    const done = group.filter(lessonDone).length;
+    const item = node('span', '', 'tier-meter');
+    item.dataset.tier = tier;
+    item.classList.toggle('finished', done === group.length);
+    const label = node('span', tier, 'tier-label');
+    const count = node('span', done + ' / ' + group.length, 'tier-count');
+    item.append(label, count);
+    if (!compact && tier === 'Essential') {
+      const percent = node('strong', Math.round(100 * done / group.length) + '%');
+      percent.setAttribute('aria-hidden', 'true');
+      item.append(percent);
+    }
+    const bar = node('progress');
+    bar.max = group.length;
+    bar.value = done;
+    bar.setAttribute('aria-label', tier + ' lessons completed');
+    item.append(bar);
+    container.append(item);
+  }
+}
+
 function refreshPath() {
   const meter = page.querySelector('.chapter-meter');
   if (meter) {
     const chapter = chapters.find(c => c.id === meter.dataset.section);
-    showProgress(meter, chapter.parts.filter(lessonDone).length, chapter.parts.length);
+    showLessons(meter, chapter.parts);
   }
   const resume = page.querySelector('#resume');
   if (!resume) return;
+  const essential = topics.filter(t => t.priority === 'Essential');
+  const pending = essential.filter(t => !lessonDone(t));
   let recent;
-  try { recent = topics.find(t => t.id === localStorage.getItem(resumeKey)); } catch {}
-  const pending = topics.filter(t => !lessonDone(t));
-  const target = recent && !lessonDone(recent) ? recent : pending[0] || topics[0];
+  try { recent = localStorage.getItem(resumeKey); } catch {}
+  const target = pending.find(t => t.id === recent) || pending[0] || essential[0];
   resume.href = '?topic=' + target.id;
-  resume.textContent = !pending.length ? 'Review lessons →' : recent || pending.length < topics.length
+  resume.textContent = !pending.length ? 'Review Essential →' : recent || pending.length < essential.length
     ? 'Continue ' + target.number + ' →' : 'Start learning →';
   resume.title = target.title;
-  showProgress(page.querySelector('.path-status'), topics.length - pending.length, topics.length);
+  showLessons(page.querySelector('.path-status'), topics);
 }
 
 function chapterCard(card, section) {
@@ -94,13 +120,8 @@ function chapterCard(card, section) {
   const icon = node('span', '', 'symbol');
   icon.setAttribute('aria-hidden','true');
   icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + symbols[i] + '"/></svg>';
-  const progress = node('progress');
-  progress.max = section.parts.length;
-  progress.setAttribute('aria-label', section.title + ' progress');
-  const footer = node('div', '', 'chapter-progress');
-  footer.append(progress, node('span', '', 'ratio'));
   card.prepend(icon);
-  card.append(footer);
+  card.append(node('div', '', 'chapter-progress'));
 }
 
 function syncProgress() {
@@ -119,15 +140,14 @@ function syncProgress() {
     if (complete) count++;
   }
   const counter = page.querySelector('.result-count');
-  if (counter) showProgress(counter, count, questions.length, 'question');
+  if (counter) showQuestions(counter, count, questions.length);
 
   for (const card of page.querySelectorAll('[data-chapter]')) {
     const chapter = chapters.find(c => c.id === card.dataset.chapter);
-    const finished = chapter.parts.filter(lessonDone).length;
-    card.classList.toggle('completed', finished === chapter.parts.length);
+    const required = chapter.parts.filter(t => t.priority === 'Essential');
+    card.classList.toggle('completed', required.length > 0 && required.every(lessonDone));
     card.querySelector('.lesson-number').textContent = 'Chapter ' + String(chapters.indexOf(chapter) + 1).padStart(2, '0');
-    card.querySelector('progress').value = finished;
-    card.querySelector('.ratio').textContent = finished + ' / ' + chapter.parts.length;
+    showLessons(card.querySelector('.chapter-progress'), chapter.parts);
   }
   for (const block of page.querySelectorAll('[data-lesson]')) {
     const topic = topics.find(t => t.id === block.dataset.lesson);
