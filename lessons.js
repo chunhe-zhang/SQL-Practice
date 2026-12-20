@@ -322,50 +322,84 @@ ORDER BY c.id, o.id;`),
         "Customer 2 has only a pending order. Customer 3 has none. Both survive. Adding WHERE o.id IS NULL would keep just these two customers."
       )
     ),
-    lesson("self-join", "Self Joins and Unique Pairs", "Standard", [11,1016],
-      "Give one table two roles and control the direction of each match.",
+    lesson("self-join", "Self Joins", "Essential", [11],
+      "Use two aliases for one table to look up a manager or compare related rows.",
       [
-        "A self join reads the same table twice with separate aliases. Each alias represents one role in the pair.",
-        table("Choose a pairing rule", "Question|Join condition", [["Who manages this person?","e.manager_id = m.id"],["All other items in a group","a.id <> b.id"],["One row per unordered pair","a.id < b.id"]]),
-        "Use two aliases for one table. Role-based relationships are directional. Use a strict key order only when reversing a pair would be redundant.",
-        table("Two rows with IDs 1 and 2 in the same group", "ID condition|Remaining pairs", [["No condition","(1,1), (1,2), (2,1), (2,2)"],["a.id <> b.id","(1,2), (2,1)"],["a.id < b.id","(1,2)"]])
+        "A self join gives the same table two roles in a query. For an employee directory, one row describes an employee and another describes that employee’s manager.",
+        table("Read the aliases", "Expression|Role", [["staff AS e","Start with each employee."],["staff AS m","Look up a manager in the same directory."],["e.manager_id = m.id","Follow the employee’s reference to the manager’s unique ID."]]),
+        "Self describes which table you join. INNER or LEFT determines which rows survive. Use LEFT JOIN to keep employees who have no matching manager."
       ],
-      example("Find the manager", "Show employees who have a recorded manager.",
-        table("staff", "id|manager_id|name", [[1,null,"Jo"],[2,1,"Kim"],[3,1,"Pat"]]),
+      example("Who reports to whom?", "List every employee and their direct manager. Keep the head of the team.",
+        table("staff", "id|name|manager_id|salary", [[1,"Jo",null,90],[2,"Kim",1,95],[3,"Pat",1,85],[4,"Sam",2,95]]),
         sql(`SELECT e.name AS employee, m.name AS manager
-FROM staff e JOIN staff m ON e.manager_id = m.id
+FROM staff AS e
+LEFT JOIN staff AS m ON e.manager_id = m.id
 ORDER BY e.id;`),
-        table("Result", "employee|manager", [["Kim","Jo"],["Pat","Jo"]])
+        table("After the join", "e.id|e.manager_id|m.id|m.name", [[1,null,null,null],[2,1,1,"Jo"],[3,1,1,"Jo"],[4,2,2,"Kim"]]),
+        table("Result", "employee|manager", [["Jo",null],["Kim","Jo"],["Pat","Jo"],["Sam","Kim"]]),
+        "Kim appears as an employee under Jo and as Sam’s manager. An INNER JOIN would drop Jo’s employee row."
       ),
-      example("Pair teammates once", "Return distinct pairs on the same team, smaller ID first.",
-        table("players", "id|team", [[1,"A"],[2,"A"],[3,"A"],[4,"B"]]),
-        sql(`SELECT a.id AS first_id, b.id AS second_id
-FROM players a JOIN players b
-  ON a.team = b.team AND a.id < b.id
-ORDER BY a.id, b.id;`),
-        table("Result", "first_id|second_id", [[1,2],[1,3],[2,3]]),
-        "The strict comparison removes both (1, 1) and the reverse pair (2, 1)."
+      example("Compare salaries", "Using the same staff table, find employees who earn more than their direct manager.",
+        sql(`SELECT e.name AS employee, e.salary, m.salary AS manager_salary
+FROM staff AS e
+JOIN staff AS m ON e.manager_id = m.id
+WHERE e.salary > m.salary
+ORDER BY e.id;`),
+        table("Before the salary filter", "employee|salary|manager_salary|keep", [["Kim",95,90,"Yes"],["Pat",85,90,"No"],["Sam",95,95,"No"]]),
+        table("Result", "employee|salary|manager_salary", [["Kim",95,90]]),
+        "The join identifies the correct manager before the comparison. Sam earns exactly as much as Kim, so the strict comparison excludes Sam."
       )
     ),
-    lesson("intervals", "Non-Equi Joins and Half-Open Intervals", "Standard", [1018],
-      "Compare interval bounds and control how often a matched pair is counted.",
+    lesson("unique-pairs", "Self Joins and Unique Pairs", "Standard", [1016],
+      "Compare peers in the same group and return each unordered pair exactly once.",
       [
-        "A non-equi join uses comparisons such as < in ON. The notation [10:00, 11:00) includes the start and excludes the end.",
-        "A join can compare ranges. Treat each booking as [start, end). A missing end means the booking continues indefinitely.",
-        table("Against 10:00–11:00", "Other booking|Overlap?|Why", [["09:30–10:30","Yes","Both start before the other ends."],["11:00–12:00","No","Touching endpoints are excluded."],["10:30–open","Yes","The second booking has no end."]]),
-        "Require both comparisons. For each missing end, allow that comparison with IS NULL.",
-        table("For finite intervals A and B", "Test|What it excludes", [["a.start < b.end","A starts when B has already finished."],["b.start < a.end","B starts when A has already finished."]])
+        "When two players are teammates, (Kim, Pat) and (Pat, Kim) describe the same pair. Start by matching the team, then choose one direction using a unique, non-null ID.",
+        table("Two teammates with IDs 1 and 2", "Additional condition|Pairs kept|Reason", [["None","(1,1), (1,2), (2,1), (2,2)","Each row matches both rows."],["a.id <> b.id","(1,2), (2,1)","Removes self-matches."],["a.id < b.id","(1,2)","Keeps only the smaller ID first."]]),
+        "DISTINCT compares both output columns in order, so it keeps both (1,2) and (2,1). For directional relationships such as employee and manager, ordering the IDs could discard a valid match."
       ],
-      example("Find conflicting reservations", "Emit each pair of overlapping bookings for the same resource once.",
-        table("Comparison with booking 1, [10:00, 11:00)", "other booking|interval|overlap", [[2,"[09:45, 10:15)","yes"],[3,"[11:00, 12:00)","no"],[4,"[10:30, open)","yes"]]),
+      example("Pair teammates once", "List pairs from the same team, smaller ID first. Players may share a name.",
+        table("players", "id|name|team", [[1,"Kai","A"],[2,"Lee","A"],[3,"Kai","A"],[4,"Jo","B"]]),
         sql(`SELECT a.id AS first_id, b.id AS second_id
-FROM bookings a JOIN bookings b
+FROM players AS a
+JOIN players AS b ON a.team = b.team AND a.id < b.id
+ORDER BY a.id, b.id;`),
+        table("Compare the candidate IDs", "a.id|Same team|Larger IDs only", [[1,"1, 2, 3","2, 3"],[2,"1, 2, 3","3"],[3,"1, 2, 3","None"],[4,"4","None"]]),
+        table("Result", "first_id|second_id", [[1,2],[1,3],[2,3]]),
+        "Players 1 and 3 have the same name. Comparing names would lose that pair. The ID comparison keeps it."
+      )
+    ),
+    lesson("intervals", "Non-Equi Joins and Half-Open Intervals", "Essential", [1060,1018],
+      "Match an event to the version in effect at that instant, or find overlapping time ranges.",
+      [
+        "A non-equi join uses a comparison such as < or >= in the join condition. An equality can still match the business key while comparisons select the right time range.",
+        table("A half-open interval [10:00, 11:00)", "Event time|Inside?|Boundary rule", [["10:00","Yes","The start is included."],["10:59","Yes","The event precedes the end."],["11:00","No","The end is excluded."]]),
+        "If the next version starts at 11:00, an event at 11:00 belongs to that version alone. BETWEEN includes both endpoints and would match both adjacent versions."
+      ],
+      example("Price at the time of sale", "Find the price in effect for each sale. A NULL end means the price is still valid. Keep sales with no known price.",
+        table("sales", "id|sku|sold_on", [[1,"A","2026-05-31"],[2,"A","2026-06-01"],[3,"B","2026-06-01"]]),
+        table("prices", "sku|valid_from|valid_to|price", [["A","2026-05-01","2026-06-01",12],["A","2026-06-01",null,15]]),
+        sql(`SELECT s.id, p.price
+FROM sales AS s
+LEFT JOIN prices AS p
+  ON s.sku = p.sku
+ AND s.sold_on >= p.valid_from
+ AND (s.sold_on < p.valid_to OR p.valid_to IS NULL)
+ORDER BY s.id;`),
+        table("Which version matches?", "sale|First price|Second price", [[1,"In range","Too early"],[2,"Already ended","Starts that day"],[3,"Different SKU","Different SKU"]]),
+        table("Result", "id|price", [[1,12],[2,15],[3,null]]),
+        "The time conditions stay in ON so sale 3 survives. Overlapping price versions for one SKU could still duplicate a sale."
+      ),
+      example("Find conflicting reservations", "Return each pair of overlapping bookings for the same resource once. Each booking has a positive duration or an open end.",
+        table("bookings", "id|resource_id|starts_at|ends_at", [[1,7,"10:00","11:00"],[2,7,"09:45","10:15"],[3,7,"11:00","12:00"],[4,7,"10:30",null]]),
+        "Two ranges overlap when each starts before the other ends. A missing end leaves that side unbounded. The condition a.id < b.id keeps only one direction and excludes a booking paired with itself.",
+        sql(`SELECT a.id AS first_id, b.id AS second_id
+FROM bookings AS a JOIN bookings AS b
   ON a.resource_id = b.resource_id AND a.id < b.id
  AND (b.ends_at IS NULL OR a.starts_at < b.ends_at)
  AND (a.ends_at IS NULL OR b.starts_at < a.ends_at)
 ORDER BY a.id, b.id;`),
-        "For booking 1, the matching pairs are (1, 2) and (1, 4). The strict comparisons exclude booking 3 from this pair list.",
-        table("All matching pairs for the four bookings", "first_id|second_id", [[1,2],[1,4],[3,4]])
+        table("Result", "first_id|second_id", [[1,2],[1,4],[3,4]]),
+        "Bookings 1 and 3 touch at 11:00 and share no time. Booking 4 starts at 10:30 and remains open, so it overlaps both."
       )
     ),
     lesson("cross-join", "CROSS JOIN and Missing Combinations", "Standard", [1017],
@@ -2036,7 +2070,8 @@ const related = {
   "timezone": [128],
   "join-types": [9,11,34,47,53,56,67,69,72,73,75,77,81,95,106],
   "join-filter": [3,29,44,65,69,75,81,118,121,137,138],
-  "self-join": [11,34,56,77,90,95,140],
+  "self-join": [11,90,95],
+  "unique-pairs": [34,56,77,140],
   "intervals": [58,82,90,109,114,124],
   "cross-join": [58,121],
   "full-join": [53,115],

@@ -1,6 +1,6 @@
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved } from './progress.js?v=1';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
+import { isSolved, rememberSolved } from './progress.js?v=2';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=7';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -213,13 +213,19 @@ function configureNavigation(params, exercise) {
     return 'sql-practice:mock:' + mock.token + ':' + exercise.id;
   }
 
-  const topic = params.get('from');
+  // Saved links to pair exercises used the former combined topic.
+  function sourceTopic(key) {
+    const topic = params.get(key);
+    return topic === 'self-join' && [1016, 34, 56, 77, 140].includes(exercise.id)
+      ? 'unique-pairs' : topic;
+  }
+  const topic = sourceTopic('from');
   if (topic && /^[a-z-]+$/.test(topic)) {
     back.href = './?topic=' + topic;
     back.textContent = '← Back to lesson';
   } else {
     const practice = new URLSearchParams({ mode: 'practice' });
-    if (params.has('practice')) practice.set('topic', params.get('practice'));
+    if (params.has('practice')) practice.set('topic', sourceTopic('practice'));
     if (params.has('format')) practice.set('format', params.get('format'));
     for (const key of ['q', 'status']) if (params.has(key)) practice.set(key, params.get(key));
     back.href = './?' + practice;
@@ -233,7 +239,7 @@ function setStatus(message, state = '') {
   status.className = `muted ${state}`;
 }
 
-const suiteVersion = 1;
+const suiteVersion = 2;
 let extraCases;
 
 async function prepareCases(exercise, checking) {

@@ -43,3 +43,18 @@ export function setLessonDone(topic, done) {
   const allSolved = topic.learn.length > 0 && topic.learn.every(isSolved);
   write('lesson:' + topic.id, done ? '1' : allSolved ? '0' : 'auto');
 }
+
+// Preserve manual completion of the former combined lesson. Without a
+// manual choice, each new lesson is determined by its own existing drill.
+if (read('migration:join-split') !== '1') {
+  const choice = read('lesson:self-join');
+  if ((choice === '1' || choice === '0') && read('lesson:unique-pairs') === null) {
+    write('lesson:unique-pairs', choice);
+  }
+  // Existing learners could finish intervals with 1018 alone, before 1060
+  // joined the lesson. Keep their credit without marking 1060 as solved.
+  if (read('lesson:intervals') !== '0' && isSolved(1018)) {
+    write('lesson:intervals', '1');
+  }
+  write('migration:join-split', '1');
+}

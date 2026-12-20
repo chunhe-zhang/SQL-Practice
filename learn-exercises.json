@@ -5476,5 +5476,173 @@
         ]
       ]
     ]
+  },
+  {
+    "id": 1060,
+    "title": "Sensor Location at Reading Time",
+    "prompt": [
+      "Sensors move between sites. For each reading, find the site assigned to that sensor at recorded_at. An assignment includes starts_at and excludes ends_at. A NULL ends_at means the assignment is still open. Assignments for the same sensor never overlap.",
+      "Keep readings with no matching assignment and return NULL for site. Return reading_id and site, ordered by reading_id ascending."
+    ],
+    "tables": [
+      {
+        "name": "readings",
+        "columns": [
+          [
+            "reading_id",
+            "int"
+          ],
+          [
+            "sensor_id",
+            "int"
+          ],
+          [
+            "recorded_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            1,
+            7,
+            "2026-04-10 08:59"
+          ],
+          [
+            2,
+            7,
+            "2026-04-10 09:00"
+          ],
+          [
+            3,
+            8,
+            "2026-04-10 09:00"
+          ],
+          [
+            4,
+            9,
+            "2026-04-10 09:00"
+          ]
+        ],
+        "test": [
+          [
+            21,
+            2,
+            "2026-01-01 12:30"
+          ],
+          [
+            10,
+            2,
+            "2026-01-01 10:00"
+          ],
+          [
+            20,
+            2,
+            "2026-01-01 12:00"
+          ],
+          [
+            7,
+            2,
+            "2026-01-01 09:00"
+          ]
+        ]
+      },
+      {
+        "name": "assignments",
+        "columns": [
+          [
+            "sensor_id",
+            "int"
+          ],
+          [
+            "site",
+            "text"
+          ],
+          [
+            "starts_at",
+            "timestamp"
+          ],
+          [
+            "ends_at",
+            "timestamp"
+          ]
+        ],
+        "sample": [
+          [
+            7,
+            "East",
+            "2026-04-09 00:00",
+            "2026-04-10 09:00"
+          ],
+          [
+            7,
+            "West",
+            "2026-04-10 09:00",
+            null
+          ],
+          [
+            8,
+            "South",
+            "2026-04-10 08:00",
+            null
+          ]
+        ],
+        "test": [
+          [
+            2,
+            "A",
+            "2026-01-01 10:00",
+            "2026-01-01 12:00"
+          ],
+          [
+            2,
+            "B",
+            "2026-01-01 13:00",
+            null
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "reading_id",
+      "site"
+    ],
+    "expected": [
+      [
+        [
+          1,
+          "East"
+        ],
+        [
+          2,
+          "West"
+        ],
+        [
+          3,
+          "South"
+        ],
+        [
+          4,
+          null
+        ]
+      ],
+      [
+        [
+          7,
+          null
+        ],
+        [
+          10,
+          "A"
+        ],
+        [
+          20,
+          null
+        ],
+        [
+          21,
+          null
+        ]
+      ]
+    ]
   }
 ]

@@ -1,7 +1,7 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, setLessonDone } from './progress.js?v=1';
-import { chapters, topics } from './lessons.js?v=7';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=6';
+import { isSolved, lessonDone, setLessonDone } from './progress.js?v=2';
+import { chapters, topics } from './lessons.js?v=8';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=7';
 
 const params = new URLSearchParams(location.search);
 // Preserve links to the former single-function lessons.

@@ -11,7 +11,7 @@ export async function loadBank() {
 
 // Only for the Learn directory. Never add these to the Practice or Mock pools.
 export function loadDrills() {
-  return readBank('./learn-exercises.json?v=2');
+  return readBank('./learn-exercises.json?v=3');
 }
 
 export function exerciseUrl(id, params = {}) {
