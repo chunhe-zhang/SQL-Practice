@@ -368,8 +368,8 @@ ORDER BY a.id, b.id;`),
         "Players 1 and 3 have the same name. Comparing names would lose that pair. The ID comparison keeps it."
       )
     ),
-    lesson("intervals", "Non-Equi Joins and Half-Open Intervals", "Essential", [1060,1018],
-      "Match an event to the version in effect at that instant, or find overlapping time ranges.",
+    lesson("intervals", "Non-Equi Joins and Half-Open Intervals", "Essential", [1060],
+      "Match each event to the price, location or status in effect at that instant.",
       [
         "A non-equi join uses a comparison such as < or >= in the join condition. An equality can still match the business key while comparisons select the right time range.",
         table("A half-open interval [10:00, 11:00)", "Event time|Inside?|Boundary rule", [["10:00","Yes","The start is included."],["10:59","Yes","The event precedes the end."],["11:00","No","The end is excluded."]]),
@@ -388,16 +388,27 @@ ORDER BY s.id;`),
         table("Which version matches?", "sale|First price|Second price", [[1,"In range","Too early"],[2,"Already ended","Starts that day"],[3,"Different SKU","Different SKU"]]),
         table("Result", "id|price", [[1,12],[2,15],[3,null]]),
         "The time conditions stay in ON so sale 3 survives. Overlapping price versions for one SKU could still duplicate a sale."
-      ),
+      )
+    ),
+    lesson("overlapping-intervals", "Overlapping Intervals", "Standard", [1018],
+      "Detect conflicts between two time ranges and return each matching pair once.",
+      [
+        "A booking includes its start and excludes its end. Two bookings overlap if they share time for a positive duration. Touching at one endpoint does not count.",
+        table("Compare B with A = [10:00, 11:00)", "Range B|Overlap?|Shared time", [["[09:00, 10:00)","No","Touches the start of A"],["[09:45, 10:15)","Yes","10:00 to 10:15"],["[10:20, 10:40)","Yes","10:20 to 10:40"],["[11:00, 12:00)","No","Touches the end of A"]]),
+        "For two nonempty ranges to overlap, A must start before B ends, and B must start before A ends. Combine these two strict comparisons with AND.",
+        table("Tests for half-open ranges", "Required condition|What it rules out", [["a.starts_at < b.ends_at","B finishes at or before the start of A."],["b.starts_at < a.ends_at","A finishes at or before the start of B."]]),
+        "If NULL means an end is open, allow that comparison to pass with IS NULL. Keep each OR inside parentheses so the other conditions still apply."
+      ],
       example("Find conflicting reservations", "Return each pair of overlapping bookings for the same resource once. Each booking has a positive duration or an open end.",
         table("bookings", "id|resource_id|starts_at|ends_at", [[1,7,"10:00","11:00"],[2,7,"09:45","10:15"],[3,7,"11:00","12:00"],[4,7,"10:30",null]]),
-        "Two ranges overlap when each starts before the other ends. A missing end leaves that side unbounded. The condition a.id < b.id keeps only one direction and excludes a booking paired with itself.",
+        "Match bookings for the same resource with a self join. The condition a.id < b.id excludes self-matches and keeps just one of (1, 2) and (2, 1).",
         sql(`SELECT a.id AS first_id, b.id AS second_id
 FROM bookings AS a JOIN bookings AS b
   ON a.resource_id = b.resource_id AND a.id < b.id
  AND (b.ends_at IS NULL OR a.starts_at < b.ends_at)
  AND (a.ends_at IS NULL OR b.starts_at < a.ends_at)
 ORDER BY a.id, b.id;`),
+        table("After matching the resource and ordering the IDs", "Booking A|Candidates for B|Overlapping IDs", [[1,"2, 3, 4","2, 4"],[2,"3, 4","None"],[3,"4","4"]]),
         table("Result", "first_id|second_id", [[1,2],[1,4],[3,4]]),
         "Bookings 1 and 3 touch at 11:00 and share no time. Booking 4 starts at 10:30 and remains open, so it overlaps both."
       )
@@ -2072,7 +2083,8 @@ const related = {
   "join-filter": [3,29,44,65,69,75,81,118,121,137,138],
   "self-join": [11,90,95],
   "unique-pairs": [34,56,77,140],
-  "intervals": [58,82,90,109,114,124],
+  "intervals": [58,82,109,114],
+  "overlapping-intervals": [90,124],
   "cross-join": [58,121],
   "full-join": [53,115],
   "groups": [5,6,7,8,9,17,20,21,22,40,45,64,66,68,70,75,99,136,139],

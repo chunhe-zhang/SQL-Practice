@@ -51,10 +51,15 @@ if (read('migration:join-split') !== '1') {
   if ((choice === '1' || choice === '0') && read('lesson:unique-pairs') === null) {
     write('lesson:unique-pairs', choice);
   }
-  // Existing learners could finish intervals with 1018 alone, before 1060
-  // joined the lesson. Keep their credit without marking 1060 as solved.
-  if (read('lesson:intervals') !== '0' && isSolved(1018)) {
-    write('lesson:intervals', '1');
-  }
   write('migration:join-split', '1');
+}
+
+// A manual mark covered both examples in the combined intervals lesson.
+// Otherwise 1060 and 1018 now earn credit independently, including old drafts.
+if (read('migration:interval-split') !== '1') {
+  const choice = read('lesson:intervals');
+  if ((choice === '1' || choice === '0') && read('lesson:overlapping-intervals') === null) {
+    write('lesson:overlapping-intervals', choice);
+  }
+  write('migration:interval-split', '1');
 }

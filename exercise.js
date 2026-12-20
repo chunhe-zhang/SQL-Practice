@@ -1,5 +1,5 @@
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved } from './progress.js?v=2';
+import { isSolved, rememberSolved } from './progress.js?v=3';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=7';
 
 const form = document.querySelector('#query-form');
@@ -213,9 +213,10 @@ function configureNavigation(params, exercise) {
     return 'sql-practice:mock:' + mock.token + ':' + exercise.id;
   }
 
-  // Saved links to pair exercises used the former combined topic.
+  // Keep saved exercise links pointing to the right lesson after topic splits.
   function sourceTopic(key) {
     const topic = params.get(key);
+    if (topic === 'intervals' && [1018, 90, 124].includes(exercise.id)) return 'overlapping-intervals';
     return topic === 'self-join' && [1016, 34, 56, 77, 140].includes(exercise.id)
       ? 'unique-pairs' : topic;
   }
