@@ -6,7 +6,22 @@ async function readBank(file) {
 
 export async function loadBank() {
   const banks = await Promise.all([readBank('./exercises.json'), readBank('./schema-exercises.json?v=3')]);
-  return banks.flat();
+  return banks.flat().map(q => easy.has(q.id) ? { ...q, difficulty: 'Easy' }
+    : medium.has(q.id) ? { ...q, difficulty: 'Medium' } : q);
+}
+
+// Keep legacy IDs stable so old bookmarks, drafts and completed lessons still work.
+const easy = new Set([6,7,8,9,10,13,15,17,20,21,22,44,45,47,48,49,66,68,69,70,72,73,74,75,84,99,128,143]);
+const medium = new Set([24,25,29,31,32,33,34,36,37,38,39,40,42,54,56,58,59,60,63,71,76,77,79,81,82,83,89,90,92,94,95,98,100,106,107,115,124,136,137,138,139,140,141]);
+
+export function loadInterviews() {
+  return readBank('./interview-exercises.json?v=1');
+}
+
+export async function practiceBank(topics) {
+  const [legacy, interviews] = await Promise.all([loadBank(), loadInterviews()]);
+  const drills = new Set(topics.flatMap(t => t.learn));
+  return [...legacy, ...interviews].filter(q => q.difficulty && !drills.has(q.id));
 }
 
 // Only for the Learn directory. Never add these to the Practice or Mock pools.

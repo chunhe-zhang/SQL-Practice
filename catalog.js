@@ -1,7 +1,7 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, setLessonDone } from './progress.js?v=3';
-import { chapters, topics } from './lessons.js?v=9';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=7';
+import { chapters, topics } from './lessons.js?v=10';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, practiceBank } from './bank.js?v=8';
 
 const params = new URLSearchParams(location.search);
 // Preserve links to the former single-function lessons.
@@ -382,7 +382,11 @@ function exerciseList(exercises, from = {}) {
     const item = link(exerciseUrl(exercise.id, from), '');
     item.dataset.question = exercise.id;
     const title = node('span', exercise.title);
-    if (exercise.diagram) title.append(node('small', formatLabels[exerciseFormat(exercise)], 'exercise-type'));
+    if (!from.from && exercise.difficulty) {
+      const badge = node('small', exercise.difficulty, 'exercise-type level-' + exercise.difficulty.toLowerCase());
+      if (exercise.diagram) badge.append(node('span', ' · ER diagram'));
+      title.append(badge);
+    } else if (exercise.diagram) title.append(node('small', formatLabels[exerciseFormat(exercise)], 'exercise-type'));
     item.append(node('span', String(from.from ? list.childElementCount + 1 : exercise.id).padStart(2, '0'), 'exercise-index'), title);
     row.append(item);
     list.append(row);
@@ -392,13 +396,14 @@ function exerciseList(exercises, from = {}) {
 
 function renderPractice(bank) {
   page.classList.add('practice-page');
-  heading('Practice', 'Find questions by topic or work through the full bank.');
+  heading('Practice', 'Solve SQL interview questions across topics, with sample data or an ER diagram.');
   const filters = node('div', '', 'filters');
   const fields = [
     { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
+    { label: 'Difficulty', options: [['all', 'All levels'], ['Easy', 'Easy'], ['Medium', 'Medium']] },
     { label: 'Question format', options: [['all', 'All formats'], ...Object.entries(formatLabels)] }
   ];
-  const [topicsFilter, formatFilter] = fields.map(({ label, options }) => {
+  const [topicsFilter, difficulty, formatFilter] = fields.map(({ label, options }) => {
     const wrapper = node('label', label);
     const select = node('select');
     for (const [value, title] of options) {
@@ -411,6 +416,7 @@ function renderPractice(bank) {
     return select;
   });
   topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
+  if (['Easy', 'Medium'].includes(params.get('difficulty'))) difficulty.value = params.get('difficulty');
   formatFilter.value = Object.hasOwn(formatLabels, params.get('format')) ? params.get('format') : 'all';
   const searchLabel = node('label', 'Search');
   const search = node('input');
@@ -433,16 +439,18 @@ function renderPractice(bank) {
   page.append(filters, count, grid);
   function refresh() {
     const topic = topics.find(item => item.id === topicsFilter.value);
-    const pool = topic ? topic.practice.map(id => bank.get(id)) : [...bank.values()];
+    const pool = topic ? topic.practice.map(id => bank.get(id)).filter(Boolean) : [...bank.values()];
     const candidates = pool.filter(exercise => formatFilter.value === 'all'
       || exerciseFormat(exercise) === formatFilter.value);
     const state = new URLSearchParams({ mode: 'practice', topic: topicsFilter.value, format: formatFilter.value });
     const extra = {};
     const term = search.value.trim().toLowerCase();
+    if (difficulty.value !== 'all') extra.difficulty = difficulty.value;
     if (term) extra.q = search.value;
     if (status.value !== 'all') extra.status = status.value;
     for (const [key, value] of Object.entries(extra)) state.set(key, value);
     const selection = candidates.filter(q =>
+      (difficulty.value === 'all' || q.difficulty === difficulty.value) &&
       (status.value === 'all' || (status.value === 'done') === isSolved(q.id)) &&
       (!term || (q.title + ' ' + q.id).toLowerCase().includes(term)));
     history.replaceState(null, '', '?' + state);
@@ -482,7 +490,8 @@ function renderMock(bank) {
     const exercises = [...bank.values()];
     const regular = exercises.filter(exercise => exerciseFormat(exercise) !== 'diagram');
     const diagrams = exercises.filter(exercise => exerciseFormat(exercise) === 'diagram');
-    const picked = [pick(regular), pick(regular), pick(diagrams)].map(exercise => exercise.id);
+    const picked = [pick(regular.filter(q => q.difficulty === 'Easy')),
+      pick(regular.filter(q => q.difficulty === 'Medium')), pick(diagrams)].map(exercise => exercise.id);
     const ids = [pick(picked), pick(picked), pick(picked)];
     try {
       const token = crypto.randomUUID();
@@ -502,7 +511,8 @@ function renderMock(bank) {
 
 async function initialize() {
   try {
-    const bank = new Map((await loadBank()).map(exercise => [exercise.id, exercise]));
+    const exercises = mode === 'practice' || mode === 'mock' ? await practiceBank(topics) : await loadBank();
+    const bank = new Map(exercises.map(exercise => [exercise.id, exercise]));
     const selector = { learn: './', practice: '?mode=practice', mock: '?mode=mock' }[mode] || './';
     document.querySelector('.modes a:not(.brand)[href="' + selector + '"]').setAttribute('aria-current', 'page');
     page.replaceChildren();

@@ -1,6 +1,6 @@
 import { highlightValue } from './highlights.js?v=2';
 import { isSolved, rememberSolved } from './progress.js?v=3';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock } from './bank.js?v=7';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=8';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -80,7 +80,8 @@ function makeTable(columns, rows, label) {
 
 function displayExercise(exercise) {
   document.title = `${exercise.title} | SQL Practice`;
-  document.querySelector('#question-index').textContent = exercise.id >= 1000 ? 'Learn · Exercise' : `#${String(exercise.id).padStart(2, '0')}`;
+  document.querySelector('#question-index').textContent = exercise.id >= 1000 || new URLSearchParams(location.search).has('from')
+    ? 'Learn · Exercise' : `#${String(exercise.id).padStart(2, '0')}${exercise.difficulty ? ' · ' + exercise.difficulty : ''}`;
   document.querySelector('#question-title').textContent = exercise.title;
   const question = document.querySelector('#question');
 
@@ -145,7 +146,7 @@ function diagramFigure(exercise) {
     figure.classList.add('schema-fallback');
     figure.textContent = description;
   });
-  image.src = './diagrams/' + id + '.svg?v=3';
+  image.src = './diagrams/' + (exercise.diagramId ?? id) + '.svg?v=3';
   expand.append(label, image);
   figure.append(expand);
   if (diagram.note) {
@@ -228,7 +229,7 @@ function configureNavigation(params, exercise) {
     const practice = new URLSearchParams({ mode: 'practice' });
     if (params.has('practice')) practice.set('topic', sourceTopic('practice'));
     if (params.has('format')) practice.set('format', params.get('format'));
-    for (const key of ['q', 'status']) if (params.has(key)) practice.set(key, params.get(key));
+    for (const key of ['q', 'status', 'difficulty']) if (params.has(key)) practice.set(key, params.get(key));
     back.href = './?' + practice;
     back.textContent = '← Practice';
   }
@@ -246,12 +247,12 @@ let extraCases;
 async function prepareCases(exercise, checking) {
   const { tables, expected } = exercise;
   if (!checking) return { tables, datasets: ['sample'] };
-  if (!extraCases) {
+  if (!exercise.extra && !extraCases) {
     const response = await fetch('./test-cases.json?v=' + suiteVersion);
     if (!response.ok) throw new Error('Could not load test cases. Please try again.');
     extraCases = await response.json();
   }
-  const extra = extraCases[exercise.id];
+  const extra = exercise.extra ?? extraCases[exercise.id];
   if (!extra?.length || extra.some(c => c.data.length !== tables.length || !Array.isArray(c.expected))) {
     throw new Error('Test cases unavailable. Refresh and try again.');
   }
@@ -412,7 +413,7 @@ async function initialize() {
   try {
     const params = new URLSearchParams(location.search);
     const id = Number(params.get('id'));
-    const exercises = id >= 1000 ? await loadDrills() : await loadBank();
+    const exercises = id >= 1000 ? await loadDrills() : id >= 144 ? await loadInterviews() : await loadBank();
     const exercise = exercises.find(item => item.id === id);
     if (!exercise) throw new Error('Exercise not found. Choose a question from the directory.');
     displayExercise(exercise);
