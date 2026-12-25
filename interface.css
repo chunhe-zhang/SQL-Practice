@@ -394,6 +394,32 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 }
 .table-group .lesson-table {flex:0 1 auto;margin:0}
 .table-group .lesson-table:not(:has(.reference)) {margin-inline:0}
+.lesson-table table.comparison td:not(:first-child) {
+  font-family:inherit;
+  line-height:1.5;
+}
+@media(max-width:42rem) {
+  .lesson-table .table-wrap table.comparison,
+  .lesson-table table.comparison :is(caption,tbody,tr) {
+    display:block;width:100%;min-width:0;
+  }
+  .lesson-table table.comparison thead {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  }
+  .lesson-table .table-wrap table.comparison tbody tr td {
+    display:grid;grid-template-columns:40% minmax(0,1fr);gap:.75em;
+    padding:.52em .85em;white-space:normal;overflow-wrap:anywhere;
+    border-left:0;border-top:1px solid var(--grid-line);text-align:left;
+  }
+  .lesson-table table.comparison td::before {
+    content:attr(data-label);color:var(--table-accent);font-weight:600;
+  }
+  .lesson-table .table-wrap table.comparison tbody tr td:first-child {
+    display:block;background:#28273f;color:#faf7ff;font-weight:650;
+    border-top:2px solid var(--table-accent);
+  }
+  .lesson-table table.comparison td:first-child::before {content:none}
+}
 @media(min-width:48rem) {
   .lesson-table table:not(.reference) :is(th,td) {min-width:6.65em}
 }

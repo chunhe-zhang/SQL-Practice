@@ -1,6 +1,6 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, setLessonDone } from './progress.js?v=3';
-import { chapters, topics } from './lessons.js?v=11';
+import { chapters, topics } from './lessons.js?v=12';
 import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, practiceBank } from './bank.js?v=8';
 
 const params = new URLSearchParams(location.search);
@@ -311,8 +311,23 @@ function appendLessonBlocks(section, blocks) {
   const concepts = !section.classList.contains('worked-example');
   const isTable = block => Array.isArray(block.columns);
   const codeIndex = blocks.findIndex(block => block.sql || block.code);
-  const tables = blocks.filter(isTable);
+  const tables = blocks.filter(block => isTable(block) && !block.source && !block.recap);
   const lastTable = tables[tables.length - 1];
+  const stage = (block, index) => {
+    if (!block?.columns) return null;
+    if (block.source) return 'source';
+    if (block.recap) return 'concept';
+    if (concepts) return block === tables[0] ? 'concept' : 'illustration';
+    if (index < codeIndex) return 'source';
+    return block === lastTable ? 'result' : 'step';
+  };
+  // Keep input tables together and give a post-query comparison its own line.
+  const groupAt = index => {
+    const role = stage(blocks[index], index);
+    if (role === 'source') return 'source';
+    if (role === 'step' || role === 'result') return 'output';
+    return null;
+  };
   let group;
 
   for (const [index, block] of blocks.entries()) {
@@ -320,16 +335,10 @@ function appendLessonBlocks(section, blocks) {
       section.append(node('p', block));
     } else if (isTable(block)) {
       const figure = lessonTable(block);
-      if (concepts) {
-        figure.dataset.stage = block === tables[0] ? 'concept' : 'illustration';
-      } else if (index < codeIndex) {
-        figure.dataset.stage = 'source';
-      } else {
-        figure.dataset.stage = block === lastTable ? 'result' : 'step';
-      }
-      // Group adjacent example tables without crossing a paragraph or code block.
-      if (!concepts && (blocks[index - 1]?.columns || blocks[index + 1]?.columns)) {
-        if (!blocks[index - 1]?.columns) {
+      figure.dataset.stage = stage(block, index);
+      const key = groupAt(index);
+      if (key && (groupAt(index - 1) === key || groupAt(index + 1) === key)) {
+        if (groupAt(index - 1) !== key) {
           group = node('div', '', 'table-group');
           section.append(group);
         }
@@ -345,7 +354,7 @@ function appendLessonBlocks(section, blocks) {
   }
 }
 
-function lessonTable({ title, columns, rows }) {
+function lessonTable({ title, columns, rows, recap }) {
   const figure = node('figure', '', 'lesson-table');
   // Native captions do not contribute their full text width to table sizing.
   figure.style.setProperty('--caption-length', title.length);
@@ -354,6 +363,7 @@ function lessonTable({ title, columns, rows }) {
   wrapper.setAttribute('role', 'region');
   wrapper.setAttribute('aria-label', title);
   const table = node('table');
+  if (recap && columns.length >= 3) table.classList.add('comparison');
   // Explanations use proportional text. Keep data and code in the mono face.
   if (columns.length === 2 && /^(Meaning|Use|How to read it|What .*|Outcome|Rule|Effect|Why it matters|Interpretation|Action|Evidence|Purpose|Question|Included rows|Qualifying offset in days)$/.test(columns[1])) {
     table.classList.add('reference');
@@ -368,7 +378,11 @@ function lessonTable({ title, columns, rows }) {
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    for (const value of row) tr.append(node('td', value ?? 'NULL'));
+    row.forEach((value, index) => {
+      const cell = node('td', value ?? 'NULL');
+      if (recap) cell.dataset.label = columns[index];
+      tr.append(cell);
+    });
   }
   wrapper.append(table);
   figure.append(wrapper);
