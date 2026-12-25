@@ -500,7 +500,12 @@ ORDER BY store, item;`),
     lesson("count", "COUNT(*), COUNT(column) and COUNT(DISTINCT column)", "Essential", [1011,1012],
       "Count rows, known values or unique people, with and without groups.",
       [
-        "COUNT(*) counts every row. COUNT(member) skips NULLs. COUNT(DISTINCT member) also removes repeated IDs. GROUP BY applies the same rules separately to each group."
+        table("Three ways to count", "SQL expression|What it counts", [
+          ["COUNT(*)", "Every row, even when member is NULL."],
+          ["COUNT(member)", "Every non-NULL member ID, including repeats."],
+          ["COUNT(DISTINCT member)", "Each non-NULL member ID once."]
+        ]),
+        "GROUP BY applies the same counting rules separately to each group."
       ],
       example("One total for the whole table", "Each row records a visit. A NULL member means the visitor was unidentified. Count all visits, identified visits and distinct members.",
         table("visits", "room|member", [["A",7],["A",7],["B",null],["B",8]]),
