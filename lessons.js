@@ -453,9 +453,17 @@ FROM expected e FULL JOIN loaded l ON e.sku = l.sku
 WHERE e.sku IS NULL OR l.sku IS NULL
    OR e.units IS DISTINCT FROM l.units
 ORDER BY sku;`),
-        table("After matching, before WHERE", "expected key|loaded key|expected units|loaded units", [["A",null,0,null],["B","B",null,0],["C","C",8,8],[null,"D",null,3]]),
-        table("Result", "sku|issue", [["A","missing"],["B","changed"],["D","extra"]]),
-        "A is missing even though its expected quantity was zero. B is present with a change from unknown to zero. Replacing every missing value with zero before comparing would hide both problems."
+        "What if you remove WHERE? The first four columns below show the values from the FULL JOIN. The query returns only the last two columns. COALESCE picks the available SKU, and CASE assigns the issue.",
+        table("Without WHERE · joined values and calculated columns", "e.sku|e.units|l.sku|l.units|sku (COALESCE)|issue (CASE)", [
+          ["A",0,null,null,"A","missing"],
+          ["B",null,"B",0,"B","changed"],
+          ["C",8,"C",8,"C","changed"],
+          [null,null,"D",3,"D","extra"]
+        ]),
+        "Why does C say 'changed'? CASE checks only whether a key is missing. Both keys exist for B and C, so both reach ELSE 'changed'. Only WHERE compares the units.",
+        table("Output without WHERE", "sku|issue", [["A","missing"],["B","changed"],["C","changed"],["D","extra"]]),
+        table("Output with WHERE", "sku|issue", [["A","missing"],["B","changed"],["D","extra"]]),
+        "With WHERE, C drops out because 8 equals 8. B stays because NULL IS DISTINCT FROM 0 is true. A and D stay because each is missing a key on one side."
       )
     )
   ]),
