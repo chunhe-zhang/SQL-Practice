@@ -132,7 +132,12 @@ export function mount(field, tables, position, run) {
       lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), drawSelection(),
       history(), highlightSpecialChars(), rectangularSelection(), highlightSelectionMatches(),
       placeholder(field.placeholder), EditorState.tabSize.of(2), indentUnit.of('  '),
-      listIndent, PostgreSQL.language, syntaxHighlighting(sqlColors), accentPlugin(tables), bracketMatching(), closeBrackets(),
+      listIndent, PostgreSQL.language, syntaxHighlighting(sqlColors), accentPlugin(tables), bracketMatching(),
+      // Let the user close SQL expressions manually while still pairing quotes and other brackets.
+      Prec.highest(EditorState.languageData.of(() => [
+        { closeBrackets: { brackets: ['[', '{', "'", '"', '`'] } }
+      ])),
+      closeBrackets(),
       autocompletion({ override: [completions(tables)], maxRenderedOptions: 30,
         activateOnTypingDelay: 130, interactionDelay: 0, defaultKeymap: false }),
       Prec.highest(keymap.of([
