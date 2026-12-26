@@ -596,8 +596,12 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   background:currentColor;box-shadow:0 0 0 2px var(--panel);
 }
 .grid .panel.split-panel {
-  display:flex;flex-direction:column;height:var(--workspace-height);
+  --extra-results:0px;
+  display:flex;flex-direction:column;height:calc(var(--workspace-height) + var(--extra-results));
   min-width:0;overflow:hidden;max-height:none;
+}
+.grid .panel.split-panel:not(.expanded) {
+  top:min(1rem,calc(100dvh - var(--workspace-height) - var(--extra-results) - 1rem));
 }
 .grid .panel.split-panel.expanded {height:100dvh;min-height:0;overflow:auto;border-radius:0;border:0}
 .split-panel .editor {
@@ -610,7 +614,18 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   position:absolute;inset:0;height:100% !important;min-height:0;resize:none;
 }
 .split-panel .output {
-  min-height:104px;flex:1;overflow:auto;max-height:none;border-top:0;padding-top:.65rem;
+  min-height:104px;flex:1;overflow:auto;max-height:none;border-top:0;padding-block:.65rem .25rem;
+  border-radius:0;
+}
+.split-panel.expanded .output {
+  flex-basis:var(--results-height);flex-shrink:0;
+}
+.results-grip {
+  flex:0 0 1.25rem;background:#0a131f;color:var(--muted);cursor:row-resize;
+  display:grid;place-items:center;user-select:none;touch-action:none;
+}
+.results-grip::after {
+  content:"";width:3rem;height:.3rem;border-radius:1rem;background:currentColor;
 }
 .split-handle {
   display:grid;place-items:center;position:relative;flex:0 0 1.5rem;
@@ -621,9 +636,9 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   content:"";width:3rem;height:.3rem;background:currentColor;
   border-radius:1rem;box-shadow:0 0 0 4px var(--panel);
 }
-:is(.width-handle,.code-grip,.split-handle):is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
-:is(.width-handle,.split-handle):focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
-@media (pointer:coarse) {.split-handle {flex-basis:2rem}}
+:is(.width-handle,.code-grip,.split-handle,.results-grip):is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
+:is(.width-handle,.split-handle,.results-grip):focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
+@media (pointer:coarse) {.split-handle,.results-grip {flex-basis:2rem}}
 
 /* No movement for users who prefer reduced motion. */
 @media (prefers-reduced-motion:no-preference) {

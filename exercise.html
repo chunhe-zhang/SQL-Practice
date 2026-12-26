@@ -11,8 +11,8 @@
   <link rel="modulepreload" href="./editor/sql-editor.js?v=3">
   <link rel="stylesheet" href="./progress.css?v=1">
   <script type="module" src="./exercise.js?v=31"></script>
-  <link rel="stylesheet" href="./interface.css?v=12">
-  <script type="module" src="./splitter.js?v=2"></script>
+  <link rel="stylesheet" href="./interface.css?v=13">
+  <script type="module" src="./splitter.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -62,11 +62,14 @@
         <div class="split-handle" role="separator" tabindex="0" aria-orientation="horizontal"
              aria-label="Editor height" aria-controls="query-form" aria-valuenow="65"
              title="Drag or use ↑ / ↓ to resize · Double-click or press Enter to reset"></div>
-        <div class="output" tabindex="0" role="region" aria-label="Results">
+        <div class="output" id="results-pane" tabindex="0" role="region" aria-label="Results">
           <h2>Results</h2>
           <p id="status" class="muted" role="status">Run your query on the sample data or submit it to check all test cases.</p>
           <div id="result"></div>
         </div>
+        <div class="results-grip" role="separator" tabindex="0" aria-orientation="horizontal"
+             aria-label="Extra results height" aria-controls="results-pane" aria-valuenow="0"
+             title="Drag down to extend results · Use ↑ / ↓ to resize · Double-click or press Enter to reset"></div>
       </section>
     </div>
     <noscript>Enable JavaScript to load the exercise and run SQL.</noscript>

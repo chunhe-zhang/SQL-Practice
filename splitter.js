@@ -5,6 +5,8 @@ const editor = panel.querySelector('.editor');
 const pane = editor.querySelector('.code-pane');
 const divider = panel.querySelector('.split-handle');
 const output = panel.querySelector('.output');
+const resultsGrip = panel.querySelector('.results-grip');
+const maxExtra = 2000;
 const prefix = document.documentElement.dataset.site + '-practice:editor-share';
 function preferenceKey() {
   return panel.classList.contains('expanded') ? prefix + ':expanded' : prefix;
@@ -20,10 +22,26 @@ function readShare() {
   return defaultShare();
 }
 let share = readShare();
+function readExtra() {
+  try {
+    const saved = Number(localStorage.getItem(preferenceKey() + ':results'));
+    if (saved > 0 && saved <= maxExtra) return saved;
+  } catch {}
+  return 0;
+}
+let extra = readExtra();
+resultsGrip.setAttribute('aria-valuemin', '0');
+resultsGrip.setAttribute('aria-valuemax', maxExtra);
 
 let available, low, high, position;
 function sizePanel() {
-  available = panel.clientHeight - divider.offsetHeight;
+  panel.style.setProperty('--extra-results', extra + 'px');
+  resultsGrip.setAttribute('aria-valuenow', extra);
+  resultsGrip.setAttribute('aria-valuetext', extra + ' extra pixels');
+  // Only the original workspace participates in the code/results split.
+  // In fullscreen the panel stays fixed and scrolls internally.
+  const expanded = panel.classList.contains('expanded');
+  available = panel.clientHeight - divider.offsetHeight - resultsGrip.offsetHeight - (expanded ? 0 : extra);
   if (available <= 0) return;
   // Allow the controls to wrap at small widths or larger text sizes.
   const controls = editor.offsetHeight - pane.offsetHeight;
@@ -32,6 +50,7 @@ function sizePanel() {
   high = available - 104;
   position = Math.max(low, Math.min(high, Math.round(available * share)));
   panel.style.setProperty('--editor-height', position + 'px');
+  panel.style.setProperty('--results-height', available - position + extra + 'px');
   divider.setAttribute('aria-valuemin', Math.round(100 * low / available));
   divider.setAttribute('aria-valuemax', Math.round(100 * high / available));
   divider.setAttribute('aria-valuenow', Math.round(100 * position / available));
@@ -50,6 +69,7 @@ function reset() {
 }
 new MutationObserver(() => {
   share = readShare();
+  extra = readExtra();
   sizePanel();
 }).observe(panel, {attributes: true, attributeFilter: ['class']});
 const observer = new ResizeObserver(sizePanel);
@@ -101,6 +121,35 @@ function resetWidth() {
 }
 
 let drag;
+function extendResults(px) {
+  extra = Math.max(0, Math.min(maxExtra, Math.round(px)));
+  sizePanel();
+}
+function saveExtra() {
+  try { localStorage.setItem(preferenceKey() + ':results', String(extra)); } catch {}
+}
+function resetResults() {
+  extendResults(0);
+  saveExtra();
+}
+// Allow a drag to continue past the viewport, even if the grip starts at the bottom.
+function followEdge(time) {
+  if (!drag?.edge) return;
+  if (time < drag.nextStep) {
+    drag.frame = requestAnimationFrame(followEdge);
+    return;
+  }
+  // Pace the extension by time so high-refresh screens behave the same way.
+  const delta = drag.edge * Math.min(16, 1 + Math.floor((time - drag.nextStep) * .36));
+  drag.nextStep += Math.abs(delta) / .36;
+  if ((delta > 0 && extra >= maxExtra) || (delta < 0 && extra <= 0)) return;
+  const scroller = panel.classList.contains('expanded') ? panel : window;
+  const before = extra;
+  extendResults(extra + delta);
+  drag.size += extra - before;
+  scroller.scrollBy(0, extra - before);
+  drag.frame = requestAnimationFrame(followEdge);
+}
 function bindGrip(handle, axis, current, move, persist, restore) {
   handle.addEventListener('pointerdown', event => {
     if (event.button !== 0 || drag) return;
@@ -109,16 +158,37 @@ function bindGrip(handle, axis, current, move, persist, restore) {
     handle.classList.add('dragging');
   });
   handle.addEventListener('pointermove', event => {
-    if (drag?.id === event.pointerId) move(drag.size + event[axis] - drag.start);
+    if (drag?.id !== event.pointerId) return;
+    move(drag.size + event[axis] - drag.start);
+    if (handle === resultsGrip) {
+      const edge = event.clientY >= innerHeight - 12 ? 1 : event.clientY <= 12 ? -1 : 0;
+      if (drag.edge !== edge) {
+        cancelAnimationFrame(drag.frame);
+        drag.edge = edge;
+        drag.nextStep = performance.now() + 140;
+        if (edge) drag.frame = requestAnimationFrame(followEdge);
+      }
+    }
   });
   handle.addEventListener('lostpointercapture', event => {
     if (drag?.id !== event.pointerId) return;
+    cancelAnimationFrame(drag.frame);
     drag = null;
     handle.classList.remove('dragging');
     persist();
   });
   handle.addEventListener('dblclick', restore);
 }
+bindGrip(resultsGrip, 'clientY', () => extra, extendResults, saveExtra, resetResults);
+resultsGrip.addEventListener('keydown', event => {
+  const step = event.shiftKey ? 48 : 16;
+  const targets = {ArrowUp: extra - step, ArrowDown: extra + step, Home: 0, End: maxExtra, Enter: 0};
+  if (!Object.hasOwn(targets, event.key)) return;
+  event.preventDefault();
+  extendResults(targets[event.key]);
+  saveExtra();
+  resultsGrip.scrollIntoView({block: 'nearest'});
+});
 bindGrip(widthHandle, 'clientX', () => prompt.offsetWidth, moveWidth, saveWidth, resetWidth);
 for (const handle of [divider, pane.querySelector('.code-grip')]) {
   bindGrip(handle, 'clientY', () => position, moveTo, save, reset);
