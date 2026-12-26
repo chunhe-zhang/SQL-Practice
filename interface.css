@@ -557,8 +557,46 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 }
 
 /* Move space between editor and results without moving the surrounding page. */
+#exercise {--workspace-height:clamp(32rem,100dvh - 9rem,70rem)}
+.width-handle {display:none}
+/* Replace the gap with a draggable track only in side-by-side layouts. */
+@media (width > 50rem) {
+  #exercise:not(.with-diagram) {
+    column-gap:0;
+    grid-template-columns:var(--prompt-width,minmax(0,1fr)) clamp(1.6rem,3.3vw,3.25rem) minmax(0,1.15fr);
+  }
+  #exercise:not(.with-diagram) .width-handle {display:grid}
+}
+@media (min-width:65rem) {
+  #exercise.with-diagram {
+    column-gap:0;
+    grid-template-columns:var(--prompt-width,minmax(0,1.2fr)) clamp(1.35rem,2.6vw,2.6rem) minmax(0,1fr);
+  }
+  #exercise.with-diagram .width-handle {display:grid}
+}
+.width-handle {
+  place-items:center;position:sticky;top:1rem;height:var(--workspace-height);
+  cursor:col-resize;touch-action:none;user-select:none;color:var(--frame);border-radius:.5rem;
+}
+.width-handle::before {
+  content:"";position:absolute;width:1px;inset-block:3%;background:currentColor;opacity:.4;
+}
+.width-handle::after {
+  content:"";width:.32rem;height:3rem;background:currentColor;border-radius:1rem;
+}
+#exercise:has(.expanded) .width-handle {visibility:hidden}
+.code-grip {
+  /* Keep the horizontal code scrollbar draggable above the grip. */
+  position:absolute;left:50%;top:calc(100% - .15rem);transform:translateX(-50%);z-index:2;
+  display:grid;justify-items:center;width:5rem;height:1rem;touch-action:none;
+  user-select:none;cursor:row-resize;color:var(--frame);
+}
+.code-grip::after {
+  content:"";width:2.5rem;height:.26rem;border-radius:1rem;
+  background:currentColor;box-shadow:0 0 0 2px var(--panel);
+}
 .grid .panel.split-panel {
-  display:flex;flex-direction:column;height:clamp(32rem,100dvh - 9rem,70rem);
+  display:flex;flex-direction:column;height:var(--workspace-height);
   min-width:0;overflow:hidden;max-height:none;
 }
 .grid .panel.split-panel.expanded {height:100dvh;min-height:0;overflow:auto;border-radius:0;border:0}
@@ -583,8 +621,8 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   content:"";width:3rem;height:.3rem;background:currentColor;
   border-radius:1rem;box-shadow:0 0 0 4px var(--panel);
 }
-.split-handle:is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
-.split-handle:focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
+:is(.width-handle,.code-grip,.split-handle):is(:hover,:focus-visible,.dragging) {color:var(--cyan)}
+:is(.width-handle,.split-handle):focus-visible {outline:2px solid var(--cyan);outline-offset:-2px}
 @media (pointer:coarse) {.split-handle {flex-basis:2rem}}
 
 /* No movement for users who prefer reduced motion. */

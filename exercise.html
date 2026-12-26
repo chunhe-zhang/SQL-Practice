@@ -11,8 +11,8 @@
   <link rel="modulepreload" href="./editor/sql-editor.js?v=3">
   <link rel="stylesheet" href="./progress.css?v=1">
   <script type="module" src="./exercise.js?v=31"></script>
-  <link rel="stylesheet" href="./interface.css?v=11">
-  <script type="module" src="./splitter.js?v=1"></script>
+  <link rel="stylesheet" href="./interface.css?v=12">
+  <script type="module" src="./splitter.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -30,6 +30,9 @@
         <h1 id="question-title"></h1>
         <div id="question"></div>
       </section>
+      <div class="width-handle" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-label="Question width" aria-controls="question query-form" aria-valuenow="47"
+           title="Drag or use ← / → to resize · Double-click or press Enter to reset"></div>
       <section class="panel split-panel" aria-labelledby="editor-title">
         <form class="editor" id="query-form">
           <div class="panel-head">
@@ -45,6 +48,7 @@
           </div>
           <div class="code-pane">
             <textarea aria-labelledby="editor-title" id="query" placeholder="Write your query here" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea>
+            <div class="code-grip" aria-hidden="true" title="Drag to resize code · Double-click to reset"></div>
           </div>
           <div id="editor-meta" hidden>
             <span id="editor-keys">Tab to complete or indent · Ctrl+/ to comment</span>
