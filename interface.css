@@ -596,12 +596,13 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   background:currentColor;box-shadow:0 0 0 2px var(--panel);
 }
 .grid .panel.split-panel {
-  --extra-results:0px;
-  display:flex;flex-direction:column;height:calc(var(--workspace-height) + var(--extra-results));
+  --workspace-extension:0px;
+  display:flex;flex-direction:column;height:calc(var(--workspace-height) + var(--workspace-extension));
   min-width:0;overflow:hidden;max-height:none;
 }
 .grid .panel.split-panel:not(.expanded) {
-  top:min(1rem,calc(100dvh - var(--workspace-height) - var(--extra-results) - 1rem));
+  --sticky-limit:calc(100dvh - var(--workspace-height) - var(--workspace-extension) - 1rem);
+  top:min(1rem,max(var(--sticky-limit),var(--drag-top,var(--sticky-limit))));
 }
 .grid .panel.split-panel.expanded {height:100dvh;min-height:0;overflow:auto;border-radius:0;border:0}
 .split-panel .editor {

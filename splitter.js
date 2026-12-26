@@ -22,54 +22,65 @@ function readShare() {
   return defaultShare();
 }
 let share = readShare();
-function readExtra() {
+function readExtra(suffix, limit = Infinity) {
   try {
-    const saved = Number(localStorage.getItem(preferenceKey() + ':results'));
-    if (saved > 0 && saved <= maxExtra) return saved;
+    const saved = Number(localStorage.getItem(preferenceKey() + suffix));
+    if (Number.isFinite(saved) && saved > 0 && saved <= limit) return saved;
   } catch {}
   return 0;
 }
-let extra = readExtra();
+let extra = readExtra(':results', maxExtra);
+let codeExtra = readExtra(':code');
 resultsGrip.setAttribute('aria-valuemin', '0');
 resultsGrip.setAttribute('aria-valuemax', maxExtra);
 
 let available, low, high, position;
 function sizePanel() {
-  panel.style.setProperty('--extra-results', extra + 'px');
+  const extension = extra + codeExtra;
+  panel.style.setProperty('--workspace-extension', extension + 'px');
   resultsGrip.setAttribute('aria-valuenow', extra);
   resultsGrip.setAttribute('aria-valuetext', extra + ' extra pixels');
   // Only the original workspace participates in the code/results split.
   // In fullscreen the panel stays fixed and scrolls internally.
   const expanded = panel.classList.contains('expanded');
-  available = panel.clientHeight - divider.offsetHeight - resultsGrip.offsetHeight - (expanded ? 0 : extra);
+  available = panel.clientHeight - divider.offsetHeight - resultsGrip.offsetHeight - (expanded ? 0 : extension);
   if (available <= 0) return;
   // Allow the controls to wrap at small widths or larger text sizes.
   const controls = editor.offsetHeight - pane.offsetHeight;
   available = Math.max(available, controls + 216);
   low = controls + 112;
   high = available - 104;
-  position = Math.max(low, Math.min(high, Math.round(available * share)));
+  // Once results reach their minimum, grow the workspace along with the editor.
+  position = codeExtra ? high + codeExtra : Math.max(low, Math.min(high, Math.round(available * share)));
+  const total = available + codeExtra;
   panel.style.setProperty('--editor-height', position + 'px');
-  panel.style.setProperty('--results-height', available - position + extra + 'px');
-  divider.setAttribute('aria-valuemin', Math.round(100 * low / available));
-  divider.setAttribute('aria-valuemax', Math.round(100 * high / available));
-  divider.setAttribute('aria-valuenow', Math.round(100 * position / available));
+  panel.style.setProperty('--results-height', total - position + extra + 'px');
+  divider.setAttribute('aria-valuemin', Math.round(100 * low / total));
+  divider.setAttribute('aria-valuemax', '100');
+  divider.setAttribute('aria-valuenow', Math.round(100 * position / total));
+  divider.setAttribute('aria-valuetext', (position - controls) + ' pixels of code');
 }
 function moveTo(px) {
+  codeExtra = Math.max(0, Math.round(px) - high);
   share = Math.max(low, Math.min(high, px)) / available;
   sizePanel();
 }
 function save() {
-  try { localStorage.setItem(preferenceKey(), String(share)); } catch {}
+  try {
+    localStorage.setItem(preferenceKey(), String(share));
+    localStorage.setItem(preferenceKey() + ':code', String(codeExtra));
+  } catch {}
 }
 function reset() {
+  codeExtra = 0;
   share = defaultShare();
   sizePanel();
   save();
 }
 new MutationObserver(() => {
   share = readShare();
-  extra = readExtra();
+  extra = readExtra(':results', maxExtra);
+  codeExtra = readExtra(':code');
   sizePanel();
 }).observe(panel, {attributes: true, attributeFilter: ['class']});
 const observer = new ResizeObserver(sizePanel);
@@ -121,6 +132,31 @@ function resetWidth() {
 }
 
 let drag;
+// A pinned panel normally moves up as it grows. Keep the grip under the
+// pointer during a drag, then let page scrolling reveal the new space.
+let pinnedTop, lastScroll;
+function releasePin() {
+  pinnedTop = undefined;
+  panel.style.removeProperty('--drag-top');
+  window.removeEventListener('scroll', scrollPin);
+}
+function scrollPin() {
+  pinnedTop -= Math.max(0, window.scrollY - lastScroll);
+  lastScroll = window.scrollY;
+  panel.style.setProperty('--drag-top', pinnedTop + 'px');
+  if (panel.getBoundingClientRect().top > pinnedTop + 1) releasePin();
+}
+function resizeUnderPointer(px) {
+  const sticky = getComputedStyle(panel).position === 'sticky';
+  const top = sticky && panel.getBoundingClientRect().top;
+  drag.move(px);
+  if (sticky && panel.getBoundingClientRect().top < top - .5) {
+    pinnedTop = top;
+    lastScroll = window.scrollY;
+    panel.style.setProperty('--drag-top', top + 'px');
+    window.addEventListener('scroll', scrollPin);
+  }
+}
 function extendResults(px) {
   extra = Math.max(0, Math.min(maxExtra, Math.round(px)));
   sizePanel();
@@ -142,32 +178,33 @@ function followEdge(time) {
   // Pace the extension by time so high-refresh screens behave the same way.
   const delta = drag.edge * Math.min(16, 1 + Math.floor((time - drag.nextStep) * .36));
   drag.nextStep += Math.abs(delta) / .36;
-  if ((delta > 0 && extra >= maxExtra) || (delta < 0 && extra <= 0)) return;
   const scroller = panel.classList.contains('expanded') ? panel : window;
-  const before = extra;
-  extendResults(extra + delta);
-  drag.size += extra - before;
-  scroller.scrollBy(0, extra - before);
+  const before = drag.current();
+  resizeUnderPointer(before + delta);
+  const change = drag.current() - before;
+  if (!change) return;
+  drag.size += change;
+  scroller.scrollBy(0, change);
   drag.frame = requestAnimationFrame(followEdge);
 }
 function bindGrip(handle, axis, current, move, persist, restore) {
   handle.addEventListener('pointerdown', event => {
     if (event.button !== 0 || drag) return;
     handle.setPointerCapture(event.pointerId);
-    drag = {id: event.pointerId, start: event[axis], size: current()};
+    drag = {id: event.pointerId, start: event[axis], size: current(), current, move};
     handle.classList.add('dragging');
   });
   handle.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
-    move(drag.size + event[axis] - drag.start);
-    if (handle === resultsGrip) {
-      const edge = event.clientY >= innerHeight - 12 ? 1 : event.clientY <= 12 ? -1 : 0;
-      if (drag.edge !== edge) {
-        cancelAnimationFrame(drag.frame);
-        drag.edge = edge;
-        drag.nextStep = performance.now() + 140;
-        if (edge) drag.frame = requestAnimationFrame(followEdge);
-      }
+    const px = drag.size + event[axis] - drag.start;
+    if (axis === 'clientX') return move(px);
+    resizeUnderPointer(px);
+    const edge = event.clientY >= innerHeight - 12 ? 1 : event.clientY <= 12 ? -1 : 0;
+    if (drag.edge !== edge) {
+      cancelAnimationFrame(drag.frame);
+      drag.edge = edge;
+      drag.nextStep = performance.now() + 140;
+      if (edge) drag.frame = requestAnimationFrame(followEdge);
     }
   });
   handle.addEventListener('lostpointercapture', event => {
@@ -204,6 +241,7 @@ function keyboardResize(event) {
   else if (Object.hasOwn(targets, event.key)) {
     (across ? moveWidth : moveTo)(targets[event.key]);
     (across ? saveWidth : save)();
+    if (!across) divider.scrollIntoView({block: 'nearest'});
   } else return;
   event.preventDefault();
 }
