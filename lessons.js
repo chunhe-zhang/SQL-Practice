@@ -571,7 +571,17 @@ FROM movements GROUP BY account ORDER BY account;`),
       "Return the smallest and largest known values, including date boundaries.",
       [
         table("Quick reference", "SQL|What it does", [["MIN(value)","Return the smallest known value."],["MAX(value)","Return the largest known value."],["MAX(value) - MIN(value)","Calculate the range for numeric values."]]),
-        table("Compare two rows in each column", "Type|First value|Second value|MIN(x)|MAX(x)", [["Date","2025-03-03","2025-03-08","2025-03-03","2025-03-08"],["Text (alphabetical)","A","Z","A","Z"],["Integer",null,null,null,null]]),
+        "Do the earliest date and the first zone alphabetically come from the same shipment? Compare the two rows one column at a time.",
+        input("shipments", "ship_date|zone|rating", [["2025-03-08","A",null],["2025-03-03","Z",null]]),
+        sql(`SELECT MIN(ship_date) AS earliest,
+       MAX(ship_date) AS latest,
+       MIN(zone) AS min_zone,
+       MAX(zone) AS max_zone,
+       MIN(rating) AS min_rating,
+       MAX(rating) AS max_rating
+FROM shipments;`),
+        table("Result", "earliest|latest|min_zone|max_zone|min_rating|max_rating", [["2025-03-03","2025-03-08","A","Z",null,null]]),
+        "March 3 comes from the second row. Zone A comes from the first. MIN and MAX ignore NULL, so with no recorded ratings, both return NULL for rating.",
         "Neither function selects a whole row. The columns of the row containing an extreme value require a separate matching step."
       ],
       example("Minimum and maximum", "Find the lowest and highest reading per sensor.",
