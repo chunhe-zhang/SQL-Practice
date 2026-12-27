@@ -905,7 +905,7 @@ FROM (
         "The mean of three orders is 4. The mean of the two day totals is 6."
       )
     ),
-    lesson("scalar", "Scalar and Correlated Subqueries", "Essential", [1043,87],
+    lesson("scalar", "Scalar and Correlated Subqueries", "Standard", [1043,87],
       "Distinguish the shape of a subquery result from its dependency on an outer row.",
       [
         table("Quick reference", "SQL|What it does", [["(SELECT ...)","A scalar subquery supplies one column and at most one row. Zero rows gives NULL. Multiple rows raise an error."],["WHERE pay > (SELECT AVG(pay) ...)","Compare pay with one shared average."],["WHERE x.team_id = e.team_id","Use the outer employee’s team for a team-specific average."]]),
