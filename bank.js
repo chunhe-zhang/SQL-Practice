@@ -12,7 +12,7 @@ export async function loadBank() {
 
 // Keep legacy IDs stable so old bookmarks, drafts and completed lessons still work.
 const easy = new Set([6,7,8,9,10,13,15,17,20,21,22,44,45,47,48,49,66,68,69,70,72,73,74,75,84,99,128,143]);
-const medium = new Set([24,25,29,31,32,33,34,36,37,38,39,40,42,54,56,58,59,60,63,71,76,77,79,81,82,83,89,90,92,94,95,98,100,106,107,115,124,136,137,138,139,140,141]);
+const medium = new Set([24,25,29,31,32,33,34,36,37,38,39,40,42,54,56,58,59,60,63,71,76,77,79,81,82,83,89,90,92,94,95,98,100,106,107,115,123,124,136,137,138,139,140,141]);
 
 export function loadInterviews() {
   return readBank('./interview-exercises.json?v=1');

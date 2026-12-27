@@ -1531,7 +1531,7 @@ ORDER BY id;`),
         "To keep only fees above their team mean, calculate the mean in a CTE and filter in the outer query."
       )
     ),
-    lesson("first-latest", "Window Partitioning, Tie-Breakers, and DISTINCT ON", "Essential", [123,46,23],
+    lesson("first-latest", "Window Partitioning, Tie-Breakers, and DISTINCT ON", "Standard", [46,23],
       "Choose one winner with a unique sort order or keep ties when the question asks for all matching rows.",
       [
         "To keep one row per group, first define the group, the preferred order and the rule for ties. Here sort_key determines priority and unique_id breaks ties.",
@@ -3019,7 +3019,7 @@ const related = {
   "sets": [49,77,115],
   "top-n": [7,9,24,33,38,40,68,141,171,175],
   "window-basics": [150,168,175],
-  "first-latest": [36,39,42,79,137,139,141,149,163,167],
+  "first-latest": [36,39,42,79,123,137,139,141,149,163,167],
   "lag": [37,42,59,60,63,89,94,143,155,158,162],
   "frames": [31,107,154,163,100],
   "running-total": [31,163],
@@ -3050,7 +3050,7 @@ const related = {
   "attribution": [92,161],
   "experiments": [161],
   "allocation": [171],
-  "quality": [8,44,63,106,115,146,149,166],
+  "quality": [8,44,63,106,115,123,146,149,166],
   "change-detection": [115,158,159],
   "incremental": [157,159,166],
   "late-data": [115,166],
