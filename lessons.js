@@ -1657,6 +1657,29 @@ ORDER BY account_id, credit_day, entry_id;`),
         table("Entry IDs in each frame before SUM", "entry_id|ROWS|RANGE|GROUPS", [[1,"1","1","1"],[2,"1, 2","2, 3","1, 2, 3"],[3,"2, 3","2, 3","1, 2, 3"]]),
         table("Frame results for one account", "entry_id|credit_day|credits|by_row|by_day|by_group", [[1,"2025-01-01",10,10,10,10],[2,"2025-01-04",20,30,25,35],[3,"2025-01-04",5,25,25,35]]),
         recap("From one preceding unit through the current row", "Mode|Unit|At the first Jan 4 entry|SUM(credits)", [["ROWS","One physical row in sort order","Jan 1 and the first Jan 4 row",30],["RANGE","A distance of one day","All entries from Jan 3 through Jan 4",25],["GROUPS","One distinct date group","Jan 1 and both Jan 4 entries",35]])
+      ),
+      example("Add the current row and the next row", "For each entry, sum its credits and the credits of the next entry in the same account. Order entries by date, then by entry ID.",
+        table("credits_ledger", "account_id|entry_id|credit_day|credits", [
+          [1,1,"2025-01-01",10],[1,2,"2025-01-04",20],[1,3,"2025-01-04",5],
+          [2,4,"2025-01-05",12],[2,5,"2025-01-07",8]
+        ]),
+        sql(`SELECT account_id, entry_id, credits,
+       SUM(credits) OVER (
+           PARTITION BY account_id
+           ORDER BY credit_day, entry_id
+           ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING
+       ) AS two_entry_total
+FROM credits_ledger
+ORDER BY account_id, credit_day, entry_id;`),
+        table("Rows included before SUM", "account_id|entry_id|Entry IDs in frame|Calculation", [
+          [1,1,"1, 2","10 + 20"],[1,2,"2, 3","20 + 5"],[1,3,"3","5"],
+          [2,4,"4, 5","12 + 8"],[2,5,"5","8"]
+        ]),
+        "With ROWS, 1 FOLLOWING means the next row in the window order. Entry 1 reaches across a three-day gap to entry 2. Entries 2 and 3 share a date, so entry_id determines which comes first.",
+        table("Result", "account_id|entry_id|credits|two_entry_total", [
+          [1,1,10,30],[1,2,20,25],[1,3,5,5],[2,4,12,20],[2,5,8,8]
+        ]),
+        "The frame stops at the end of each account. Entry 3 contributes only 5 because entry 4 belongs to account 2. Entry 5 also stands alone."
       )
     ),
     lesson("running-total", "Running Total with SUM OVER", "Essential", [85,91],
@@ -1865,25 +1888,47 @@ FROM bounds;`),
         "To select top rows separately for each group, add PARTITION BY before the window ORDER BY.",
         "A named result may be folded into the surrounding query or evaluated separately. Naming a step alone makes no speed guarantee."
       ],
-      example("Rank workshops after aggregating ticket sales", "Find the two highest-revenue workshops in each track, resolving ties by the lower workshop ID.",
-        table("sales", "track_id|workshop_id|revenue", [[1,7,50],[1,7,60],[1,8,55],[1,9,80]]),
+      example("Rank workshops within each track", "Find the two workshops with the highest total revenue in each track. If totals tie, the lower workshop ID comes first.",
+        "Each row records one ticket sale. Workshop IDs are local to a track, so workshop 7 in track 1 and workshop 7 in track 2 are different workshops.",
+        table("sales", "track_id|workshop_id|revenue", [
+          [1,7,50],[1,7,60],[1,8,55],[1,9,80],
+          [2,7,30],[2,7,30],[2,8,75],[2,9,60]
+        ]),
         sql(`WITH workshop_totals AS (
     SELECT track_id, workshop_id, SUM(revenue) AS total
-    FROM sales GROUP BY track_id, workshop_id
+    FROM sales
+    GROUP BY track_id, workshop_id
 ), ranked AS (
-    SELECT *, ROW_NUMBER() OVER (
-        PARTITION BY track_id ORDER BY total DESC, workshop_id
-    ) AS rn
+    SELECT track_id, workshop_id, total,
+           ROW_NUMBER() OVER (
+               PARTITION BY track_id
+               ORDER BY total DESC, workshop_id
+           ) AS rn
     FROM workshop_totals
 )
-SELECT track_id, workshop_id, total FROM ranked
+SELECT track_id, workshop_id, total
+FROM ranked
 WHERE rn <= 2
 ORDER BY track_id, rn;`),
-        table("workshop_totals", "track_id|workshop_id|total", [[1,7,110],[1,8,55],[1,9,80]]),
-        table("Output of ranked for one track", "track_id|workshop_id|total|rn", [[1,7,110,1],[1,9,80,2],[1,8,55,3]]),
-        table("Result", "track_id|workshop_id|total", [[1,7,110],[1,9,80]]),
-        "Ranking the raw sales would compare individual sales. Sum by workshop first.",
-        recap("How the row count changes", "SQL stage|One row per|Rows", [["FROM sales","Sale",4],["GROUP BY track_id, workshop_id","Workshop in a track",3],["ROW_NUMBER() OVER (...)","Ranked workshop",3],["WHERE rn <= 2","Selected workshop",2]])
+        table("Step 1 · workshop_totals", "track_id|workshop_id|total", [
+          [1,7,110],[1,8,55],[1,9,80],[2,7,60],[2,8,75],[2,9,60]
+        ]),
+        "GROUP BY produces one row per (track_id, workshop_id). Workshop 7 earns 50 + 60 = 110 in track 1 and 30 + 30 = 60 in track 2. Grouping by workshop_id alone would merge them into 170.",
+        table("Step 2 · ranked", "track_id|workshop_id|total|rn", [
+          [1,7,110,1],[1,9,80,2],[1,8,55,3],
+          [2,8,75,1],[2,7,60,2],[2,9,60,3]
+        ]),
+        "PARTITION BY keeps all six rows and restarts rn at 1 for each track. In track 2, workshops 7 and 9 both earn 60. The lower ID puts workshop 7 in second place.",
+        table("Step 3 · Result after WHERE rn <= 2", "track_id|workshop_id|total", [
+          [1,7,110],[1,9,80],[2,8,75],[2,7,60]
+        ]),
+        "Without PARTITION BY, the two highest totals overall would be 110 and 80. Both belong to track 1, so track 2 would disappear from the result.",
+        recap("How the row count changes", "SQL stage|One row per|Rows", [
+          ["FROM sales","Ticket sale",8],
+          ["GROUP BY track_id, workshop_id","Workshop in a track",6],
+          ["ROW_NUMBER() with PARTITION BY track_id","Workshop with a position in its track",6],
+          ["WHERE rn <= 2","Selected workshop",4]
+        ])
       )
     ),
     lesson("streaks", "Date Arithmetic and Gaps and Islands", "Essential", [41,55],
