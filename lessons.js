@@ -385,27 +385,27 @@ FROM traffic ORDER BY store;`),
       )
     ),
     lesson("cleanup", "Text Cleanup & Matching", [1046,1008],
-      "Normalize case and spaces, match patterns with LIKE and extract part of a string.",
+      "Clean labels, match email domains with LIKE and split an address at @.",
       [
-        "Each of these functions takes one text value and returns text. A NULL input stays NULL.",
-        table("Text transformations", "Expression|Meaning", [
-          ["TRIM(text_value)","Remove spaces at both ends. Keep internal spaces."],
+        "Clean the text before comparing it. Use = for an exact match and LIKE when part of the text can vary.",
+        table("Clean and match text", "Expression|Meaning", [
+          ["TRIM(text_value)","Remove spaces from both ends. Keep internal spaces."],
           ["LOWER(text_value)","Convert letters to lowercase."],
           ["UPPER(text_value)","Convert letters to uppercase."],
-          ["LOWER(TRIM(text_value))","Work from the inside out. Trim first, then convert to lowercase."]
+          ["LOWER(TRIM(text_value))","Trim first, then convert to lowercase."],
+          ["text_value LIKE pattern","Match the whole string. % matches zero or more characters. _ matches exactly one."]
         ]),
-        "Removing all spaces from a blank field leaves an empty string. Use NULLIF(TRIM(text_value), '') if blank fields should count as missing.",
-        recap("One text value at a time", "Expression|Meaning|Result", [
-          ["TRIM('  Ny  ')","Remove spaces from both ends.","Ny"],
-          ["LOWER('Ny')","Convert letters to lowercase.","ny"],
-          ["UPPER('Ny')","Convert letters to uppercase.","NY"],
-          ["TRIM('New York')","Keep spaces inside the name.","New York"]
+        "TRIM leaves an empty string when the input contains only spaces. Use NULLIF(TRIM(text_value), '') to treat blank values as missing.",
+        table("Where to put the wildcard", "Pattern|Meaning", [
+          ["LIKE 'abc%'","Starts with abc."],
+          ["LIKE '%abc'","Ends with abc."],
+          ["LIKE '%abc%'","Contains abc anywhere."],
+          ["LIKE 'abc_'","Starts with abc and has exactly one more character."]
         ]),
-        table("Match and extract text", "Expression|Meaning", [
-          ["text_value LIKE pattern","Match the entire string. % matches any number of characters and _ matches exactly one."],
-          ["LOWER(text_value) LIKE lower_pattern","Use a lowercase pattern and normalize the input for case-insensitive matching."],
-          ["POSITION(delimiter IN text_value)","Find the first delimiter. Positions start at 1. A missing delimiter gives 0."],
-          ["SUBSTRING(text_value FROM start_pos FOR length)","Read length characters from start_pos. Omit FOR length to keep the remaining text."]
+        table("Read part of a string", "Expression|Meaning", [
+          ["POSITION(delimiter IN text_value)","Find the first occurrence of the delimiter. The first character is at position 1. A missing delimiter gives 0."],
+          ["LEFT(text_value, n)","Take the first n characters."],
+          ["SUBSTRING(text_value, start_pos)","Read from start_pos to the end, including the character at start_pos."]
         ])
       ],
       example("Compare messy labels", "Select all forms of the label red, ignoring case and outside spaces.",
@@ -415,7 +415,8 @@ FROM traffic ORDER BY store;`),
           [3,"Red clay"]
         ]),
         sql(`SELECT id, UPPER(TRIM(raw)) AS label
-FROM tags WHERE LOWER(TRIM(raw)) = 'red'
+FROM tags
+WHERE LOWER(TRIM(raw)) = 'red'
 ORDER BY id;`),
         table("After each operation", "id|trimmed|lowercase|kept", [
           [1,"Red","red",true],
@@ -427,28 +428,48 @@ ORDER BY id;`),
           [2,"RED"]
         ])
       ),
-      example("Extract the service name", "Each tag contains one colon. Return the service name in lowercase for live services only.",
-        table("tags", "id|raw", [
-          [1," Mail:Live "],
-          [2,"Web:dev"],
-          [3,"ETL:LIVE"]
+      example("Match an exact email domain", "Keep addresses at bank.com. Ignore case and surrounding spaces. Return the full cleaned address. Each address contains one @.",
+        table("contacts", "id|email", [
+          [1," Mia@BANK.COM "],
+          [2,"lee@bank.com.uk"],
+          [3,"jo@mybank.com"],
+          [4,"team@bank.com"]
+        ]),
+        sql(`SELECT id, LOWER(TRIM(email)) AS clean_email
+FROM contacts
+WHERE LOWER(TRIM(email)) LIKE '%@bank.com'
+ORDER BY id;`),
+        table("Check the suffix after cleaning", "id|clean_email|LIKE '%@bank.com'", [
+          [1,"mia@bank.com",true],
+          [2,"lee@bank.com.uk",false],
+          [3,"jo@mybank.com",false],
+          [4,"team@bank.com",true]
+        ]),
+        table("Result", "id|clean_email", [
+          [1,"mia@bank.com"],
+          [4,"team@bank.com"]
+        ]),
+        "The @ rules out mybank.com. With no % after .com, the address must end there, so bank.com.uk is excluded too."
+      ),
+      example("Split an email at @", "Each address is already clean and contains exactly one @. Return the username and domain in separate columns.",
+        table("users", "id|email", [
+          [1,"mia@bank.com"],
+          [2,"alex.lee@fund.org"]
         ]),
         sql(`SELECT id,
-       SUBSTRING(LOWER(TRIM(raw)) FROM 1
-                 FOR POSITION(':' IN TRIM(raw)) - 1) AS service
-FROM tags
-WHERE LOWER(TRIM(raw)) LIKE '%:live'
+       LEFT(email, POSITION('@' IN email) - 1) AS username,
+       SUBSTRING(email, POSITION('@' IN email) + 1) AS domain
+FROM users
 ORDER BY id;`),
-        table("Normalize and locate the colon", "id|clean tag|colon position|matches?", [
-          [1,"mail:live",5,true],
-          [2,"web:dev",4,false],
-          [3,"etl:live",4,true]
+        table("Locate @ and skip it", "id|@ position|characters before @|domain starts at", [
+          [1,4,3,5],
+          [2,9,8,10]
         ]),
-        table("Result", "id|service", [
-          [1,"mail"],
-          [3,"etl"]
+        table("Result", "id|username|domain", [
+          [1,"mia","bank.com"],
+          [2,"alex.lee","fund.org"]
         ]),
-        "Subtract one from the position to stop just before the colon. The wildcard allows a service name of any length."
+        "In mia@bank.com, @ is character 4. LEFT takes the first 3 characters. SUBSTRING starts at character 5. Both skip the @."
       )
     ),
     lesson("dates", "Date Arithmetic", [1047],
