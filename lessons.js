@@ -2027,8 +2027,17 @@ ORDER BY member_id, start_day;`),
         ]),
         "Choose > if an exact threshold gap stays in the session. Choose >= if it starts a new one."
       ],
-      example("Number sessions with a 30-minute threshold", "Start a new session on the first event or when a gap is strictly greater than 30 minutes.",
-        table("events", "user_id|event_id|event_at", [[7,1,"2025-06-01 09:00:00"],[7,2,"2025-06-01 09:30:00"],[7,3,"2025-06-01 10:01:00"],[7,4,"2025-06-01 10:01:00"]]),
+      example("Number sessions for two users", "For each user, start session 1 at their first event. Start a new session only when more than 30 minutes have passed since that user’s previous event.",
+        table("events", "user_id|event_id|event_at", [
+          [7,1,"2025-06-01 09:00:00"],
+          [7,2,"2025-06-01 09:30:00"],
+          [8,5,"2025-06-01 09:45:00"],
+          [7,3,"2025-06-01 10:01:00"],
+          [7,4,"2025-06-01 10:01:00"],
+          [8,6,"2025-06-01 10:10:00"],
+          [8,7,"2025-06-01 10:25:00"]
+        ]),
+        "The input is shown in time order. Follow user 7’s gap from 09:30 to 10:01. Does user 8’s event at 09:45 interrupt it?",
         sql(`WITH previous AS (
     SELECT *, LAG(event_at) OVER (
         PARTITION BY user_id ORDER BY event_at, event_id
@@ -2045,9 +2054,29 @@ SELECT user_id, event_id,
        ) AS session_no
 FROM boundaries
 ORDER BY user_id, event_at, event_id;`),
-        table("Events on June 1 · compare each gap with 30 minutes", "event_id|event_at|prev_at|Gap (minutes)|starts_session|session_no", [[1,"09:00",null,null,1,1],[2,"09:30","09:00",30,0,1],[3,"10:01","09:30",31,1,2],[4,"10:01","10:01",0,0,2]]),
-        table("Result", "user_id|event_id|session_no", [[7,1,1],[7,2,1],[7,3,2],[7,4,2]]),
-        "Group by user_id and session_no to compute session start, end, and event count. The first two events are in the same session because the gap is exactly 30 minutes."
+        "All events occur on June 1. The tables below show times as hours and minutes, ordered by user_id, event_at and event_id.",
+        table("Step 1 · previous", "user_id|event_id|event_at|prev_at", [
+          [7,1,"09:00",null],[7,2,"09:30","09:00"],
+          [7,3,"10:01","09:30"],[7,4,"10:01","10:01"],
+          [8,5,"09:45",null],[8,6,"10:10","09:45"],[8,7,"10:25","10:10"]
+        ]),
+        "PARTITION BY user_id makes LAG look back within the same user. Event 3 follows event 2, so the gap is 31 minutes. Without the partition, LAG would pick user 8’s 09:45 event and give a gap of just 16 minutes.",
+        table("Step 2 · boundaries with the gap shown in minutes", "user_id|event_id|event_at|prev_at|Gap (min)|starts_session", [
+          [7,1,"09:00",null,null,1],[7,2,"09:30","09:00",30,0],
+          [7,3,"10:01","09:30",31,1],[7,4,"10:01","10:01",0,0],
+          [8,5,"09:45",null,null,1],[8,6,"10:10","09:45",25,0],[8,7,"10:25","10:10",15,0]
+        ]),
+        "Each user’s first event gets 1. Exactly 30 minutes keeps event 2 in the same session. The 31-minute gap starts a new session at event 3. The event_id tie-breaker puts event 4 next, with a gap of zero.",
+        table("Step 3 · Running SUM within each user", "user_id|event_id|starts_session|Running sum|session_no", [
+          [7,1,1,"1",1],[7,2,0,"1 + 0",1],[7,3,1,"1 + 0 + 1",2],[7,4,0,"1 + 0 + 1 + 0",2],
+          [8,5,1,"1",1],[8,6,0,"1 + 0",1],[8,7,0,"1 + 0 + 0",1]
+        ]),
+        "The second PARTITION BY user_id gives each user a separate running total. At 10:10, user 8 is still in session 1 even though user 7 has already started session 2.",
+        table("Result", "user_id|event_id|session_no", [
+          [7,1,1],[7,2,1],[7,3,2],[7,4,2],
+          [8,5,1],[8,6,1],[8,7,1]
+        ]),
+        "To summarize each session, group by both user_id and session_no. Grouping by session_no alone would combine the two users’ first sessions."
       )
     ),
     lesson("fill", "Forward Fill", "Standard", [30],
