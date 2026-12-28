@@ -4665,10 +4665,10 @@
   },
   {
     "id": 1052,
-    "title": "Two Occupied Price Levels",
+    "title": "Total Bid Quantity Across Two Price Levels",
     "prompt": [
-      "For each bid, total the quantities at its price and at the next lower distinct price, when one exists. Bids at the same price must see the same total. Sort by id.",
-      "Return id, units."
+      "For each bid, sum the qty of all bids at the same price. Then add the total qty at the next lower price in the bids table. For the lowest price, use only the total at that price.",
+      "Return one row per bid with id and the combined total as units. Bids at the same price must have the same units. Sort by id in ascending order."
     ],
     "tables": [
       {
