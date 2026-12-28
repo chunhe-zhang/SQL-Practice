@@ -1944,26 +1944,55 @@ ORDER BY track_id, rn;`),
         "Use DATE_TRUNC('week', day)::date for the start of a week. Use EXTRACT to get the year and month fields.",
         "For a streak with a separate eligibility rule, qualify people against their full history. Filtering to eligible events before numbering can remove days from a streak."
       ],
-      example("Group a member’s consecutive visits", "Identify the start, end, and length of each visiting streak.",
-        table("visits", "member_id|visited_day", [[1,"2025-06-01"],[1,"2025-06-01"],[1,"2025-06-02"],[1,"2025-06-04"],[1,"2025-06-05"]]),
+      example("Find consecutive visits for each member", "Return the start date, end date and number of days in each member’s streak. Count multiple visits on the same day once. A single visit day also counts as a streak.",
+        table("visits", "member_id|visited_day", [
+          [1,"2025-06-01"],[1,"2025-06-01"],[1,"2025-06-02"],[1,"2025-06-04"],[1,"2025-06-05"],
+          [2,"2025-06-02"],[2,"2025-06-03"],[2,"2025-06-04"],[2,"2025-06-06"]
+        ]),
         sql(`WITH days AS (
-    SELECT DISTINCT member_id, visited_day FROM visits
+    SELECT DISTINCT member_id, visited_day
+    FROM visits
 ), numbered AS (
     SELECT member_id, visited_day,
-           visited_day - (ROW_NUMBER() OVER (
-               PARTITION BY member_id ORDER BY visited_day
-           ))::int AS island
+           ROW_NUMBER() OVER (
+               PARTITION BY member_id
+               ORDER BY visited_day
+           ) AS row_position
     FROM days
+), keyed AS (
+    SELECT member_id, visited_day, row_position,
+           visited_day - row_position::int AS island
+    FROM numbered
 )
-SELECT member_id, MIN(visited_day) AS start_day, MAX(visited_day) AS end_day,
+SELECT member_id,
+       MIN(visited_day) AS start_day,
+       MAX(visited_day) AS end_day,
        COUNT(*) AS days
-FROM numbered
+FROM keyed
 GROUP BY member_id, island
 ORDER BY member_id, start_day;`),
-        table("days · one row per member and date", "member_id|visited_day", [[1,"2025-06-01"],[1,"2025-06-02"],[1,"2025-06-04"],[1,"2025-06-05"]]),
-        table("One member after numbering distinct dates", "visited_day|row number|island", [["2025-06-01",1,"2025-05-31"],["2025-06-02",2,"2025-05-31"],["2025-06-04",3,"2025-06-01"],["2025-06-05",4,"2025-06-01"]]),
-        table("Result", "member_id|start_day|end_day|days", [[1,"2025-06-01","2025-06-02",2],[1,"2025-06-04","2025-06-05",2]]),
-        "The output has two streaks of two days each. To work with consecutive months, use a numeric calendar key such as year × 12 + month before subtracting the row number."
+        table("Step 1 · days", "member_id|visited_day", [
+          [1,"2025-06-01"],[1,"2025-06-02"],[1,"2025-06-04"],[1,"2025-06-05"],
+          [2,"2025-06-02"],[2,"2025-06-03"],[2,"2025-06-04"],[2,"2025-06-06"]
+        ]),
+        "DISTINCT removes the second June 1 visit for member 1. Both June 2 visits stay because they belong to different members.",
+        table("Step 2 · numbered", "member_id|visited_day|row_position", [
+          [1,"2025-06-01",1],[1,"2025-06-02",2],[1,"2025-06-04",3],[1,"2025-06-05",4],
+          [2,"2025-06-02",1],[2,"2025-06-03",2],[2,"2025-06-04",3],[2,"2025-06-06",4]
+        ]),
+        "PARTITION BY member_id starts a separate count for each member. June 2 is day 2 for member 1 and day 1 for member 2. Without partitioning, one member’s visits would change the other’s row numbers.",
+        table("Step 3 · keyed", "member_id|visited_day|row_position|island", [
+          [1,"2025-06-01",1,"2025-05-31"],[1,"2025-06-02",2,"2025-05-31"],
+          [1,"2025-06-04",3,"2025-06-01"],[1,"2025-06-05",4,"2025-06-01"],
+          [2,"2025-06-02",1,"2025-06-01"],[2,"2025-06-03",2,"2025-06-01"],
+          [2,"2025-06-04",3,"2025-06-01"],[2,"2025-06-06",4,"2025-06-02"]
+        ]),
+        "Subtract row_position days from each date. For member 1, June 1 minus 1 day and June 2 minus 2 days both give May 31. After the gap, June 4 minus 3 days gives June 1. This date is a grouping key. The actual start comes from MIN(visited_day).",
+        table("Step 4 · Result by member and island", "member_id|start_day|end_day|days", [
+          [1,"2025-06-01","2025-06-02",2],[1,"2025-06-04","2025-06-05",2],
+          [2,"2025-06-02","2025-06-04",3],[2,"2025-06-06","2025-06-06",1]
+        ]),
+        "GROUP BY member_id, island keeps the streaks separate. Both members have an island key of June 1. Grouping by island alone would combine member 1’s two days and member 2’s three days into a single count of 5."
       )
     ),
     lesson("sessions", "Sessionization with LAG and Cumulative SUM", "Essential", [116],
