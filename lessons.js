@@ -919,34 +919,48 @@ ORDER BY f.purchase_id;`),
         "Use AND between the tests. A shared endpoint alone gives no overlap.",
         "If NULL means an end is open, allow that comparison to pass with IS NULL. Keep each OR inside parentheses so the other conditions still apply."
       ],
-      example("Find conflicting reservations", "Return each pair of overlapping bookings for the same resource once. Each booking has a positive duration or an open end.",
+      example("Find conflicting reservations", "For each resource, list every pair of overlapping bookings once. All bookings start on the same day. A NULL end means the booking stays open.",
         table("bookings", "id|resource_id|starts_at|ends_at", [
           [1,7,"10:00","11:00"],
           [2,7,"09:45","10:15"],
           [3,7,"11:00","12:00"],
-          [4,7,"10:30",null]
+          [4,7,"10:30",null],
+          [5,8,"10:00","11:00"],
+          [6,8,"10:45","11:15"]
         ]),
-        "Match bookings for the same resource with a self join. The condition a.id < b.id excludes self-matches and keeps just one of (1, 2) and (2, 1).",
-        sql(`SELECT a.id AS first_id, b.id AS second_id
-FROM bookings AS a JOIN bookings AS b
-  ON a.resource_id = b.resource_id AND a.id < b.id
+        "Bookings 1 and 5 have identical times but reserve different resources. Booking 6 overlaps both. It conflicts only with booking 5 because they both reserve resource 8.",
+        sql(`SELECT a.resource_id, a.id AS first_id, b.id AS second_id
+FROM bookings AS a
+JOIN bookings AS b
+  ON a.resource_id = b.resource_id
+ AND a.id < b.id
  AND (b.ends_at IS NULL OR a.starts_at < b.ends_at)
  AND (a.ends_at IS NULL OR b.starts_at < a.ends_at)
-ORDER BY a.id, b.id;`),
-        table("Candidate pairs after a.id < b.id", "a.id|b.id|Overlap?", [
-          [1,2,true],
-          [1,3,false],
-          [1,4,true],
-          [2,3,false],
-          [2,4,false],
-          [3,4,true]
+ORDER BY a.resource_id, a.id, b.id;`),
+        table("Which bookings can conflict with booking 6?", "a.id|a.resource_id|b.id|b.resource_id|Same resource?", [
+          [1,7,6,8,false],
+          [2,7,6,8,false],
+          [3,7,6,8,false],
+          [4,7,6,8,false],
+          [5,8,6,8,true]
         ]),
-        table("Result", "first_id|second_id", [
-          [1,2],
-          [1,4],
-          [3,4]
+        "The resource check rules out all pairs across resources. Within each resource, a.id < b.id excludes self-matches and keeps only one direction of each pair. That leaves six pairs for resource 7 and one for resource 8.",
+        table("All same-resource pairs with a.id < b.id", "resource_id|a.id|b.id|Shared time|Overlap?", [
+          [7,1,2,"10:00 to 10:15",true],
+          [7,1,3,"Touch at 11:00",false],
+          [7,1,4,"10:30 to 11:00",true],
+          [7,2,3,"None",false],
+          [7,2,4,"None",false],
+          [7,3,4,"11:00 to 12:00",true],
+          [8,5,6,"10:45 to 11:00",true]
         ]),
-        "Bookings 1 and 3 touch at 11:00 and share no time. Booking 4 starts at 10:30 and remains open, so it overlaps both."
+        table("Result", "resource_id|first_id|second_id", [
+          [7,1,2],
+          [7,1,4],
+          [7,3,4],
+          [8,5,6]
+        ]),
+        "Bookings 1 and 3 share only an endpoint, so the strict comparisons exclude them. Booking 4 stays open after 10:30 and conflicts with both."
       )
     ),
     lesson("cross-join", "Missing Combinations", [1017],
