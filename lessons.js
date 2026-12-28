@@ -1705,51 +1705,96 @@ FROM counts ORDER BY store_id;`),
       )
     ),
     lesson("pivot", "Rows to Columns", [80],
-      "Pivot categories into columns with MIN, MAX and FILTER.",
+      "Turn categories into columns and see when a WHERE clause drops an entire group.",
       [
-        "A pivot turns category values into output columns. Choose one key per output row, then write a separate aggregate for each category.",
-        table("One calculation per column", "Expression|Meaning", [
-          ["GROUP BY entity_id","Keep one output row per entity."],
-          ["MIN(value) FILTER (WHERE condition)","Return the smallest known value matching this category."],
-          ["MAX(value) FILTER (WHERE condition)","Return the largest matching value. No known match gives NULL."],
-          ["MAX(CASE WHEN condition THEN value END)","Pass NULL for every nonmatch. This has the same effect as the filtered MAX."]
+        "A pivot turns category values into columns. First choose the key for each output row. Then choose which values belong in each column and how to combine them.",
+        table("One calculation per output column", "Expression|Meaning", [
+          ["GROUP BY entity_id","Produce one row for each key that survives WHERE."],
+          ["CASE WHEN condition THEN value END","Return the value for a match and NULL otherwise."],
+          ["MAX(CASE WHEN condition THEN value END)","Take the largest matching non-NULL value. If there is none, return NULL."],
+          ["MAX(value) FILTER (WHERE condition)","Apply the condition to this MAX alone. It gives the same result as the CASE expression above."],
+          ["MIN(value) FILTER (WHERE condition)","Take the smallest matching non-NULL value. For text, the database uses its text sort order."]
         ]),
-        input("contacts", "role|address", [
-          ["billing","A"],
-          ["billing","B"]
-        ]),
-        table("Which address does each expression return?", "Expression|Meaning|Result", [
-          ["MIN(address) FILTER (WHERE role = 'billing')","First in sort order","A"],
-          ["MAX(address) FILTER (WHERE role = 'billing')","Last in sort order","B"],
-          ["MAX(CASE WHEN role = 'support' THEN address END)","No matching value",null]
-        ]),
-        "If a role can repeat, specify the selection rule. Keep all roles in the input to preserve entities with no requested role.",
-        table("Read the calculation in two stages", "Stage|billing value|support value", [
-          ["First billing row","A",null],
-          ["Second billing row","B",null],
-          ["Smallest known value","A",null]
-        ])
+        "With one known value per key and category, MIN and MAX return the same value. With several values, the choice matters."
       ],
-      example("Reshape contact channels", "Return one row per account with separate email and phone columns. Each channel occurs at most once per account.",
+      example("Keep every account", "Show one row for every account in contacts, with separate email and phone columns. Each account has at most one value of each kind.",
         table("contacts", "acct|kind|value", [
-          [1,"phone","555"],
           [1,"email","a@example.org"],
-          [2,"phone","999"]
+          [1,"phone","555"],
+          [2,"phone","999"],
+          [3,"fax","888"]
         ]),
         sql(`SELECT acct,
-       MAX(value) FILTER (WHERE kind = 'email') AS email,
+       MAX(CASE WHEN kind = 'email' THEN value END) AS email,
        MAX(CASE WHEN kind = 'phone' THEN value END) AS phone
-FROM contacts GROUP BY acct ORDER BY acct;`),
-        table("Values reaching the two aggregates", "acct|Email input|Phone input", [
-          [1,null,"555"],
-          [1,"a@example.org",null],
-          [2,null,"999"]
+FROM contacts
+GROUP BY acct
+ORDER BY acct;`),
+        table("What each row contributes to MAX", "acct|kind|email input|phone input", [
+          [1,"email","a@example.org",null],
+          [1,"phone",null,"555"],
+          [2,"phone",null,"999"],
+          [3,"fax",null,null]
         ]),
-        table("Result", "acct|email|phone", [
+        table("Result · all accounts", "acct|email|phone", [
+          [1,"a@example.org","555"],
+          [2,null,"999"],
+          [3,null,null]
+        ]),
+        "For account 1, each MAX picks the one known value in its column. Account 2 has only a phone. Account 3 still forms a group because its fax row reaches GROUP BY, even though both CASE expressions return NULL."
+      ),
+      example("What changes if we add WHERE?", "Use the same four contacts. Which accounts remain if we keep only email and phone rows before grouping?",
+        table("contacts", "acct|kind|value", [
+          [1,"email","a@example.org"],
+          [1,"phone","555"],
+          [2,"phone","999"],
+          [3,"fax","888"]
+        ]),
+        sql(`SELECT acct,
+       MAX(CASE WHEN kind = 'email' THEN value END) AS email,
+       MAX(CASE WHEN kind = 'phone' THEN value END) AS phone
+FROM contacts
+WHERE kind IN ('email', 'phone')
+GROUP BY acct
+ORDER BY acct;`),
+        table("After WHERE, before GROUP BY", "acct|kind|value", [
+          [1,"email","a@example.org"],
+          [1,"phone","555"],
+          [2,"phone","999"]
+        ]),
+        table("Result · accounts with email or phone", "acct|email|phone", [
           [1,"a@example.org","555"],
           [2,null,"999"]
         ]),
-        "The two columns demonstrate equivalent filtering styles. No email qualifies for account 2, so MAX receives no known value. For amounts that should accumulate, use SUM instead."
+        "WHERE removes the only row for account 3. With no row left to group, SQL cannot produce a result for that account.",
+        recap("Three ways to apply a condition", "Method|What changes|Account 3", [
+          ["WHERE kind IN ('email', 'phone')","Removes rows before grouping.","No output row"],
+          ["MAX(CASE WHEN … THEN value END)","Each nonmatch contributes NULL to that column.","NULL email, NULL phone"],
+          ["MAX(value) FILTER (WHERE …)","Each aggregate skips its own nonmatches.","NULL email, NULL phone"]
+        ])
+      ),
+      example("Which email wins when a kind repeats?", "An account can now have multiple emails. Compare the first and last email in alphabetical order for each account.",
+        table("contacts", "acct|kind|value", [
+          [1,"email","zoe@example.org"],
+          [1,"email","amy@example.org"],
+          [1,"phone","555"],
+          [2,"phone","999"]
+        ]),
+        sql(`SELECT acct,
+       MIN(value) FILTER (WHERE kind = 'email') AS first_email,
+       MAX(value) FILTER (WHERE kind = 'email') AS last_email
+FROM contacts
+GROUP BY acct
+ORDER BY acct;`),
+        table("Email values passed to MIN and MAX", "acct|matching values|count", [
+          [1,"zoe@example.org, amy@example.org",2],
+          [2,"None",0]
+        ]),
+        table("Result", "acct|first_email|last_email", [
+          [1,"amy@example.org","zoe@example.org"],
+          [2,null,null]
+        ]),
+        "MIN picks amy and MAX picks zoe regardless of input order. To find the most recently added email, you would need a timestamp. Account 2 stays in the result because FILTER applies only to the two aggregates."
       )
     ),
     lesson("weighted", "Weighted Averages", [18,86],
