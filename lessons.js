@@ -2354,7 +2354,7 @@ GROUP BY ord ORDER BY ord;`),
     )
   ]),
   chapter("analytics", "Retention, Funnels, Cohorts, and Rolling Metrics", "Define the population, time windows, and reporting dates before writing SQL.", [
-    lesson("cohorts", "Fill Missing Dates", "Essential", [1040,121],
+    lesson("cohorts", "Fill Missing Dates", "Standard", [1040,121],
       "Build a calendar with GENERATE_SERIES and fill dates with no events.",
       [
         "A calendar spine contains one row per reporting date, including dates with no activity. GENERATE_SERIES is a function that returns multiple rows and can appear in FROM.",
