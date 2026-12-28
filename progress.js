@@ -63,3 +63,30 @@ if (read('migration:interval-split') !== '1') {
   }
   write('migration:interval-split', '1');
 }
+
+// Each entry records the original lesson, the new lesson and the exercise IDs
+// that moved exclusively to it. Shared Practice tags still return to the chosen filter.
+const lessonSplits = [
+  ['strings', 'regex', [1048]],
+  ['totals', 'time-buckets', [1028, 10]],
+  ['membership', 'any-all', [1056, 70]],
+  ['plans', 'composite-indexes', []],
+  ['quality', 'deduplication', [1059, 123, 149]],
+  ['scd', 'as-of', [109, 124, 156]]
+];
+
+export function exerciseTopic(topic, exerciseId) {
+  return lessonSplits.find(([oldId, , ids]) => topic === oldId && ids.includes(exerciseId))?.[1] ?? topic;
+}
+
+// Only copy explicit choices once. Automatic completion uses the original
+// solved exercise IDs for each half independently.
+if (read('migration:focused-lessons') !== '1') {
+  for (const [oldId, newId] of lessonSplits) {
+    const choice = read('lesson:' + oldId);
+    if ((choice === '1' || choice === '0') && read('lesson:' + newId) === null) {
+      write('lesson:' + newId, choice);
+    }
+  }
+  write('migration:focused-lessons', '1');
+}

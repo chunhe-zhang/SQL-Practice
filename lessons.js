@@ -10,8 +10,8 @@ const chapter = (id, title, summary, parts) => ({ id, title, summary, parts });
 
 export const chapters = [
   chapter("fundamentals", "SQL Foundations", "Review the query clauses, expressions, and date operations used throughout the course.", [
-    lesson("select", "SELECT, FROM, WHERE, ORDER BY and LIMIT", "Essential", [1001,1002],
-      "Select columns, filter individual rows and return a reproducible first page.",
+    lesson("select", "Filter, Sort & Limit", "Essential", [1001,1002],
+      "Use SELECT and WHERE to filter rows, then ORDER BY and LIMIT to choose the first few.",
       [
         "A SELECT query reads a source, filters rows and chooses output columns. An expression is a column, value or calculation. The names below stand for your own columns and tables.",
         table("Anatomy of a query", "Clause|What it does", [
@@ -37,7 +37,7 @@ LIMIT 2;`),
         recap("How to read this query", "Step|Clause|Effect", [[1,"FROM tickets","Start with every ticket."],[2,"WHERE team_id = 8","Keep rows for team 8."],[3,"SELECT ticket_id AS id, priority","Choose two columns and rename the first."],[4,"ORDER BY priority DESC, id ASC","DESC puts the largest priority first. ASC is the default. Break ties by smaller ID."],[5,"LIMIT 2","Return at most two rows. Without a sort, any two matches could appear."]])
       )
     ),
-    lesson("distinct", "DISTINCT and Selected Columns", "Essential", [1005],
+    lesson("distinct", "DISTINCT Rows", "Essential", [1005],
       "Predict which duplicates disappear when you choose different columns.",
       [
         "DISTINCT removes duplicate output rows. It compares all selected columns together.",
@@ -59,8 +59,8 @@ ORDER BY customer, store;`),
         recap("Change only the selected columns", "SQL expression|Rows|Why?", [["SELECT DISTINCT customer",1,"All three rows have the same customer."],["SELECT DISTINCT customer, store",2,"The first two purchases share a store."],["SELECT DISTINCT customer, amount",2,"The first and third share an amount."]])
       )
     ),
-    lesson("predicates", "Comparisons, AND, OR, NOT, IN and BETWEEN", "Essential", [1003],
-      "Combine conditions without letting one branch bypass a filter.",
+    lesson("predicates", "WHERE Conditions", "Essential", [1003],
+      "Combine AND, OR and NOT with IN and BETWEEN without changing which rows qualify.",
       [
         "A condition tests a row. Here x and y are values, low and high are bounds, and A, B and C are conditions.",
         table("Building a condition", "Expression|Meaning", [
@@ -90,8 +90,8 @@ ORDER BY id;`),
         "AND binds more tightly than OR. Without parentheses, open ticket 1 bypasses the team filter. The grouped condition can also be written as state IN ('open', 'queued')."
       )
     ),
-    lesson("nulls", "NULL, Three-Valued Logic and IS DISTINCT FROM", "Essential", [4,1004,135],
-      "Test for missing values and distinguish unknown from false.",
+    lesson("nulls", "NULL Comparisons", "Essential", [4,1004,135],
+      "Test missing values with IS NULL and compare nullable fields with IS DISTINCT FROM.",
       [
         "NULL marks a missing or unknown value. An ordinary comparison involving NULL returns UNKNOWN, even when both sides are NULL. Here x and y stand for values being compared.",
         table("Testing for missing values", "Expression|Meaning", [
@@ -146,8 +146,8 @@ ORDER BY route, destination NULLS LAST;`),
         table("Result", "route|destination", [["A","West"],["A",null],["B",null]])
       )
     ),
-    lesson("case", "CASE, WHEN and ELSE", "Essential", [1006],
-      "Assign one label to each row using ordered rules.",
+    lesson("case", "CASE Expressions", "Essential", [1006],
+      "Use CASE to assign a label based on the first matching condition.",
       [
         "CASE returns one value per row. It tests branches in order and stops at the first true condition.",
         table("Two ways to write CASE", "Expression|Meaning", [
@@ -170,8 +170,8 @@ FROM tests ORDER BY id;`),
         "The table compares all tests to show which ones overlap. CASE stops at the first true test, so 95 receives high."
       )
     ),
-    lesson("arithmetic", "Arithmetic, CAST and ROUND", "Essential", [1045,19],
-      "Choose numeric types before division and round the final result.",
+    lesson("arithmetic", "Numeric Calculations", "Essential", [1045,19],
+      "Calculate differences and ratios. Use CAST before division and ROUND at the end.",
       [
         "A function takes inputs called arguments and returns a value. In a function call, commas separate arguments. Numeric types also affect the result of arithmetic.",
         table("Division, conversion and rounding", "Expression|Meaning", [
@@ -206,8 +206,8 @@ FROM purchases ORDER BY id;`),
         table("Result", "id|whole|per_ticket", [[1,2,2.5],[2,3,3.33]])
       )
     ),
-    lesson("expressions", "COALESCE, NULLIF and Safe Division", "Essential", [1049,1007],
-      "Handle missing values and protect a division without losing fractions.",
+    lesson("expressions", "COALESCE vs. NULLIF", "Essential", [1049,1007],
+      "Choose a fallback with COALESCE and prevent division by zero with NULLIF.",
       [
         "COALESCE supplies a fallback for a missing value. NULLIF turns a particular value into NULL.",
         table("Choosing a fallback or a guard", "Expression|Meaning", [
@@ -251,8 +251,8 @@ FROM traffic ORDER BY store;`),
         "For store 1 the denominator stays 4. For store 3 it becomes NULL. The display column hides the difference between stores 3 and 4, so calculate the rate from the original visits."
       )
     ),
-    lesson("cleanup", "TRIM, LOWER and UPPER", "Essential", [1046],
-      "Standardize text before comparing labels.",
+    lesson("cleanup", "Text Normalization", "Essential", [1046],
+      "Use TRIM, LOWER and UPPER to compare labels consistently.",
       [
         "Each of these functions takes one text value and returns text. A NULL input stays NULL.",
         table("Text transformations", "Expression|Meaning", [
@@ -278,29 +278,20 @@ ORDER BY id;`),
         table("Result", "id|label", [[1,"RED"],[2,"RED"]])
       )
     ),
-    lesson("strings", "SPLIT_PART, LIKE, ILIKE and Regular Expressions", "Standard", [1008,1048],
-      "Normalize a text field and match an entire word or a pattern.",
+    lesson("strings", "Delimited Text", "Standard", [1008],
+      "Filter tags with LIKE or ILIKE and extract fields with SPLIT_PART.",
       [
-        "A delimiter separates fields in a string. A pattern describes which strings should match.",
-        table("Extract text or test a pattern", "Expression|Meaning", [
+        "A delimiter separates fields. Use a pattern to select the rows you want, then extract the field by position.",
+        table("Filter and split text", "Expression|Meaning", [
           ["SPLIT_PART(text_value, delimiter, position)","Return a field as text. Position 1 is the first field and −1 is the last. A missing field gives empty text."],
           ["text_value LIKE pattern","Match the whole string. % matches any number of characters and _ matches exactly one."],
-          ["text_value ILIKE pattern","Apply the same wildcard rules while ignoring case."],
-          ["text_value ~ pattern","Test a case-sensitive regular expression. A match anywhere succeeds unless anchors restrict it."]
+          ["text_value ILIKE pattern","Apply the same wildcard rules while ignoring case."]
         ]),
-        table("Read a regular expression", "Token|Meaning", [
-          ["^ and $","Require the beginning and end of the string."],
-          ["[A-Z] and [0-9]","One uppercase letter or one digit in these ranges."],
-          ["[^:]","One character other than a colon."],
-          ["+","Repeat the previous item one or more times."],
-          [":","A literal colon between the two fields."]
-        ]),
-        recap("Choose a field or test a pattern", "Expression|Meaning|Result", [
+        recap("Fields and wildcards", "Expression|Meaning|Result", [
           ["SPLIT_PART('NY:east', ':', 2)","Split on the delimiter and take field 2, starting at 1.","east"],
           ["SPLIT_PART('NY', ':', 2)","An absent positive field gives empty text.","''"],
           ["'AB7' LIKE 'AB_'","Match the whole text. _ stands for one character.",true],
-          ["'QUEUE' ILIKE 'qu%'","Ignore case. % stands for zero or more characters.",true],
-          ["'NY:1' ~ '^[A-Z]+:[0-9]+$'","Test a case-sensitive regular expression.",true]
+          ["'QUEUE' ILIKE 'qu%'","Ignore case. % stands for zero or more characters.",true]
         ])
       ],
       example("Extract the service name", "Keep tags ending in :live regardless of case. Show the first field in lowercase.",
@@ -310,7 +301,24 @@ FROM tags WHERE TRIM(raw) ILIKE '%:live'
 ORDER BY id;`),
         table("Trim, test the suffix and extract the first field", "id|TRIM(raw)|Ends in :live (any case)?|First field if kept", [[1,"Mail:Live",true,"Mail"],[2,"Web:dev",false,"—"],[3,"ETL:LIVE",true,"ETL"]]),
         table("Result", "id|service", [[1,"mail"],[3,"etl"]])
-      ),
+      )
+    ),
+    lesson("regex", "Regex Validation", "Standard", [1048],
+      "Use anchors and character classes to check the shape of an entire field.",
+      [
+        "The ~ operator tests a case-sensitive regular expression. It can match part of a string. Anchor both ends to validate a complete field before splitting it.",
+        table("Read a regular expression", "Token|Meaning", [
+          ["^ and $","Require the beginning and end of the string."],
+          ["[A-Z] and [0-9]","One uppercase letter or one digit in these ranges."],
+          ["[^:]","One character other than a colon."],
+          ["+","Repeat the previous item one or more times."],
+          [":","A literal colon between the two fields."]
+        ]),
+        recap("Validate the entire tag", "Expression|Meaning|Result", [
+          ["'NY:1' ~ '^[A-Z]+:[0-9]+$'","Letters, a colon and digits.",true],
+          ["'NY:1x' ~ '^[A-Z]+:[0-9]+$'","The trailing letter violates the end condition.",false]
+        ])
+      ],
       example("Route tagged alerts", "Keep two-field tags whose second field is exactly urgent after cleanup. The first field must contain a non-space character.",
         table("alerts", "id|tag", [[1," NY : Urgent "],[2,"LA:nonurgent"],[3,"CA:urgent:old"],[4," :urgent"]]),
         sql(`SELECT id, UPPER(TRIM(SPLIT_PART(tag, ':', 1))) AS site
@@ -324,8 +332,8 @@ ORDER BY id;`),
         "ILIKE '%urgent%' would admit “nonurgent”. The anchors enforce two fields, and the first-field check catches a site made entirely of spaces."
       )
     ),
-    lesson("dates", "DATE, TIMESTAMP and INTERVAL", "Essential", [1047],
-      "Compare timestamps and measure elapsed calendar days.",
+    lesson("dates", "Date Arithmetic", "Essential", [1047],
+      "Add an interval to a timestamp or count days between dates.",
       [
         "Choose a time type according to what you need to record. Two locations can show different clock readings for the same instant.",
         table("Choose a type", "Data type|Meaning", [
@@ -364,8 +372,8 @@ ORDER BY id;`),
         "Job 1 took ten minutes but crossed midnight. Job 3 starts exactly at the excluded boundary."
       )
     ),
-    lesson("periods", "DATE_TRUNC and EXTRACT", "Essential", [1009,1029],
-      "Keep a period boundary or return a single numeric part.",
+    lesson("periods", "Date Parts & Periods", "Essential", [1009,1029],
+      "Use DATE_TRUNC for a period boundary and EXTRACT for a numeric field.",
       [
         "DATE_TRUNC returns the start of a period. EXTRACT returns one numeric field. Here t represents a timestamp.",
         table("Period boundaries and fields", "Expression|Meaning", [
@@ -409,8 +417,8 @@ FROM members ORDER BY id;`),
         table("Result", "id|due|due_year", [[1,"2026-01-05",2026],[2,"2026-01-08",2026]])
       )
     ),
-    lesson("timezone", "AT TIME ZONE and Local Date Boundaries", "Standard", [1010],
-      "Turn an instant into the right business date, including daylight-saving changes.",
+    lesson("timezone", "Time Zone Conversion", "Standard", [1010],
+      "Use AT TIME ZONE to find the local reporting date.",
       [
         "AT TIME ZONE converts between an instant and a local clock reading. Its direction depends on the input type. UTC is the reference time used for the instants below.",
         table("Direction of conversion", "Expression|Meaning", [
@@ -442,8 +450,8 @@ ORDER BY id;`),
     )
   ]),
   chapter("joins", "Joins and Join Types", "Control matching, missing rows, and the grain of a joined result.", [
-    lesson("join-types", "INNER JOIN, LEFT JOIN and RIGHT JOIN", "Essential", [67,1031],
-      "Match keys and decide which unmatched rows to preserve.",
+    lesson("join-types", "INNER, LEFT & RIGHT JOIN", "Essential", [67,1031],
+      "Choose which unmatched rows to keep with INNER, LEFT and RIGHT JOIN.",
       [
         "A join pairs rows from two inputs. The table before JOIN is the left input. ON states when a pair matches.",
         table("Which rows survive?", "Join|What it does", [
@@ -495,8 +503,8 @@ ORDER BY o.order_id;`),
         recap("Which rows does each join keep?", "Join|Matching pairs|Unmatched customers|Unmatched orders|Rows", [["INNER JOIN",2,0,0,2],["LEFT JOIN",2,1,0,3],["RIGHT JOIN",2,0,1,3]])
       )
     ),
-    lesson("join-filter", "ON versus WHERE in an Outer Join", "Essential", [1015,3],
-      "Apply a right-side condition without dropping unmatched left rows.",
+    lesson("join-filter", "ON vs. WHERE", "Essential", [1015,3],
+      "Decide whether a condition limits matches or removes rows after an outer join.",
       [
         "A LEFT JOIN first looks for matching pairs. If a left row has no match, SQL supplies a row with NULLs on the right. WHERE then tests the result. Here key_match links the two inputs and condition is an additional test.",
         table("Where to place a condition", "Expression|Meaning", [
@@ -553,7 +561,7 @@ ORDER BY e.id;`),
         "The join identifies the correct manager before the comparison. Sam earns exactly as much as Kim, so the strict comparison excludes Sam."
       )
     ),
-    lesson("unique-pairs", "Self Joins and Unique Pairs", "Standard", [1016],
+    lesson("unique-pairs", "Unique Pairs", "Standard", [1016],
       "Compare peers in the same group and return each unordered pair exactly once.",
       [
         "Give the two copies of a table the aliases a and b. Each row has a unique, non-NULL id. An unordered pair has the same meaning in either direction.",
@@ -575,8 +583,8 @@ ORDER BY a.id, b.id;`),
         "Players 1 and 3 have the same name. Comparing names would lose that pair. The ID comparison keeps it."
       )
     ),
-    lesson("intervals", "Non-Equi Joins and Half-Open Intervals", "Essential", [1060],
-      "Match each event to the price, location or status in effect at that instant.",
+    lesson("intervals", "Point-in-Time Joins", "Essential", [1060],
+      "Use a range join to match an event to the version valid at that instant.",
       [
         "A non-equi join uses a comparison such as < or >= in its matching rule. A half-open interval includes its start and excludes its end.",
         table("Match a point to a time interval", "Expression|Meaning", [
@@ -611,7 +619,7 @@ ORDER BY s.id;`),
         "The time conditions stay in ON so sale 3 survives. Overlapping price versions for one SKU could still duplicate a sale."
       )
     ),
-    lesson("overlapping-intervals", "Overlapping Intervals", "Standard", [1018],
+    lesson("overlapping-intervals", "Interval Overlap", "Standard", [1018],
       "Detect conflicts between two time ranges and return each matching pair once.",
       [
         "Label two nonempty intervals a and b. Each includes starts_at and excludes ends_at. They overlap only if both tests below hold.",
@@ -645,8 +653,8 @@ ORDER BY a.id, b.id;`),
         "Bookings 1 and 3 touch at 11:00 and share no time. Booking 4 starts at 10:30 and remains open, so it overlaps both."
       )
     ),
-    lesson("cross-join", "CROSS JOIN and Missing Combinations", "Standard", [1017],
-      "Build the rows a report expects before looking for absent facts.",
+    lesson("cross-join", "Missing Combinations", "Standard", [1017],
+      "Generate all expected pairs with CROSS JOIN, then find the missing ones.",
       [
         "CROSS JOIN pairs every row of the left input with every row of the right input. With m and n rows, the result has m × n rows, including any repeated pairs.",
         table("Finding missing combinations", "Expression|Meaning", [
@@ -675,8 +683,8 @@ ORDER BY s.site, t.shift;`),
         "Four expected combinations minus two distinct observed pairs leaves two gaps. Subtracting three check-in rows would give the wrong count."
       )
     ),
-    lesson("full-join", "FULL OUTER JOIN and Reconciliation", "Essential", [1035,53],
-      "Separate missing keys from changed measures on either side of a load.",
+    lesson("full-join", "FULL JOIN Reconciliation", "Essential", [1035,53],
+      "Compare two tables to find missing, extra and changed rows.",
       [
         "FULL OUTER JOIN keeps every matching pair and unmatched rows from both inputs. FULL JOIN is the same operation. Missing sides are filled with NULLs.",
         table("Compare two sets of records", "Expression|Meaning", [
@@ -708,7 +716,7 @@ ORDER BY sku;`),
     )
   ]),
   chapter("aggregation", "Aggregations, GROUP BY, and HAVING", "Define reporting grain and compute counts, ratios, and distributions.", [
-    lesson("groups", "GROUP BY and Output Grain", "Essential", [1036],
+    lesson("groups", "GROUP BY", "Essential", [1036],
       "Decide what one row represents before calculating any totals.",
       [
         "Grain means what one row represents. GROUP BY puts rows with the same key values into a group. An aggregate function summarizes that group as one value.",
@@ -732,8 +740,8 @@ ORDER BY store, item;`),
         recap("How the key changes the result", "Group by|Groups|Output rows", [["GROUP BY store","East",1],["GROUP BY store, item","East / Rice and East / Tea",2],["GROUP BY id","1, 2 and 3",3]])
       )
     ),
-    lesson("count", "COUNT(*), COUNT(column) and COUNT(DISTINCT column)", "Essential", [1011,1012],
-      "Count rows, known values or unique people, with and without groups.",
+    lesson("count", "COUNT Variants", "Essential", [1011,1012],
+      "Compare COUNT(*), COUNT(column) and COUNT(DISTINCT column) on the same rows.",
       [
         "COUNT returns a whole number. Choose whether you want rows, known values or distinct known values.",
         table("Three ways to count", "SQL expression|What it counts", [
@@ -767,7 +775,7 @@ FROM visits GROUP BY room ORDER BY room;`),
         recap("Empty input · WHERE room = 'Z'", "Aggregate|Grouping|Rows returned|Count", [["COUNT(*)","None",1,0],["COUNT(*)","GROUP BY room",0,"No row"]])
       )
     ),
-    lesson("sum", "SUM and AVG", "Essential", [1042,1037,65],
+    lesson("sum", "SUM & AVG", "Essential", [1042,1037,65],
       "Compare the total with the mean and decide which values belong in the denominator.",
       [
         "SUM and AVG summarize a numeric expression across a group. Both include repeated values, ignore NULLs and return NULL when no known value exists.",
@@ -799,7 +807,7 @@ FROM movements GROUP BY account ORDER BY account;`),
         recap("How account A contributes to each calculation", "Expression|Meaning|Result", [["SUM(amount)","Add all known values, including repeated amounts. 8 + 8 − 4 + 0",12],["AVG(amount)","Divide the total by the count of known values. 12 / 4",3],["AVG(COALESCE(amount, 0))","Replace missing values first. Now the divisor is 5.",2.4]])
       )
     ),
-    lesson("min", "MIN and MAX", "Essential", [1038,64,1044],
+    lesson("min", "MIN & MAX", "Essential", [1038,64,1044],
       "Return the smallest and largest known values, including date boundaries.",
       [
         "MIN and MAX compare one expression at a time. Each returns a value of the same type as its input.",
@@ -839,28 +847,16 @@ FROM visits GROUP BY person ORDER BY person;`),
         table("Result", "person|first_day|last_day|span_days", [["A","2025-05-01","2025-05-04",3],["B","2025-05-02","2025-05-02",0]])
       )
     ),
-    lesson("totals", "Grouping by Expressions and Combining Aggregates", "Essential", [1013,1028],
-      "Choose the time period and calculate multiple measures at that grain.",
+    lesson("totals", "Multiple Aggregates", "Essential", [1013],
+      "Calculate several measures per group and handle groups with only NULL values.",
       [
-        "A grouping expression computes a key for each input row. All aggregates in that group read the same rows unless you restrict their inputs.",
+        "Each group produces one row. Put several aggregates in the same SELECT to compare the same set of rows.",
         table("Multiple measures per group", "Expression|Meaning", [
-          ["GROUP BY expression","Combine rows when the computed keys match."],
-          ["GROUP BY DATE_TRUNC('month', timestamp_value)","Use a month start to keep different years separate."],
           ["COUNT(*) - COUNT(value)","Count missing values by subtracting the known count from the row count."],
           ["SUM(value), AVG(value), MIN(value), MAX(value)","Return four summaries of the same group in four columns."]
         ]),
-        "SUM, AVG, MIN and MAX skip NULL inputs and return NULL if there are no known values. A missing value is different from a measured zero."
+        "SUM, AVG, MIN and MAX skip NULL inputs and return NULL if there are no known values. A measured zero still counts."
       ],
-      example("Group by a month", "Combine sales across different days of the same month.",
-        table("daily_sales", "day|amount", [["2025-01-01",5],["2025-01-20",7],["2025-02-01",9]]),
-        sql(`SELECT DATE_TRUNC('month', day)::date AS month_start,
-       SUM(amount) AS total
-FROM daily_sales
-GROUP BY DATE_TRUNC('month', day)::date
-ORDER BY month_start;`),
-        table("DATE_TRUNC('month', day)::date before grouping", "day|month_start|amount", [["2025-01-01","2025-01-01",5],["2025-01-20","2025-01-01",7],["2025-02-01","2025-02-01",9]]),
-        table("Result", "month_start|total", [["2025-01-01",12],["2025-02-01",9]])
-      ),
       example("One row per test batch", "How does a batch with some known readings compare with a batch containing only NULL?",
         table("tests", "batch|reading", [["A",0],["A",6],["A",6],["A",null],["B",null]]),
         sql(`SELECT batch, COUNT(*) AS rows_seen, COUNT(reading) AS known,
@@ -872,7 +868,28 @@ FROM tests GROUP BY batch ORDER BY batch;`),
         recap("How the four aggregates read batch A", "SQL expression|Calculation|Result", [["SUM(reading)","0 + 6 + 6",12],["AVG(reading)","12 / 3",4],["MIN(reading)","Smallest known reading",0],["MAX(reading)","Largest known reading",6]])
       )
     ),
-    lesson("having", "WHERE, GROUP BY and HAVING", "Essential", [1014,1030,2],
+    lesson("time-buckets", "Monthly Totals", "Essential", [1028],
+      "Group dates by month without merging the same month across years.",
+      [
+        "Compute the start of the month for each date before grouping. Use the same expression in SELECT and GROUP BY.",
+        table("Choose a month key", "Expression|Meaning", [
+          ["DATE_TRUNC('month', day)::date","Keep the year and month together as the first day of the month."],
+          ["EXTRACT(MONTH FROM day)","Return a number from 1 to 12. Use this alone only for a single year or when combining years intentionally."],
+          ["SUM(amount)","Add the amounts in each month that has input rows."]
+        ])
+      ],
+      example("Group by a month", "Combine sales across different days of the same month.",
+        table("daily_sales", "day|amount", [["2025-01-01",5],["2025-01-20",7],["2025-02-01",9]]),
+        sql(`SELECT DATE_TRUNC('month', day)::date AS month_start,
+       SUM(amount) AS total
+FROM daily_sales
+GROUP BY DATE_TRUNC('month', day)::date
+ORDER BY month_start;`),
+        table("DATE_TRUNC('month', day)::date before grouping", "day|month_start|amount", [["2025-01-01","2025-01-01",5],["2025-01-20","2025-01-01",7],["2025-02-01","2025-02-01",9]]),
+        table("Result", "month_start|total", [["2025-01-01",12],["2025-02-01",9]])
+      )
+    ),
+    lesson("having", "WHERE vs. HAVING", "Essential", [1014,1030,2],
       "Filter individual rows before grouping and group totals afterward.",
       [
         "WHERE tests input rows. HAVING tests groups after aggregation. Only TRUE passes either filter.",
@@ -908,7 +925,7 @@ ORDER BY shop;`),
         table("Result", "shop", [["B"]])
       )
     ),
-    lesson("count-join", "Counting Matches after LEFT JOIN", "Essential", [1019],
+    lesson("count-join", "Zero Counts with LEFT JOIN", "Essential", [1019],
       "Return zero when a parent has no child rows.",
       [
         "When a LEFT JOIN finds no match, it still emits a row. Here right_id is a required ID from the right table and right_value is an attribute that may be NULL.",
@@ -933,8 +950,8 @@ GROUP BY c.class_id ORDER BY c.class_id;`),
         recap("Which column should you count?", "SQL expression|Counts|Class 1|Class 2", [["COUNT(*)","Joined rows, including placeholders",3,1],["COUNT(v.id)","Actual visits",3,0],["COUNT(v.student)","Visits with a known student",2,0],["COUNT(DISTINCT v.student)","Different known students",1,0]])
       )
     ),
-    lesson("with-basics", "WITH and Common Table Expressions", "Essential", [1033],
-      "Use a named intermediate result and filter or summarize it in the next step.",
+    lesson("with-basics", "Basic CTEs", "Essential", [1033],
+      "Use WITH to name a result and query it in a second step.",
       [
         "A common table expression (CTE) names the result of a query for use within one SQL statement. Define it with WITH, then read its columns in the main query.",
         table("Naming a query result", "Expression|Meaning", [
@@ -968,8 +985,8 @@ SELECT COUNT(*) AS shops FROM totals WHERE sold >= 50;`),
         table("Result", "shops", [[1]])
       )
     ),
-    lesson("two-stage", "Two-Stage Aggregation and Histograms", "Essential", [1,16],
-      "Change the unit of analysis from events to entities and then to frequency buckets.",
+    lesson("two-stage", "Count Histograms", "Essential", [1,16],
+      "Count events per entity, then count how many entities have each total.",
       [
         "A histogram counts how often each value occurs. When the value itself is a count, compute it first and then group those counts.",
         table("Two levels of aggregation", "Expression|Meaning", [
@@ -993,8 +1010,8 @@ FROM workload GROUP BY cases ORDER BY cases;`),
         "To include agents with no cases, start with the roster and count matched case IDs after a LEFT JOIN."
       )
     ),
-    lesson("ratios", "FILTER, CASE, and Conditional Aggregation", "Essential", [5,12,14],
-      "Compute several metrics from one group and combine rates at the correct grain.",
+    lesson("ratios", "Conditional Aggregation", "Essential", [5,12,14],
+      "Use FILTER or CASE to calculate several conditional totals or rates per group.",
       [
         "FILTER limits the rows seen by a single aggregate. CASE chooses the value passed to that aggregate for each row.",
         table("Three ways to restrict a calculation", "Expression|Meaning", [
@@ -1031,8 +1048,8 @@ FROM counts ORDER BY store_id;`),
         "Store 2 has a measured rate of zero. Store 3 has no valid denominator. Confirm which sales are eligible before combining rates across stores."
       )
     ),
-    lesson("pivot", "Conditional Pivot with MIN, MAX and FILTER", "Standard", [80],
-      "Turn category rows into fixed columns and handle duplicate categories deliberately.",
+    lesson("pivot", "Rows to Columns", "Standard", [80],
+      "Pivot categories into columns with MIN, MAX and FILTER.",
       [
         "A pivot turns category values into output columns. Choose one key per output row, then write a separate aggregate for each category.",
         table("One calculation per column", "Expression|Meaning", [
@@ -1068,8 +1085,8 @@ FROM contacts GROUP BY acct ORDER BY acct;`),
         "The two columns demonstrate equivalent filtering styles. No email qualifies for account 2, so MAX receives no known value. For amounts that should accumulate, use SUM instead."
       )
     ),
-    lesson("weighted", "Weighted Averages and Ratio of Sums", "Essential", [18,86],
-      "Recover an overall rate from group rates with different denominators.",
+    lesson("weighted", "Weighted Averages", "Essential", [18,86],
+      "Weight each group by its size to recover the overall average or rate.",
       [
         "A simple average gives each known value equal weight. A weighted average lets some values represent more observations. Here value is a measurement and weight is its contribution to the total weight.",
         table("Choosing the denominator", "Expression|Meaning", [
@@ -1103,8 +1120,8 @@ WHERE pct IS NOT NULL AND volume > 0;`),
         "A contributes 5 failures and B contributes 9. The average depot has a 30% rate, while 14 of 100 measured items failed. If raw failed counts exist, divide their total by the measured volume directly."
       )
     ),
-    lesson("join-fanout", "Join Cardinality and Pre-Aggregation", "Essential", [108],
-      "Find the grain of each input and prevent duplicate contributions to a total.",
+    lesson("join-fanout", "Avoiding Join Fanout", "Essential", [108],
+      "Aggregate each side before joining so repeated matches do not inflate totals.",
       [
         "Join cardinality describes how many rows can match a key. If one key has m matches on one side and n on the other, joining on that key alone produces m × n pairs.",
         table("Preventing repeated contributions", "Operation|Effect", [
@@ -1141,8 +1158,8 @@ ORDER BY o.order_id;`),
         recap("Compare totals for order 10", "Method|Rows for order 10|Units|Paid", [["JOIN before SUM",4,6,200],["SUM before JOIN",1,3,100]])
       )
     ),
-    lesson("distributions", "PERCENTILE_CONT and PERCENTILE_DISC", "Standard", [1020],
-      "Compare an interpolated median with a value observed in the data.",
+    lesson("distributions", "Medians & Percentiles", "Standard", [1020],
+      "Compare PERCENTILE_CONT and PERCENTILE_DISC when the middle falls between values.",
       [
         "A percentile locates a position in sorted, non-NULL values. The fraction p ranges from 0 to 1. A median uses p = 0.5.",
         table("Continuous and discrete percentiles", "Expression|Meaning", [
@@ -1163,8 +1180,8 @@ FROM waits;`),
         recap("75th percentile", "Function|Position|Value", [["PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY minutes)","1 + 0.75 × (4 − 1) = 3.25","8 + 0.25 × (20 − 8) = 11"],["PERCENTILE_DISC(0.75) WITHIN GROUP (ORDER BY minutes)","First position reaching 75% is 3",8]])
       )
     ),
-    lesson("subtotals", "GROUPING SETS, ROLLUP, and CUBE", "Optional", [1050,133],
-      "Build detail rows and subtotals together without confusing a missing label with a total.",
+    lesson("subtotals", "Subtotals & Grand Totals", "Optional", [1050,133],
+      "Use GROUPING SETS, ROLLUP or CUBE to report several levels of detail.",
       [
         "A grouping set lists the keys used for one summary. Here a and b are grouping columns. The empty set () requests a grand total.",
         table("Choosing summary levels", "Expression|Meaning", [
@@ -1201,8 +1218,8 @@ ORDER BY region NULLS LAST, city NULLS LAST;`),
     )
   ]),
   chapter("subqueries", "Subqueries, NULL, and Set Operations", "Compare rows with groups, test membership, and preserve missing values where they matter.", [
-    lesson("derived", "Subqueries in FROM and Derived Tables", "Essential", [1057],
-      "Use the rows returned by one SELECT as the input to another.",
+    lesson("derived", "Derived Tables", "Essential", [1057],
+      "Use a subquery in FROM as the input to another SELECT.",
       [
         "A subquery is a query inside another statement. A subquery in FROM supplies a table to the outer query. This result is called a derived table.",
         table("Reading a derived table", "Expression|Meaning", [
@@ -1225,8 +1242,8 @@ FROM (
         "The mean of three orders is 4. The mean of the two day totals is 6."
       )
     ),
-    lesson("scalar", "Scalar and Correlated Subqueries", "Standard", [1043,87],
-      "Distinguish the shape of a subquery result from its dependency on an outer row.",
+    lesson("scalar", "Scalar Subqueries", "Standard", [1043,87],
+      "Compare each row to an overall benchmark or a correlated group average.",
       [
         "Scalar describes the shape of a result. Correlated describes whether the inner query reads a value from an outer row. A subquery can be both.",
         table("Shape and dependency", "Term|Meaning", [
@@ -1271,7 +1288,7 @@ ORDER BY e.employee_id;`),
         "Only employee 1 earns more than their team mean. A team of one cannot beat its own mean."
       )
     ),
-    lesson("group-max", "Matching Rows to Group Extremes", "Essential", [43],
+    lesson("group-max", "Group Extremes with Ties", "Essential", [43],
       "Match each row to its group’s extreme value while preserving ties.",
       [
         "An aggregate returns an extreme value. To retrieve the rows that contain it, compute the extreme for each group and match it back to the original rows.",
@@ -1297,7 +1314,7 @@ ORDER BY p.depot, p.id;`),
         recap("Join back to the right grain", "Key|What could go wrong", [["Depot alone","Also keeps earlier days."],["Day alone","A different depot might have the same day."],["Depot and day","Keeps all parcels on that depot’s last day."]])
       )
     ),
-    lesson("exists", "EXISTS and NOT EXISTS", "Essential", [1032],
+    lesson("exists", "EXISTS vs. NOT EXISTS", "Essential", [1032],
       "Keep each input row once when a related row exists or is absent.",
       [
         "EXISTS tests whether a subquery produces any row. To check for a match with the current outer row, reference its key inside the subquery.",
@@ -1326,18 +1343,16 @@ ORDER BY w.id;`),
         table("Result", "id", [[1],[3]])
       )
     ),
-    lesson("membership", "IN, NOT IN, ANY, and ALL", "Standard", [1021,1056],
-      "Predict membership tests with NULLs and empty inputs.",
+    lesson("membership", "IN vs. NOT IN", "Standard", [1021],
+      "Check list membership and see why a NULL can change a NOT IN result.",
       [
-        "Compare value with the single column candidate returned by a query on candidates. ANY combines comparisons with OR and ALL combines them with AND.",
-        table("Comparisons with a set", "Expression|Meaning", [
-          ["value IN (SELECT candidate FROM candidates)","True when at least one value is equal. Equivalent to = ANY."],
-          ["value NOT IN (SELECT candidate FROM candidates)","True when all values are unequal. Equivalent to <> ALL."],
-          ["value > ANY (SELECT candidate FROM candidates)","True when at least one comparison is true."],
-          ["value > ALL (SELECT candidate FROM candidates)","True when every comparison is true."]
+        "IN tests whether a value occurs in a single column. NOT IN negates that test, so an unknown result stays unknown.",
+        table("Membership tests", "Expression|Meaning", [
+          ["value IN (SELECT candidate FROM candidates)","True if any candidate equals the value. False for an empty list."],
+          ["value NOT IN (SELECT candidate FROM candidates)","True if every comparison is unequal. True for an empty list."],
+          ["NOT EXISTS (SELECT 1 FROM candidates WHERE candidate = value)","True if the query finds no matching row."]
         ]),
-        "With no equal value and a NULL in the result, NOT IN gives UNKNOWN. To keep rows with no matching key, use NOT EXISTS with an explicit matching condition.",
-        "For an empty subquery, ANY and IN are false. ALL and NOT IN are true."
+        "With no equal value and a NULL in the list, NOT IN gives UNKNOWN. WHERE keeps only TRUE."
       ],
       example("Blocked accounts", "Which account IDs survive when the block list includes a missing ID?",
         table("accounts", "id", [[1],[2],[3]]),
@@ -1348,9 +1363,21 @@ ORDER BY w.id;`),
 FROM accounts a ORDER BY a.id;`),
         table("Compare each account with both blocked values", "a.id|a.id = 2|a.id = NULL|Any true match?", [[1,false,"Unknown",false],[2,true,"Unknown",true],[3,false,"Unknown",false]]),
         table("Result", "id|listed|via_not_in|via_anti", [[1,null,null,true],[2,true,false,false],[3,null,null,true]]),
-        "For account 1, “1 <> 2 AND 1 <> NULL” is UNKNOWN. A WHERE clause using NOT IN would return no rows. The anti-join keeps 1 and 3.",
-        recap("Compare account 3 with blocked IDs · q is SELECT id FROM blocked", "Expression|Meaning|Result", [["3 IN (q)","3 = ANY (q)","Unknown"],["3 NOT IN (q)","3 <> ALL (q)","Unknown"],["3 > ANY (q)","3 > 2 is true","True"],["3 > ALL (q)","The second comparison is unknown","Unknown"]])
-      ),
+        "For account 1, “1 <> 2 AND 1 <> NULL” is UNKNOWN. A WHERE clause using NOT IN would return no rows. The anti-join keeps 1 and 3."
+      )
+    ),
+    lesson("any-all", "ANY vs. ALL", "Standard", [1056],
+      "Check whether a score beats at least one threshold or all of them.",
+      [
+        "Compare a value to a single column returned by a subquery. ANY combines individual comparisons with OR. ALL combines them with AND.",
+        table("One or every comparison", "Expression|Meaning", [
+          ["value > ANY (SELECT candidate FROM candidates)","True when at least one comparison is true."],
+          ["value > ALL (SELECT candidate FROM candidates)","True when every comparison is true."],
+          ["value = ANY (SELECT candidate FROM candidates)","Equivalent to IN."],
+          ["value <> ALL (SELECT candidate FROM candidates)","Equivalent to NOT IN."]
+        ]),
+        "ANY is false on empty input and ALL is true. A NULL comparison gives UNKNOWN unless another comparison already makes ANY true or ALL false."
+      ],
       example("Compare with a list of thresholds", "For a score of 7, does it exceed any threshold? Does it exceed all of them?",
         table("limits", "threshold", [[4],[8]]),
         sql(`SELECT 7 > ANY (SELECT threshold FROM limits) AS above_any,
@@ -1359,8 +1386,8 @@ FROM accounts a ORDER BY a.id;`),
         table("Result", "above_any|above_all", [[true,false]])
       )
     ),
-    lesson("division", "Relational Division with Double NOT EXISTS", "Standard", [35],
-      "Translate “has every required item” into a test for a missing match.",
+    lesson("division", "Match Every Requirement", "Standard", [35],
+      "Use double NOT EXISTS to find entities that meet every requirement.",
       [
         "Relational division asks which entities meet every requirement. A single missing requirement disqualifies an entity.",
         table("Read the two tests from the inside out", "Test|Meaning", [
@@ -1387,8 +1414,8 @@ ORDER BY b.id;`),
         "Build 1 lacks B, build 2 lacks nothing and build 3 lacks A and B. Counting raw passes would give build 1 a misleading total of two."
       )
     ),
-    lesson("sets", "UNION, INTERSECT, and EXCEPT", "Essential", [103,104,122],
-      "Combine or compare result sets with the required duplicate semantics.",
+    lesson("sets", "Set Operations", "Essential", [103,104,122],
+      "Combine or compare lists with UNION, INTERSECT and EXCEPT.",
       [
         "Set operators combine complete SELECT results by column position. Both inputs need the same number of columns with compatible types. The first query supplies the output labels.",
         table("How set operators count identical rows", "Operator|Rule", [
@@ -1426,8 +1453,8 @@ ORDER BY sku, location NULLS LAST;`),
     )
   ]),
   chapter("windows", "Window Functions", "Rank tied rows, compare events, and calculate running totals, moving averages and shares.", [
-    lesson("top-n", "ROW_NUMBER, RANK, and DENSE_RANK", "Essential", [1058,78,28],
-      "Compare how the three ranking functions handle ties and choose the right one for a requirement.",
+    lesson("top-n", "Top N & Ties", "Essential", [1058,78,28],
+      "Choose ROW_NUMBER, RANK or DENSE_RANK for N rows, N places or N distinct values.",
       [
         "A window function adds a result to each row. OVER defines which rows it can use. PARTITION BY restarts the calculation for each group. ORDER BY inside OVER defines the ranking order.",
         table("Choosing a ranking rule", "Expression|Meaning", [
@@ -1499,8 +1526,8 @@ ORDER BY department_id, band, employee_id;`),
         "The third distinct salary in department 10 is 100. For only the third distinct band, change the filter to band = 3. Department 20 has no third band."
       )
     ),
-    lesson("window-basics", "Window Aggregates and Named Windows", "Essential", [1051],
-      "Compare each detail row with its group total and mean.",
+    lesson("window-basics", "Window Aggregates", "Essential", [1051],
+      "Keep detail rows alongside totals and averages with OVER and named windows.",
       [
         "GROUP BY returns one summary row per group. OVER keeps each input row and adds a result alongside it. Here value is numeric and group_key identifies the group.",
         table("Grouped and windowed aggregates", "Expression|Meaning", [
@@ -1531,8 +1558,8 @@ ORDER BY id;`),
         "To keep only fees above their team mean, calculate the mean in a CTE and filter in the outer query."
       )
     ),
-    lesson("first-latest", "Window Partitioning, Tie-Breakers, and DISTINCT ON", "Standard", [46,23],
-      "Choose one winner with a unique sort order or keep ties when the question asks for all matching rows.",
+    lesson("first-latest", "First, Latest or Nth Row", "Standard", [46,23],
+      "Use ROW_NUMBER for any position or DISTINCT ON for the first row in a chosen order.",
       [
         "To keep one row per group, first define the group, the preferred order and the rule for ties. Here sort_key determines priority and unique_id breaks ties.",
         table("Selecting the first row", "Expression|Meaning", [
@@ -1556,7 +1583,7 @@ ORDER BY account_id, event_at DESC, event_id DESC;`),
         recap("One row, all ties or a specific position", "Goal|Rule|Rows kept", [["One latest","ROW_NUMBER() OVER (ORDER BY event_at DESC, event_id DESC) = 1",1],["All latest","RANK() OVER (ORDER BY event_at DESC) = 1",2],["Third event","ROW_NUMBER() OVER (ORDER BY event_at, event_id) = 3",1]])
       )
     ),
-    lesson("lag", "LAG and LEAD", "Essential", [1022,1053,62],
+    lesson("lag", "LAG & LEAD", "Essential", [1022,1053,62],
       "Read adjacent observations and check whether the adjacent row belongs to the required period.",
       [
         "LAG and LEAD read a value from another row in the same partition. ORDER BY inside OVER defines the sequence. The offset counts rows. The fallback is the value to return when an offset goes beyond the partition.",
@@ -1618,8 +1645,8 @@ FROM changes ORDER BY id;`),
         "The default argument applies only when there is no next row. Row 1 has a next row whose status is NULL. Filtering out missing statuses before computing LEAD would change its neighbor."
       )
     ),
-    lesson("frames", "Window Frames with ROWS, RANGE, and GROUPS", "Essential", [1023,117,1052],
-      "Choose whether a frame counts rows, ordering values, or peer groups.",
+    lesson("frames", "Window Frames", "Essential", [1023,117,1052],
+      "Compare ROWS, RANGE and GROUPS with PRECEDING and FOLLOWING bounds.",
       [
         "A partition is the whole group of rows. A frame selects the part of that group used for the current row. Rows tied on all window ordering keys are peers.",
         table("Choose the unit of distance", "Frame mode|Meaning", [
@@ -1682,8 +1709,8 @@ ORDER BY account_id, credit_day, entry_id;`),
         "The frame stops at the end of each account. Entry 3 contributes only 5 because entry 4 belongs to account 2. Entry 5 also stands alone."
       )
     ),
-    lesson("running-total", "Running Total with SUM OVER", "Essential", [85,91],
-      "Accumulate transactions in order and reset the balance at the right boundary.",
+    lesson("running-total", "Running Totals", "Essential", [85,91],
+      "Use SUM OVER to accumulate amounts and reset the total for each group.",
       [
         "A running total adds each new value to the total so far. Define a stable order and specify where accumulation starts and ends.",
         table("Building a running sum", "Expression|Meaning", [
@@ -1713,8 +1740,8 @@ ORDER BY acct, day, id;`),
         "January 31 ends at 55. To show only that day, filter in an outer query after the window has included the opening 40."
       )
     ),
-    lesson("moving-average", "Moving Average with AVG OVER", "Essential", [26,134],
-      "Compare the last three observations with the last three calendar days.",
+    lesson("moving-average", "Moving Averages", "Essential", [26,134],
+      "Use AVG OVER to compare a fixed number of rows with a calendar window.",
       [
         "A moving average recomputes AVG for a frame that moves with each row. It divides the sum of known values in that frame by their count. An empty or all-NULL frame gives NULL.",
         table("Observation window or calendar window?", "Expression|Meaning", [
@@ -1743,8 +1770,8 @@ ORDER BY day;`),
         recap("AVG(reading) at April 5", "Window at April 5|Included values|Average", [["ROWS BETWEEN 2 PRECEDING AND CURRENT ROW","10, 20, 30",20],["RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW","30",30],["AVG(COALESCE(reading, 0)) over a three-day calendar","0, 0, 30",10]])
       )
     ),
-    lesson("value-functions", "FIRST_VALUE, LAST_VALUE, and NTH_VALUE", "Standard", [1034,125],
-      "Read a position within a frame while retaining each event.",
+    lesson("value-functions", "First, Last & Nth Values", "Standard", [1034,125],
+      "Read a value within a frame with FIRST_VALUE, LAST_VALUE or NTH_VALUE.",
       [
         "These functions return a value from a position in the current frame. The first position is 1. A missing position returns NULL. A row with a NULL value still occupies its position.",
         table("Positions within a frame", "Expression|Meaning", [
@@ -1772,7 +1799,7 @@ ORDER BY ticket, seq;`),
         recap("Ticket 1 · LAST_VALUE at seq = 2", "Frame|LAST_VALUE(state)", [["ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW","open"],["ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING","closed"]])
       )
     ),
-    lesson("window-share", "Partition Totals and Share of Total", "Standard", [126],
+    lesson("window-share", "Share of Total", "Standard", [126],
       "Calculate a percentage of a group without joining a separate totals table.",
       [
         "A share divides one contribution by the total it belongs to. For grouped data, first compute one amount per group, then add those amounts across the wider partition.",
@@ -1798,8 +1825,8 @@ ORDER BY store, sku;`),
         "The two A rows become 3 units before the window sees them. To show A alone with a 30% share, filter the finished result. A WHERE filter on A inside this query would give 100%."
       )
     ),
-    lesson("quantiles", "NTILE, PERCENT_RANK, and CUME_DIST", "Optional", [127,1041],
-      "Choose between balanced row buckets and percentile positions that respect ties.",
+    lesson("quantiles", "Buckets vs. Percentiles", "Optional", [127,1041],
+      "Compare NTILE with PERCENT_RANK and CUME_DIST when scores tie.",
       [
         "These functions describe a row’s position in a sorted partition. Rows with equal sort keys are peers. In ascending order, cumulative distribution includes every peer of the current row.",
         table("Buckets and relative position", "Expression|Meaning", [
@@ -1823,7 +1850,7 @@ ORDER BY cost, id;`),
         recap("Compare two rows tied in second place out of four", "Measure|Numerator|Denominator|Value", [["PERCENT_RANK()",1,3,"1/3"],["CUME_DIST()",3,4,"3/4"]])
       )
     ),
-    lesson("frequencies", "Cumulative Frequencies and Median Positions", "Standard", [52,57],
+    lesson("frequencies", "Median from Frequencies", "Standard", [52,57],
       "Find the middle observation without expanding a histogram.",
       [
         "A frequency table has one row per distinct value. Its frequency is a positive whole number of occurrences. Order by value and number the underlying observations from 1.",
@@ -1875,8 +1902,8 @@ FROM bounds;`),
     )
   ]),
   chapter("sequences", "Sequences, CTEs, and Recursion", "Find runs of dates, identify sessions, and build queries in stages.", [
-    lesson("cte", "Chaining CTEs for Aggregation and Ranking", "Essential", [27],
-      "Name intermediate result sets and control the grain of each step.",
+    lesson("cte", "Rank After Aggregation", "Essential", [27],
+      "Chain CTEs to sum sales per item, then rank the totals within each group.",
       [
         "A CTE chain gives each stage of a query a name. Put the stages in dependency order so a later stage can read the columns returned by an earlier one. In the pattern below, each item has a unique ID called unique_id.",
         table("From grouped rows to ranked rows", "Expression|Meaning", [
@@ -1931,8 +1958,8 @@ ORDER BY track_id, rn;`),
         ])
       )
     ),
-    lesson("streaks", "Date Arithmetic and Gaps and Islands", "Essential", [41,55],
-      "Turn consecutive dates into a shared grouping key.",
+    lesson("streaks", "Date Streaks", "Essential", [41,55],
+      "Find consecutive days or weeks with ROW_NUMBER and the gaps and islands pattern.",
       [
         "An island is a run of consecutive periods. Keep one row per entity and period. In the table below, row_position stands for ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY period_start). You can use this expression directly in the subtraction.",
         table("A stable key for each run", "Expression|Meaning", [
@@ -1989,8 +2016,8 @@ ORDER BY member_id, start_day;`),
         "GROUP BY member_id, island keeps the streaks separate. Both members have an island key of June 1. Grouping by island alone would combine member 1’s two days and member 2’s three days into a single count of 5."
       )
     ),
-    lesson("sessions", "Sessionization with LAG and Cumulative SUM", "Essential", [116],
-      "Assign a group number whenever an event meets the session reset condition.",
+    lesson("sessions", "Sessionization", "Essential", [116],
+      "Use LAG to detect a time gap and a running SUM to number sessions.",
       [
         "A session is a sequence of events separated by gaps within a chosen time limit. Work per user, ordering by event time and a unique event ID. Use the same order in both windows.",
         table("Build a session number in stages", "Expression|Meaning", [
@@ -2023,8 +2050,8 @@ ORDER BY user_id, event_at, event_id;`),
         "Group by user_id and session_no to compute session start, end, and event count. The first two events are in the same session because the gap is exactly 30 minutes."
       )
     ),
-    lesson("fill", "Forward Fill with COUNT and MAX", "Standard", [30],
-      "Carry the most recent known value through a run of missing observations.",
+    lesson("fill", "Forward Fill", "Standard", [30],
+      "Use COUNT and MAX to carry the last known value across missing rows.",
       [
         "Forward fill carries the most recent non-NULL value into later gaps. Work separately for each entity in a stable sequence. Keep leading gaps NULL until a known value appears.",
         table("Create a group at each known value", "Expression|Meaning", [
@@ -2062,8 +2089,8 @@ FROM runs ORDER BY device, seq;`),
         "At sequence 4 the group changes to 2, so 4 displaces 9. Device 2 starts its own group 0. No value crosses the device boundary."
       )
     ),
-    lesson("interval-islands", "Interval Merging and Running MAX", "Standard", [129],
-      "Combine overlapping intervals even when a short interval sits inside a long one.",
+    lesson("interval-islands", "Merge Overlapping Intervals", "Standard", [129],
+      "Use a running MAX to merge overlapping ranges, including nested ones.",
       [
         "Merge intervals by scanning them in start order. Here lo is the start, hi is the end and id breaks ties. Track the furthest end reached by any earlier interval, since an interval may contain several shorter ones.",
         table("Find the boundaries of a merged interval", "Expression|Meaning", [
@@ -2093,8 +2120,8 @@ FROM numbered GROUP BY grp ORDER BY start_at;`),
         recap("Why the running maximum matters for span 3", "Method|Prior end|New start|New group?", [["LAG(hi)",3,6,"Yes · incorrect"],["MAX(hi) over prior rows",8,6,"No"]])
       )
     ),
-    lesson("recursive", "Recursive CTEs, Anchors, and Termination", "Optional", [113],
-      "Define a starting row, a recursive step, and the condition that ends a traversal.",
+    lesson("recursive", "Recursive CTEs", "Optional", [113],
+      "Follow a hierarchy from its starting row and stop when no children remain.",
       [
         "A recursive CTE builds a result in rounds. The anchor supplies the starting rows. The recursive term reads the previous round and produces the next one.",
         table("Parts of a recursive query", "Part|Meaning", [
@@ -2124,7 +2151,7 @@ ORDER BY depth, employee_id;`),
     )
   ]),
   chapter("performance", "Query Rewrites, Execution Plans, and Partitioning", "Preserve query results, then evaluate the execution plan.", [
-    lesson("rewrites", "Indexable Predicates and Query Equivalence", "Standard", [1027],
+    lesson("rewrites", "Index-Friendly Filters", "Standard", [1027],
       "Rewrite predicates to support available access paths while preserving the same rows.",
       [
         "An index helps locate rows by a key. A B-tree stores keys in order. An indexable predicate is a condition the database can use to search those keys directly.",
@@ -2160,8 +2187,8 @@ WHERE occurred_at >= TIMESTAMP '2025-03-01'
         "Both queries use local timestamps. With a matching time index the range can provide scan bounds."
       )
     ),
-    lesson("plans", "EXPLAIN, Scan Types, and Multicolumn Indexes", "Essential", [],
-      "Read estimates, actual rows, loops, and buffer usage before choosing an index.",
+    lesson("plans", "Reading EXPLAIN", "Essential", [],
+      "Read scan types, row estimates, loops and buffer usage in an execution plan.",
       [
         "An execution plan is a tree of operations. The planner estimates how many rows each operation will produce. Read from the scans upward to the operations that combine or filter their results.",
         table("Inspecting a query plan", "Command|What it does", [
@@ -2177,14 +2204,13 @@ WHERE occurred_at >= TIMESTAMP '2025-03-01'
           ["Actual rows × loops","Approximate total rows emitted by this node."],
           ["Nested Loop","Run an inner lookup for each outer row."]
         ]),
-        "A multicolumn B-tree orders values by the first key and then by the next key within ties. An equality on the first key followed by a range on the second can narrow a scan.",
         table("Read one node before the whole tree", "Reported field|Interpretation", [
           ["rows=20","The estimate per execution."],
           ["actual rows=30 loops=4","About 120 emitted rows overall."],
           ["shared hit=12 read=2","12 shared-buffer hits and 2 reads. A read may still come from the OS cache."]
         ])
       ],
-      example("Investigate repeated joins on an event report", "A report with a region filter and a time range is slower than expected. Inspect the plan before changing indexes.",
+      example("Investigate repeated joins on an event report", "A report with a region filter and a time range is slower than expected. Which estimate is furthest from the measured row count?",
         table("events", "event_id|device_id|occurred_at", [[1,2,"2025-04-30 12:00"],[2,3,"2025-04-20 10:00"],[3,2,"2025-03-31 14:00"]]),
         table("devices", "device_id|region", [[2,"East"],[3,"West"]]),
         sql(`EXPLAIN (ANALYZE, BUFFERS)
@@ -2198,7 +2224,28 @@ WHERE d.region = 'East' AND e.occurred_at >= TIMESTAMP '2025-04-01';`),
         "The event scan produces 240 times the estimate. The inner lookup runs 120,000 times. Check statistics and the selectivity of both filters."
       )
     ),
-    lesson("partitions", "Partition Pruning and Planner Statistics", "Standard", [119],
+    lesson("composite-indexes", "Composite Indexes", "Essential", [],
+      "Choose the order of B-tree columns for equality and range filters.",
+      [
+        "A composite B-tree index sorts rows by its first key, then by its second key within each tie. For an equality filter and a range filter, putting the equality key first can narrow the scan.",
+        table("Match an index to a filter", "Index order|Meaning", [
+          ["(account_id, issued_at)","One account’s invoices are together and sorted by time."],
+          ["(issued_at, account_id)","A time range can span many accounts. Useful for a report across all accounts."]
+        ])
+      ],
+      example("Invoices for one account", "Which index places the matching rows together for a single account and date range?",
+        table("invoices", "id|account_id|issued_at", [[1,7,"2025-03-01"],[2,8,"2025-03-02"],[3,7,"2025-03-03"],[4,7,"2025-04-01"]]),
+        sql(`SELECT id FROM invoices
+WHERE account_id = 7
+  AND issued_at >= DATE '2025-03-01'
+  AND issued_at < DATE '2025-04-01'
+ORDER BY issued_at, id;`),
+        table("Invoice IDs in index order", "Index keys|First|Second|Third|Fourth", [["account_id, issued_at",1,3,4,2],["issued_at, account_id",1,2,3,4]]),
+        table("Result", "id", [[1],[3]]),
+        "In the account-first index, invoices 1 and 3 are adjacent. In the date-first index, invoice 2 belongs to another account and sits between them. The planner may still prefer a sequential scan for a small table."
+      )
+    ),
+    lesson("partitions", "Partition Pruning", "Standard", [119],
       "Distinguish skipping partitions from finding rows within one partition.",
       [
         "Range partitioning divides a stored table into pieces with different key bounds. Partition pruning skips pieces that cannot contain matching rows. A window partition only groups rows during a calculation.",
@@ -2221,7 +2268,7 @@ WHERE occurred_at >= TIMESTAMP '2025-03-01'
         recap("Separate two decisions", "Question|Evidence", [["Did pruning work?","Check which partitions ran."],["How did the chosen partition run?","Check the scan node and actual rows."]])
       )
     ),
-    lesson("keyset", "Keyset Pagination and Composite Ordering", "Standard", [120],
+    lesson("keyset", "Keyset Pagination", "Standard", [120],
       "Resume from the last returned row when sort directions differ.",
       [
         "Keyset pagination resumes after the last row returned. Save every sort value from that row as the cursor. A unique final key gives ties a stable order. The comparisons below assume non-NULL keys.",
@@ -2244,8 +2291,8 @@ ORDER BY priority DESC, id ASC LIMIT 2;`),
         "Use < for the descending priority and > for the ascending ID. The saved row itself is excluded."
       )
     ),
-    lesson("join-plans", "Nested Loop, Hash Join, and Merge Join", "Standard", [],
-      "Read how a join runs and distinguish extra work from extra result rows.",
+    lesson("join-plans", "Join Algorithms", "Standard", [],
+      "Compare nested loop, hash and merge joins and estimate the work each performs.",
       [
         "A logical join defines the pairs that qualify. The planner chooses a physical algorithm to find those pairs. In a nested loop, the outer input supplies rows and the inner input is searched for matches.",
         recap("Reading join nodes", "Node|How it finds matches|Useful when", [
@@ -2278,8 +2325,8 @@ GROUP BY ord ORDER BY ord;`),
     )
   ]),
   chapter("analytics", "Retention, Funnels, Cohorts, and Rolling Metrics", "Define the population, time windows, and reporting dates before writing SQL.", [
-    lesson("cohorts", "GENERATE_SERIES, Calendar Spines, and Zero Filling", "Essential", [1040,121],
-      "Build a complete calendar before calculating row-based calendar metrics.",
+    lesson("cohorts", "Fill Missing Dates", "Essential", [1040,121],
+      "Build a calendar with GENERATE_SERIES and fill dates with no events.",
       [
         "A calendar spine contains one row per reporting date, including dates with no activity. GENERATE_SERIES is a function that returns multiple rows and can appear in FROM.",
         table("Build a complete date axis", "Expression|Meaning", [
@@ -2329,7 +2376,7 @@ ORDER BY c.day;`),
         "Here the observation period begins on March 1, so early rows use the available dates. For a reporting slice of a longer history, calculate the window before filtering the output dates."
       )
     ),
-    lesson("lateral", "LATERAL and Per-Row Expansion", "Standard", [1054],
+    lesson("lateral", "LATERAL Joins", "Standard", [1054],
       "Supply each input row to a function or subquery and decide whether to keep empty results.",
       [
         "LATERAL lets a query on the right use values from the row on its left. Each left row may produce zero, one or many matches. Here expanded is the alias for the generated rows.",
@@ -2350,7 +2397,7 @@ ORDER BY o.id, s.seat;`),
         "The function uses a different upper bound for each order. A cross join would omit order 2."
       )
     ),
-    lesson("growth", "Period Joins for MoM and YoY Growth", "Essential", [50,88],
+    lesson("growth", "MoM & YoY Growth", "Essential", [50,88],
       "Match the exact comparison period even when a series skips months.",
       [
         "Month-over-month (MoM) compares a month with the prior month. Year-over-year (YoY) compares it with the same month a year earlier. Use a month start as the key for each period.",
@@ -2387,7 +2434,7 @@ WHERE c.month = DATE '2025-04-01' ORDER BY c.shop;`),
         "February cannot stand in for March. Shop 1 still has a valid annual comparison of 20 / 80 = 25%. Shop 2 grew by 40 units from zero, with no defined percentage."
       )
     ),
-    lesson("active", "Daily and Rolling Distinct Users", "Standard", [130],
+    lesson("active", "Rolling Active Users", "Standard", [130],
       "Count each person once across overlapping days without adding daily unique counts.",
       [
         "An active user has at least one qualifying event in the reporting window. Count the user once per window, even across several active days. The comparisons below use dates.",
@@ -2421,7 +2468,7 @@ GROUP BY c.day ORDER BY c.day;`),
         recap("Count each user once per reporting window", "Method|May 2|May 3", [["COUNT(DISTINCT uid) on the day",2,0],["COUNT(DISTINCT uid) over two days",2,2]])
       )
     ),
-    lesson("cohort-age", "Calendar Cohorts and Month Offsets", "Standard", [1024],
+    lesson("cohort-age", "Cohort Age", "Standard", [1024],
       "Align customers by time since signup, even across a year boundary.",
       [
         "A cohort groups people by a shared starting period. Month age counts the calendar month boundaries crossed from signup to activity. The signup month has age zero.",
@@ -2451,7 +2498,7 @@ FROM ages GROUP BY cohort, age ORDER BY cohort, age;`),
         recap("December 2024 signup · January 2025 activity", "Part|Arithmetic|Result", [["Year difference","12 × (2025 − 2024)",12],["Month difference","1 − 12",-11],["Age in months","12 − 11",1]])
       )
     ),
-    lesson("retention", "Cohort Eligibility and Retention Windows", "Essential", [102],
+    lesson("retention", "Cohort Retention", "Essential", [102],
       "Choose the population, return event, observation window, and counting unit.",
       [
         "Retention is the fraction of eligible people who return during a specified period. Subtract the signup date from the activity date to get the day offset. Signup is day zero. Let n be the number of days in the chosen horizon.",
@@ -2487,8 +2534,8 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
         "EXISTS counts a returning member once, even when several events match. The cutoff applies to the target date."
       )
     ),
-    lesson("funnel", "Ordered Event Matching and LATERAL Joins", "Standard", [101],
-      "Match each funnel step relative to the preceding qualifying event.",
+    lesson("funnel", "Conversion Funnels", "Standard", [101],
+      "Use LATERAL to find each user’s next qualifying step in order.",
       [
         "A funnel counts how many users or sessions reach ordered steps. Pick one counting unit and a starting event. For each later step, search within that unit after the preceding step and before the deadline.",
         table("Earliest qualifying event per step", "Expression|Meaning", [
@@ -2537,8 +2584,8 @@ ORDER BY v.user_id;`),
     )
   ]),
   chapter("metrics", "Experiment and Business Metrics", "Make counting units, attribution windows, and denominators explicit.", [
-    lesson("business-metrics", "Metric Grain, Distinct Counts, and Safe Denominators", "Essential", [118],
-      "Define numerator and denominator at the same entity and reporting grain.",
+    lesson("business-metrics", "Cancellation Rates", "Essential", [118],
+      "Count each eligible order once, even when it has several cancellation events.",
       [
         "Metric grain defines what counts as one observation. A rate divides the number of qualifying units by the number of eligible units. Use the same unit in both counts.",
         table("Choosing counts for a rate", "Expression|Meaning", [
@@ -2586,8 +2633,8 @@ ORDER BY m.market_id;`),
         "Market A contributes one cancelled order to the numerator, even though the source contains three cancellation events. Market C stays in the result with an undefined rate."
       )
     ),
-    lesson("attribution", "Attribution Windows and Conversion Flags", "Standard", [61],
-      "Translate event history into one outcome per eligible assignment.",
+    lesson("attribution", "Conversion Windows", "Standard", [61],
+      "Check whether a user converted within the allowed time after signup or assignment.",
       [
         "An attribution window determines whether an event can be credited to an assignment. Match the same user first, then test the event time against the start and end of that assignment’s window.",
         table("One decision per assignment", "Expression|Meaning", [
@@ -2625,7 +2672,7 @@ ORDER BY a.uid;`),
         "User 1 converts once. User 2 purchases exactly at the excluded endpoint. User 3 is still in the observation window and is excluded even though they purchased. User 4 stays in the denominator. Conversion is 1/3."
       )
     ),
-    lesson("experiments", "Assignment Grain and Event Attribution", "Standard", [114],
+    lesson("experiments", "A/B Test Metrics", "Standard", [114],
       "Convert an experiment’s event log into one outcome row per assigned unit.",
       [
         "An assignment links a user to an experiment group, called a variant. For a user-level conversion rate, reduce the data to one row per assigned user before comparing variants.",
@@ -2663,7 +2710,7 @@ ORDER BY variant;`),
         recap("From user outcomes to variant means", "SQL expression|Variant A|Variant B", [["AVG(converted::numeric)","(1 + 0) / 2 = 0.5","(1 + 0) / 2 = 0.5"],["AVG(support_tickets::numeric)","(1 + 0) / 2 = 0.5","(3 + 0) / 2 = 1.5"]])
       )
     ),
-    lesson("allocation", "Proportional Allocation and Rounding", "Optional", [131],
+    lesson("allocation", "Proportional Allocation", "Optional", [131],
       "Distribute a fixed total across lines and preserve every cent.",
       [
         "Proportional allocation divides a whole-number total among rows using nonnegative weights with a positive sum. A quota is the exact share before rounding.",
@@ -2711,20 +2758,14 @@ FROM ranked ORDER BY id;`),
     )
   ]),
   chapter("engineering", "Data Engineering SQL Patterns", "Build repeatable transformations and preserve history.", [
-    lesson("quality", "Business Keys, Deterministic Deduplication, and Data Checks", "Essential", [105,1059],
-      "Define what makes two rows duplicates and decide which version survives.",
+    lesson("quality", "Find Duplicate Keys", "Essential", [105],
+      "Normalize business keys and use HAVING to find repeated values.",
       [
-        "A business key identifies one entity across imports. Normalize the key before looking for duplicates. Choose a deterministic order when you need to keep one complete record.",
-        table("Checking keys and choosing a survivor", "Expression|Meaning", [
-          ["NULLIF(LOWER(TRIM(raw_key)), '') AS clean_key","For case-insensitive text, trim outer spaces, convert to lowercase and treat blank text as NULL."],
-          ["GROUP BY clean_key HAVING COUNT(*) > 1","Find repeated keys after setting missing keys aside."],
-          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC)","Rank records by newest known timestamp, using a unique ID to break ties. Keep position 1 in a later query."]
-        ]),
-        "NULLS LAST gives known timestamps priority. Keep missing keys separate so unrelated records do not collapse into one group.",
-        table("Normalized email key", "Raw email|Key|Action", [
-          [" Ada@X ","ada@x","Compare timestamps"],
-          ["ada@x","ada@x","Resolve ties by ID"],
-          ["   ",null,"Separate for review"]
+        "A business key identifies one entity across imports. Normalize the key before counting how many rows share it.",
+        table("Find repeated keys", "Expression|Meaning", [
+          ["NULLIF(LOWER(TRIM(raw_key)), '') AS clean_key","Trim a case-insensitive key, convert it to lowercase and treat blank text as NULL."],
+          ["WHERE clean_key IS NOT NULL","In the next query, exclude unknown keys so unrelated records do not form a group."],
+          ["GROUP BY clean_key HAVING COUNT(*) > 1","Return one row for each repeated key."]
         ])
       ],
       example("Count collisions before removing duplicates", "Which normalized contacts appear more than once?",
@@ -2736,7 +2777,18 @@ ORDER BY email_key;`),
         table("Normalize before grouping", "id|LOWER(TRIM(email))|Keep?", [[1,"a@x",true],[2,"a@x",true],[3,"''",false],[4,"b@x",true]]),
         table("Group counts before HAVING", "email_key|copies", [["a@x",2],["b@x",1]]),
         table("Result", "email_key|copies", [["a@x",2]])
-      ),
+      )
+    ),
+    lesson("deduplication", "Keep the Latest Record", "Essential", [1059],
+      "Use ROW_NUMBER to keep one valid row per key and break timestamp ties.",
+      [
+        "To keep one complete record per business key, remove invalid candidates first. Then sort each key’s remaining rows from newest to oldest.",
+        table("Choose a single record", "Expression|Meaning", [
+          ["WHERE clean_key IS NOT NULL","Keep missing keys separate so unrelated records do not collapse into one group."],
+          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC) AS rn","Number rows per key. Prefer a known timestamp and use the larger unique ID for ties."],
+          ["WHERE rn = 1","In the outer query, keep the first row for each key."]
+        ])
+      ],
       example("Retain the latest contact version by normalized email", "Keep the latest usable email per normalized key. Exclude blank and missing keys. The higher ID wins a time tie.",
         table("contact_import", "row_id|email|ingested_at", [[12," A@example.com ","10:00"],[19,"a@example.com","10:00"],[33,"b@example.com","11:00"],[40,"  ","12:00"]]),
         sql(`WITH normalized AS (
@@ -2744,7 +2796,7 @@ ORDER BY email_key;`),
     FROM contact_import
 ), ranked AS (
     SELECT *, ROW_NUMBER() OVER (
-        PARTITION BY email_key ORDER BY ingested_at DESC, row_id DESC
+        PARTITION BY email_key ORDER BY ingested_at DESC NULLS LAST, row_id DESC
     ) AS rn
     FROM normalized WHERE email_key IS NOT NULL
 )
@@ -2752,10 +2804,10 @@ SELECT row_id, email_key FROM ranked WHERE rn = 1 ORDER BY email_key;`),
         table("normalized · before removing missing keys", "row_id|email_key|ingested_at", [[12,"a@example.com","10:00"],[19,"a@example.com","10:00"],[33,"b@example.com","11:00"],[40,null,"12:00"]]),
         table("Intermediate ranked rows", "row_id|email_key|ingested_at|rn", [[12,"a@example.com","10:00",2],[19,"a@example.com","10:00",1],[33,"b@example.com","11:00",1]]),
         table("Result", "row_id|email_key", [[19,"a@example.com"],[33,"b@example.com"]]),
-        "Rows 19 and 33 survive. Check source and target row counts and business totals at the same grain when reconciling a load. Equal totals can still hide missing or duplicated keys."
+        "Rows 12 and 19 share a key and timestamp. The larger ID wins. Row 40 has no usable key and never enters the ranking."
       )
     ),
-    lesson("change-detection", "Snapshot Differences and Change Classification", "Essential", [1026],
+    lesson("change-detection", "Snapshot Differences", "Essential", [1026],
       "Identify inserts, updates and deletes without missing NULL transitions.",
       [
         "A snapshot records the state of the data at one point in time. Compare two complete snapshots using a unique, non-NULL key on each side. A missing row and a missing attribute have different meanings.",
@@ -2794,8 +2846,8 @@ ORDER BY id;`),
         "Account 1 moved from NULL to LA. Account 3 has NULL on both sides and stays out. On an incremental feed, account 2 might simply have had no new event. Require an explicit delete signal there."
       )
     ),
-    lesson("incremental", "Watermarks, Composite Cursors, and Idempotency", "Essential", [110],
-      "Resume batches safely and make reruns converge to the same result.",
+    lesson("incremental", "Incremental Loads", "Essential", [110],
+      "Resume at a saved watermark and make repeated writes safe.",
       [
         "A watermark records the last successfully processed position. A composite cursor uses a time and a unique tie-breaker together. Here last_time and last_id are the saved pair. All four key values must be non-NULL.",
         table("Reading the next batch", "Expression|Meaning", [
@@ -2823,7 +2875,7 @@ ORDER BY updated_at, change_id;`),
         "Filtering on time alone would lose change 43. Both cursor fields must be non-null and stable."
       )
     ),
-    lesson("late-data", "Late Arrivals, Lookback Windows, and Backfills", "Essential", [1025],
+    lesson("late-data", "Late Data Backfills", "Essential", [1025],
       "Use arrival time to discover affected keys and event time to repair the right totals.",
       [
         "An event’s business date determines which total it contributes to. Its arrival date determines when it becomes available. A lookback rechecks a recent time range. A backfill reruns an earlier period.",
@@ -2861,7 +2913,7 @@ GROUP BY sold ORDER BY sold;`),
         "The late 8 belongs to April 1. Recompute 30 + 8, then replace the old total with 38."
       )
     ),
-    lesson("cdc", "Change Data Capture and Versioned UPSERT", "Essential", [111],
+    lesson("cdc", "CDC Upserts", "Essential", [111],
       "Apply inserts, updates, and deletes in source order and handle repeated delivery.",
       [
         "Change data capture (CDC) records inserts, updates and deletes in a change log. Use an increasing sequence number to order events within each key. An upsert inserts a new key or updates one that already exists.",
@@ -2918,16 +2970,16 @@ SELECT * FROM applied ORDER BY id;`),
         "The stale row is skipped. Replaying the same batch changes nothing. This write example requires a writable database. Exercises run read-only."
       )
     ),
-    lesson("scd", "SCD Type 2, NULL-Safe Comparisons, and Temporal Joins", "Essential", [112,109],
-      "Preserve historical versions, detect changes, and join facts to the version valid at event time.",
+    lesson("scd", "SCD Type 2 Changes", "Essential", [112],
+      "Compare incoming rows with the open version to find new or changed customers.",
       [
-        "A slowly changing dimension (SCD) tracks descriptive attributes over time. Type 1 overwrites the stored value. Type 2 preserves history by closing the previous version and opening a new row at the change time.",
-        table("Finding and matching a version", "Expression|Meaning", [
-          ["valid_to IS NULL","Identify the open version when NULL marks an unbounded end."],
-          ["old_value IS DISTINCT FROM new_value","Detect a changed attribute even if one value is NULL."],
-          ["event_time >= valid_from AND (event_time < valid_to OR valid_to IS NULL)","After matching the entity key, include the version start and exclude its end. An open version has no upper bound."]
+        "A slowly changing dimension (SCD) stores attributes that change over time. Type 1 overwrites a value. Type 2 closes the previous version and inserts a new row to preserve history.",
+        table("Compare each incoming row to its current version", "Expression|Meaning", [
+          ["ON s.id = h.id AND h.valid_to IS NULL","Use a LEFT JOIN from snapshot s to history h. Only an open version can match."],
+          ["h.id IS NULL","No current version matched. Start a new version for this key."],
+          ["s.region IS DISTINCT FROM h.region","A change, including a transition to or from NULL, requires a new version."]
         ]),
-        "Versions for one key should never overlap. An overlap can count the same fact twice. A gap can leave it without a matching version."
+        "When a value changes, use the same timestamp to close the old version and open the new one."
       ],
       example("Identify new customer versions", "Which customers need a version if the incoming region is new or changed?",
         table("snapshot", "id|region", [[1,"West"],[2,null],[3,"North"]]),
@@ -2939,7 +2991,19 @@ WHERE h.id IS NULL OR s.region IS DISTINCT FROM h.region
 ORDER BY s.id;`),
         table("LEFT JOIN before WHERE", "s.id|s.region|h.id|h.region|Keep?", [[1,"West",1,"East",true],[2,null,2,null,false],[3,"North",null,null,true]]),
         table("Result", "id", [[1],[3]])
-      ),
+      )
+    ),
+    lesson("as-of", "SCD Type 2 Lookups", "Essential", [109],
+      "Join each fact to the SCD Type 2 version in effect at the event time.",
+      [
+        "An SCD Type 2 lookup retrieves the version valid when each event happened. Match the key and both time bounds in the ON clause of a LEFT JOIN to keep unmatched facts.",
+        table("Find the version in effect", "Expression|Meaning", [
+          ["fact.customer_id = history.customer_id","Compare versions for the same customer."],
+          ["fact.event_time >= history.valid_from","Include the start of the version."],
+          ["fact.event_time < history.valid_to OR history.valid_to IS NULL","Exclude the end. A NULL end means the version is still open. Put this test in parentheses when combining it with AND."]
+        ]),
+        "Overlapping versions can duplicate a fact. A gap leaves the fact with NULL dimension fields."
+      ],
       example("Find the customer region at purchase time", "Return each purchase with the customer region valid at the purchase timestamp, preserving purchases whose dimension version has not arrived.",
         table("customer_dim", "customer_id|region|valid_from|valid_to", [[7,"East","2025-01-01","2025-07-01"],[7,"West","2025-07-01",null]]),
         table("purchases", "purchase_id|customer_id|purchased_at", [[101,7,"2025-06-30"],[102,7,"2025-07-01"],[103,9,"2025-07-01"]]),
@@ -2955,8 +3019,8 @@ ORDER BY f.purchase_id;`),
         recap("What happens after a July move?", "Question|Type 1|Type 2", [["Region on a June sale","Current region","June region"],["Which row is current?","Only row","Open end, valid_to IS NULL"]])
       )
     ),
-    lesson("json-fields", "JSONB Fields, Text and Type Conversion", "Standard", [1055],
-      "Read nested object fields and distinguish JSON values from SQL text.",
+    lesson("json-fields", "Extract JSON Fields", "Standard", [1055],
+      "Read nested JSONB values as text and convert them to SQL types.",
       [
         "JSON objects contain named fields and arrays contain ordered elements. JSONB is PostgreSQL’s structured representation. Here payload is a JSONB column and key is a field name.",
         table("Choose the output type", "Expression|Meaning", [
@@ -2984,8 +3048,8 @@ FROM catalog ORDER BY id;`),
         table("Result", "id|price", [[1,12.5],[2,null]])
       )
     ),
-    lesson("json", "JSONB_ARRAY_ELEMENTS and LATERAL Joins", "Optional", [132],
-      "Turn nested payloads into typed records while preserving empty parents.",
+    lesson("json", "Expand JSON Arrays", "Optional", [132],
+      "Use JSONB_ARRAY_ELEMENTS and LATERAL to turn array items into rows.",
       [
         "JSONB_ARRAY_ELEMENTS takes a JSONB array and produces one row per element. An empty array produces no rows. Use a lateral join to expand an array belonging to each parent row.",
         table("Expand and name the elements", "Expression|Meaning", [
@@ -3030,7 +3094,11 @@ GROUP BY i.id ORDER BY i.id;`),
 const checks = {
   "plans": [
     table("Plan reading exercise", "Node|Estimated rows|Actual rows per loop|Loops", [["Seq Scan on accounts",20,4000,1],["Index Scan on invoices",2,3,4000]]),
-    "Which estimate is furthest off? How many invoice rows does the inner scan emit across all loops? Which index order suits equality on account_id followed by a range on issued_at?"
+    "Which estimate is furthest off? How many invoice rows does the inner scan emit across all loops?"
+  ],
+  "composite-indexes": [
+    table("Two invoice reports", "Report|Filters", [["Account history","One account and a date range"],["Monthly export","A date range across all accounts"]]),
+    "You have two B-tree indexes, (account_id, issued_at) and (issued_at, account_id). Which order better fits each report, and why?"
   ],
   "partitions": [
     "A report reads March 31 through April 2 inclusive. With monthly partitions, which scans should remain in the plan?"
@@ -3052,6 +3120,7 @@ const related = {
   "expressions": [83],
   "cleanup": [106,146],
   "strings": [13,106,146],
+  "regex": [106,146],
   "dates": [6,10,15,38,60,74,82,145,164],
   "periods": [6,10,15,151],
   "timezone": [128],
@@ -3067,7 +3136,8 @@ const related = {
   "count": [8,29,75,99,145,160,174],
   "sum": [10,20,21,32,72,84,150,153,156,168],
   "min": [6,17,79],
-  "totals": [6,10,17,32,74,150,100],
+  "totals": [6,17,32,74,150,100],
+  "time-buckets": [10,38,60],
   "having": [7,8,22,66,70,75,145,147,166,170],
   "count-join": [29,69,75,136,138,164,169],
   "with-basics": [22,176],
@@ -3082,7 +3152,8 @@ const related = {
   "scalar": [24,70,76,79,147],
   "group-max": [40,79,167,175,177],
   "exists": [29,44,70,81,138,141,152,153,157,165,172],
-  "membership": [49,70,81,153],
+  "membership": [49,81,153],
+  "any-all": [70],
   "division": [147],
   "sets": [49,77,115],
   "top-n": [7,9,24,33,38,40,68,141,171,175],
@@ -3104,6 +3175,7 @@ const related = {
   "recursive": [95],
   "rewrites": [76,153],
   "plans": [115,157,164],
+  "composite-indexes": [157,164],
   "partitions": [164],
   "keyset": [157],
   "join-plans": [115,173],
@@ -3118,12 +3190,14 @@ const related = {
   "attribution": [92,161],
   "experiments": [161],
   "allocation": [171],
-  "quality": [8,44,63,106,115,123,146,149,166],
+  "quality": [8,44,63,106,115,146,166],
+  "deduplication": [123,149,166],
   "change-detection": [115,158,159],
   "incremental": [157,159,166],
   "late-data": [115,166],
   "cdc": [158,159],
-  "scd": [124,156,159],
+  "scd": [159],
+  "as-of": [124,156,177],
   "json-fields": [172],
   "json": [172]
 };

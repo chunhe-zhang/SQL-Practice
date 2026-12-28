@@ -1,5 +1,5 @@
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved } from './progress.js?v=3';
+import { isSolved, rememberSolved, exerciseTopic } from './progress.js?v=4';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=11';
 
 const form = document.querySelector('#query-form');
@@ -228,7 +228,7 @@ function configureNavigation(params, exercise) {
 
   // Keep saved exercise links pointing to the right lesson after topic splits.
   function sourceTopic(key) {
-    const topic = params.get(key);
+    const topic = exerciseTopic(params.get(key), exercise.id);
     if (topic === 'intervals' && [1018, 90, 124].includes(exercise.id)) return 'overlapping-intervals';
     return topic === 'self-join' && [1016, 34, 56, 77, 140].includes(exercise.id)
       ? 'unique-pairs' : topic;
