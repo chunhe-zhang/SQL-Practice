@@ -1,5 +1,5 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, setLessonDone, currentTopic } from './progress.js?v=5';
+import { isSolved, lessonDone, currentTopic } from './progress.js?v=6';
 import { chapters, topics } from './lessons.js?v=28';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=14';
 
@@ -142,12 +142,6 @@ function syncProgress() {
     if (complete) parts.push('Completed');
     if (topic.learn.length) parts.push(solvedCount + '/' + topic.learn.length + ' solved');
     info.textContent = parts.join(' · ') || 'Reading';
-    const toggle = page.querySelector('#mark-lesson');
-    if (toggle) {
-      toggle.textContent = complete ? '✓ Completed' : 'Mark as complete';
-      toggle.setAttribute('aria-pressed', String(complete));
-      toggle.title = complete ? 'Mark this lesson as incomplete' : 'Mark this lesson as complete';
-    }
   }
 }
 
@@ -227,14 +221,7 @@ function renderLearn(bank) {
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
   const actions = node('div', '', 'lesson-actions');
-  const toggle = node('button');
-  toggle.id = 'mark-lesson';
-  toggle.type = 'button';
-  toggle.addEventListener('click', () => {
-    setLessonDone(topic, !lessonDone(topic));
-    syncProgress();
-  });
-  actions.append(node('h2', 'Practice this topic'), toggle);
+  actions.append(node('h2', 'Practice this topic'));
   practice.append(actions);
   if (topic.learn.length) {
     practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
