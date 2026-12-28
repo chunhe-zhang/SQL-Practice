@@ -1,7 +1,7 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, setLessonDone } from './progress.js?v=4';
-import { chapters, topics } from './lessons.js?v=22';
-import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, practiceBank } from './bank.js?v=11';
+import { chapters, topics } from './lessons.js?v=23';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=12';
 
 const params = new URLSearchParams(location.search);
 // Preserve links to the former single-function lessons.
@@ -413,8 +413,9 @@ function renderPractice(bank) {
   page.classList.add('practice-page');
   heading('Practice', 'Solve SQL interview questions across topics, with sample data or an ER diagram.');
   const filters = node('div', '', 'filters');
+  const practiceTopics = topics.filter(topic => topic.practice.some(id => bank.has(id)));
   const fields = [
-    { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
+    { label: 'Topic', options: [['all', 'All topics'], ...practiceTopics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
     { label: 'Difficulty', options: [['all', 'All levels'], ['Important', 'Important'], ['Easy', 'Easy'], ['Medium', 'Medium']] },
     { label: 'Question format', options: [['all', 'All formats'], ...Object.entries(formatLabels)] }
   ];
@@ -430,7 +431,7 @@ function renderPractice(bank) {
     filters.append(wrapper);
     return select;
   });
-  topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
+  topicsFilter.value = practiceTopics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
   if ([...difficulty.options].some(option => option.value === params.get('difficulty'))) {
     difficulty.value = params.get('difficulty');
   }
@@ -499,7 +500,7 @@ function renderMock(bank) {
   actions.append(start);
   const round = loadMock();
   if (round?.finished) message.textContent = 'Round complete.';
-  if (round && !round.finished && round.ids.every(id => bank.has(id))) {
+  if (round && !round.finished && round.ids.every(id => bank.has(id) || isArchived(id))) {
     actions.prepend(link(exerciseUrl(round.ids[round.step || 0], { mock: 1 }), 'Resume round', 'home-link'));
     start.textContent = 'Start a new round';
   }

@@ -5,7 +5,7 @@ async function readBank(file) {
 }
 
 export async function loadBank() {
-  const banks = await Promise.all([readBank('./exercises.json'), readBank('./schema-exercises.json?v=3')]);
+  const banks = await Promise.all([readBank('./exercises.json?v=2'), readBank('./schema-exercises.json?v=3')]);
   return banks.flat().map(q => easy.has(q.id) ? { ...q, difficulty: 'Easy' }
     : medium.has(q.id) ? { ...q, difficulty: 'Medium' } : q);
 }
@@ -20,7 +20,8 @@ const important = new Set([
   33, 34, 38, 42, 150, 175, // grouped ranking, pairs and comparisons
   54, 60, 63, 107, 155, 162, 163, // streaks, time windows and thresholds
   115, 123, 124, 156, 177, // reconciliation, deduplication and as-of joins
-  138, 151, 152, 153, 161 // missing activity, cohorts and funnels
+  138, 151, 152, 153, 161, // missing activity, cohorts and funnels
+  178, 179, 180, 181, 184, 185 // ties, audits, retention, sessions, fanout and ordered steps
 ]);
 
 export function practiceLabel(exercise) {
@@ -28,13 +29,21 @@ export function practiceLabel(exercise) {
 }
 
 export function loadInterviews() {
-  return readBank('./interview-exercises.json?v=1');
+  return readBank('./interview-exercises.json?v=2');
+}
+
+// Keep older links, drafts and in-progress rounds accessible. Exclude
+// specialist tasks and redundant variants from Practice and new rounds.
+const archived = new Set([21, 56, 82, 95, 106, 128, 169, 172]);
+
+export function isArchived(id) {
+  return archived.has(id);
 }
 
 export async function practiceBank(topics) {
   const [legacy, interviews] = await Promise.all([loadBank(), loadInterviews()]);
   const drills = new Set(topics.flatMap(t => t.learn));
-  return [...legacy, ...interviews].filter(q => q.difficulty && !drills.has(q.id));
+  return [...legacy, ...interviews].filter(q => q.difficulty && !drills.has(q.id) && !isArchived(q.id));
 }
 
 // Only for the Learn directory. Never add these to the Practice or Mock pools.
