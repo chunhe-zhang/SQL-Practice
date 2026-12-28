@@ -1,7 +1,7 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, setLessonDone, currentTopic } from './progress.js?v=5';
 import { chapters, topics } from './lessons.js?v=28';
-import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=13';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=14';
 
 const params = new URLSearchParams(location.search);
 if (params.has('topic')) params.set('topic', currentTopic(params.get('topic')));
