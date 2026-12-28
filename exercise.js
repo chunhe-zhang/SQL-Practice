@@ -1,6 +1,6 @@
 import { highlightValue } from './highlights.js?v=2';
 import { isSolved, rememberSolved } from './progress.js?v=3';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=10';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=11';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -80,8 +80,20 @@ function makeTable(columns, rows, label) {
 
 function displayExercise(exercise) {
   document.title = `${exercise.title} | SQL Practice`;
-  document.querySelector('#question-index').textContent = exercise.id >= 1000 || new URLSearchParams(location.search).has('from')
-    ? 'Learn · Exercise' : `#${String(exercise.id).padStart(2, '0')}${exercise.difficulty ? ' · ' + exercise.difficulty : ''}`;
+  const params = new URLSearchParams(location.search);
+  const index = document.querySelector('#question-index');
+  if (exercise.id >= 1000 || params.has('from')) {
+    index.textContent = 'Learn · Exercise';
+  } else {
+    const label = params.has('mock') ? exercise.difficulty : practiceLabel(exercise);
+    index.textContent = '#' + String(exercise.id).padStart(2, '0');
+    if (label) {
+      const badge = document.createElement('span');
+      badge.textContent = label;
+      if (label === 'Important') badge.className = 'level-important';
+      index.append(' · ', badge);
+    }
+  }
   document.querySelector('#question-title').textContent = exercise.title;
   const question = document.querySelector('#question');
 

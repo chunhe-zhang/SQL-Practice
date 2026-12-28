@@ -1,7 +1,7 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, setLessonDone } from './progress.js?v=3';
 import { chapters, topics } from './lessons.js?v=20';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, practiceBank } from './bank.js?v=10';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, practiceBank } from './bank.js?v=11';
 
 const params = new URLSearchParams(location.search);
 // Preserve links to the former single-function lessons.
@@ -397,7 +397,8 @@ function exerciseList(exercises, from = {}) {
     item.dataset.question = exercise.id;
     const title = node('span', exercise.title);
     if (!from.from && exercise.difficulty) {
-      const badge = node('small', exercise.difficulty, 'exercise-type level-' + exercise.difficulty.toLowerCase());
+      const label = practiceLabel(exercise);
+      const badge = node('small', label, 'exercise-type level-' + label.toLowerCase());
       if (exercise.diagram) badge.append(node('span', ' · ER diagram'));
       title.append(badge);
     } else if (exercise.diagram) title.append(node('small', formatLabels[exerciseFormat(exercise)], 'exercise-type'));
@@ -414,7 +415,7 @@ function renderPractice(bank) {
   const filters = node('div', '', 'filters');
   const fields = [
     { label: 'Topic', options: [['all', 'All topics'], ...topics.map(topic => [topic.id, topic.number + ' ' + topic.title])] },
-    { label: 'Difficulty', options: [['all', 'All levels'], ['Easy', 'Easy'], ['Medium', 'Medium']] },
+    { label: 'Difficulty', options: [['all', 'All levels'], ['Important', 'Important'], ['Easy', 'Easy'], ['Medium', 'Medium']] },
     { label: 'Question format', options: [['all', 'All formats'], ...Object.entries(formatLabels)] }
   ];
   const [topicsFilter, difficulty, formatFilter] = fields.map(({ label, options }) => {
@@ -430,7 +431,9 @@ function renderPractice(bank) {
     return select;
   });
   topicsFilter.value = topics.some(topic => topic.id === params.get('topic')) ? params.get('topic') : 'all';
-  if (['Easy', 'Medium'].includes(params.get('difficulty'))) difficulty.value = params.get('difficulty');
+  if ([...difficulty.options].some(option => option.value === params.get('difficulty'))) {
+    difficulty.value = params.get('difficulty');
+  }
   formatFilter.value = Object.hasOwn(formatLabels, params.get('format')) ? params.get('format') : 'all';
   const searchLabel = node('label', 'Search');
   const search = node('input');
@@ -464,7 +467,7 @@ function renderPractice(bank) {
     if (status.value !== 'all') extra.status = status.value;
     for (const [key, value] of Object.entries(extra)) state.set(key, value);
     const selection = candidates.filter(q =>
-      (difficulty.value === 'all' || q.difficulty === difficulty.value) &&
+      (difficulty.value === 'all' || practiceLabel(q) === difficulty.value) &&
       (status.value === 'all' || (status.value === 'done') === isSolved(q.id)) &&
       (!term || (q.title + ' ' + q.id).toLowerCase().includes(term)));
     history.replaceState(null, '', '?' + state);

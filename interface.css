@@ -183,6 +183,8 @@ h2,h3 {font-weight:630}
 .level-easy,.level-medium {font-weight:600}
 .level-easy {color:#77edbe}
 .level-medium {color:#ffcc7b}
+.level-important {color:#e1bdff;font-weight:650}
+.level-important::before {content:"★";margin-right:.33em;color:#d2a1ff}
 .exercise-type span {color:var(--muted);font-weight:450}
 @media (max-width:68rem) {
   .practice-page .filters {grid-template-columns:repeat(2,minmax(0,1fr))}

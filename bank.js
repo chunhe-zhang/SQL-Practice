@@ -14,6 +14,19 @@ export async function loadBank() {
 const easy = new Set([6,7,8,9,10,13,15,17,20,21,22,44,45,47,48,49,66,68,69,70,72,73,74,75,84,99,128,143]);
 const medium = new Set([24,25,29,31,32,33,34,36,37,38,39,40,42,54,56,58,59,60,63,71,76,77,79,81,82,83,89,90,92,94,95,98,100,106,107,115,123,124,136,137,138,139,140,141]);
 
+// Practice highlights reusable, multi-step interview patterns. Mock still draws
+// from the original difficulty pools, independently of this display label.
+const important = new Set([
+  33, 34, 38, 42, 150, 175, // grouped ranking, pairs and comparisons
+  54, 60, 63, 107, 155, 162, 163, // streaks, time windows and thresholds
+  115, 123, 124, 156, 177, // reconciliation, deduplication and as-of joins
+  138, 151, 152, 153, 161 // missing activity, cohorts and funnels
+]);
+
+export function practiceLabel(exercise) {
+  return important.has(exercise.id) ? 'Important' : exercise.difficulty;
+}
+
 export function loadInterviews() {
   return readBank('./interview-exercises.json?v=1');
 }
