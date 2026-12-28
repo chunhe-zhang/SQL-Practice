@@ -3567,7 +3567,7 @@
     "id": 1040,
     "title": "Queue Volume by Day",
     "prompt": [
-      "For each date from July 1 through July 4, 2025 inclusive, report the number of incoming tickets. Include dates without tickets and return zero on those dates. Sort by day ascending.",
+      "The calendar contains one row per day from July 1 through July 4, 2025. Count incoming tickets for each calendar date. Show zero for dates without tickets. Sort by day ascending.",
       "Return day, tickets."
     ],
     "tables": [
@@ -3605,6 +3605,43 @@
           [
             2,
             "2025-06-30"
+          ]
+        ]
+      },
+      {
+        "name": "calendar",
+        "columns": [
+          [
+            "day",
+            "date"
+          ]
+        ],
+        "sample": [
+          [
+            "2025-07-01"
+          ],
+          [
+            "2025-07-02"
+          ],
+          [
+            "2025-07-03"
+          ],
+          [
+            "2025-07-04"
+          ]
+        ],
+        "test": [
+          [
+            "2025-07-01"
+          ],
+          [
+            "2025-07-02"
+          ],
+          [
+            "2025-07-03"
+          ],
+          [
+            "2025-07-04"
           ]
         ]
       }
@@ -3650,6 +3687,104 @@
           1
         ]
       ]
+    ],
+    "extra": [
+      {
+        "data": [
+          [
+            [
+              8,
+              "2025-06-30"
+            ],
+            [
+              9,
+              "2025-07-05"
+            ]
+          ],
+          [
+            [
+              "2025-07-01"
+            ],
+            [
+              "2025-07-02"
+            ],
+            [
+              "2025-07-03"
+            ],
+            [
+              "2025-07-04"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-07-01",
+            0
+          ],
+          [
+            "2025-07-02",
+            0
+          ],
+          [
+            "2025-07-03",
+            0
+          ],
+          [
+            "2025-07-04",
+            0
+          ]
+        ]
+      },
+      {
+        "data": [
+          [
+            [
+              1,
+              "2025-07-01"
+            ],
+            [
+              2,
+              "2025-07-04"
+            ],
+            [
+              3,
+              "2025-07-04"
+            ]
+          ],
+          [
+            [
+              "2025-07-01"
+            ],
+            [
+              "2025-07-02"
+            ],
+            [
+              "2025-07-03"
+            ],
+            [
+              "2025-07-04"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "2025-07-01",
+            1
+          ],
+          [
+            "2025-07-02",
+            0
+          ],
+          [
+            "2025-07-03",
+            0
+          ],
+          [
+            "2025-07-04",
+            2
+          ]
+        ]
+      }
     ]
   },
   {

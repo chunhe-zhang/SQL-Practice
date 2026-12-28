@@ -1,12 +1,11 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, setLessonDone } from './progress.js?v=4';
-import { chapters, topics } from './lessons.js?v=24';
-import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=12';
+import { isSolved, lessonDone, setLessonDone, currentTopic } from './progress.js?v=5';
+import { chapters, topics } from './lessons.js?v=25';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=13';
 
 const params = new URLSearchParams(location.search);
-// Preserve links to the former single-function lessons.
-const mergedTopics = new Map([['avg', 'sum'], ['max', 'min']]);
-if (mergedTopics.has(params.get('topic'))) params.set('topic', mergedTopics.get(params.get('topic')));
+if (params.has('topic')) params.set('topic', currentTopic(params.get('topic')));
+if (params.get('chapter') === 'metrics') params.set('chapter', 'analytics');
 if (params.get('format') === 'schema') params.set('format', 'diagram');
 const mode = params.get('mode') || 'learn';
 const page = document.querySelector('#page');
@@ -30,11 +29,6 @@ function heading(title, description = '') {
   if (description) block.append(node('p', description, 'muted'));
   page.append(block);
 }
-
-function topicLabel(topic) {
-  return node('span', topic.priority, 'priority ' + topic.priority.toLowerCase());
-}
-
 
 const symbols = ["M3 4h18v16H3z M3 9h18 M9 9v11 M3 14h18","M15 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M21 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0","M4 19V9m5 10V4m6 15v-6m5 6V7","M3 5h12v7H3z M9 16v3h12v-7h-2 M5 16v3","M3 4h18v16H3z M3 9h18 M3 15h18 M9 9v6 M15 9v6","M5 3h5v5H5z M14 16h5v5h-5z M10 5.5h7v6m-3-3 3 3 3-3 M14 18H7v-6m-3 3 3-3 3 3","M3 18a10 10 0 1 1 18 0 M12 14l5-6 M12 6v1M6 10l1 1m4 4a1 1 0 1 1 2 0 1 1 0 1 1-2 0","M3 5h18l-7 8v6l-4 2v-8z","M11 3a9 9 0 1 0 10 10H11z M15 3v6h6a8 8 0 0 0-6-6","M2 12l10-5 10 5-10 5z M2 16l10 5 10-5 M2 8l10-5 10 5"];
 const resumeKey = 'sql-practice:last-topic';
@@ -69,30 +63,19 @@ function showQuestions(container, finished, total) {
 }
 
 function showLessons(container, lessons) {
-  container.replaceChildren();
+  const done = lessons.filter(lessonDone).length;
+  const total = lessons.length;
   const compact = container.classList.contains('chapter-progress');
-  for (const tier of ['Essential', 'Standard', 'Optional']) {
-    const group = lessons.filter(topic => topic.priority === tier);
-    if (!group.length) continue;
-    const done = group.filter(lessonDone).length;
-    const item = node('span', '', 'tier-meter');
-    item.dataset.tier = tier;
-    item.classList.toggle('finished', done === group.length);
-    const label = node('span', tier, 'tier-label');
-    const count = node('span', done + ' / ' + group.length, 'tier-count');
-    item.append(label, count);
-    if (!compact && tier === 'Essential') {
-      const percent = node('strong', Math.round(100 * done / group.length) + '%');
-      percent.setAttribute('aria-hidden', 'true');
-      item.append(percent);
-    }
-    const bar = node('progress');
-    bar.max = group.length;
-    bar.value = done;
-    bar.setAttribute('aria-label', tier + ' lessons completed');
-    item.append(bar);
-    container.append(item);
-  }
+  container.classList.add('study-progress');
+  container.classList.toggle('finished', done === total);
+  const label = node('span', done + ' / ' + total + (compact ? ' lessons' : ' lessons completed'));
+  const percent = node('strong', Math.round(100 * done / total) + '%');
+  percent.setAttribute('aria-hidden', 'true');
+  const bar = node('progress');
+  bar.max = total;
+  bar.value = done;
+  bar.setAttribute('aria-label', 'Lessons completed');
+  container.replaceChildren(label, percent, bar);
 }
 
 function refreshPath() {
@@ -103,13 +86,12 @@ function refreshPath() {
   }
   const resume = page.querySelector('#resume');
   if (!resume) return;
-  const essential = topics.filter(t => t.priority === 'Essential');
-  const pending = essential.filter(t => !lessonDone(t));
+  const pending = topics.filter(t => !lessonDone(t));
   let recent;
-  try { recent = localStorage.getItem(resumeKey); } catch {}
-  const target = pending.find(t => t.id === recent) || pending[0] || essential[0];
+  try { recent = currentTopic(localStorage.getItem(resumeKey)); } catch {}
+  const target = pending.find(t => t.id === recent) || pending[0] || topics[0];
   resume.href = '?topic=' + target.id;
-  resume.textContent = !pending.length ? 'Review Essential →' : recent || pending.length < essential.length
+  resume.textContent = !pending.length ? 'Review lessons →' : recent || pending.length < topics.length
     ? 'Continue ' + target.number + ' →' : 'Start learning →';
   resume.title = target.title;
   showLessons(page.querySelector('.path-status'), topics);
@@ -119,7 +101,7 @@ function chapterCard(card, section) {
   const i = chapters.indexOf(section);
   const icon = node('span', '', 'symbol');
   icon.setAttribute('aria-hidden','true');
-  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + symbols[i] + '"/></svg>';
+  icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + symbols[[0, 1, 2, 3, 4, 5, 8, 9][i]] + '"/></svg>';
   card.prepend(icon);
   card.append(node('div', '', 'chapter-progress'));
 }
@@ -144,7 +126,7 @@ function syncProgress() {
 
   for (const card of page.querySelectorAll('[data-chapter]')) {
     const chapter = chapters.find(c => c.id === card.dataset.chapter);
-    const required = chapter.parts.filter(t => t.priority === 'Essential');
+    const required = chapter.parts;
     card.classList.toggle('completed', required.length > 0 && required.every(lessonDone));
     card.querySelector('.lesson-number').textContent = 'Chapter ' + String(chapters.indexOf(chapter) + 1).padStart(2, '0');
     showLessons(card.querySelector('.chapter-progress'), chapter.parts);
@@ -181,25 +163,18 @@ function renderLearn(bank) {
   if (!topic) {
     const list = node('div', '', 'topic-list');
     if (!chapter) {
-      heading('SQL for data interviews', 'Explore PostgreSQL with worked examples and hands-on queries.');
+      heading('SQL Live Coding', 'Learn common interview patterns, follow worked examples and write SQL in PostgreSQL.');
       overview();
-      const legend = node('div', '', 'priority-guide');
-      for (const [priority, text] of [['Essential', 'Core interview skills'], ['Standard', 'Common extensions'], ['Optional', 'Specialized topics']]) {
-        const item = node('span', '', 'muted');
-        item.append(topicLabel({ priority }), ' ' + text);
-        legend.append(item);
-      }
-      page.append(legend);
       chapters.forEach(section => {
         const card = link('?chapter=' + section.id, '', 'topic-card');
         card.dataset.chapter = section.id;
         card.append(node('span', '', 'lesson-number'));
         card.append(node('h2', section.title), node('p', section.summary, 'muted'));
-        syntaxText(card.querySelector('p'), /\b(?:query clauses|date operations|missing rows|joined result|reporting grain|distributions|membership|missing values|running totals|moving averages|sessions|execution plan|time windows|reporting dates|attribution windows|denominators|repeatable transformations|history)\b/gi, () => 'term');
+        syntaxText(card.querySelector('p'), /\b(?:sort rows|missing values|missing combinations|double counting|membership|running totals|moving averages|streaks|sessions|retention|duplicate keys|snapshots)\b/gi, () => 'term');
         chapterCard(card, section);
         list.append(card);
       });
-      page.append(list, legend);
+      page.append(list);
       return;
     }
     page.append(link('./', '← All chapters', 'back-link'));
@@ -211,7 +186,7 @@ function renderLearn(bank) {
     for (const section of topics.filter(item => item.chapterId === chapter.id)) {
       const card = link('?topic=' + section.id, '', 'topic-card');
       const label = node('div', '', 'topic-title');
-      label.append(node('h2', section.number + ' ' + section.title), topicLabel(section));
+      label.append(node('h2', section.number + ' ' + section.title));
       card.dataset.lesson = section.id;
       card.append(label, node('p', section.summary, 'muted'), node('div', '', 'progress-info'));
       list.append(card);
@@ -228,7 +203,7 @@ function renderLearn(bank) {
   title.prepend(node('span', topic.number + ' ', 'lesson-id'));
   const meta = node('div', '', 'lesson-progress');
   meta.dataset.lesson = topic.id;
-  meta.append(topicLabel(topic), node('span', '', 'progress-info'));
+  meta.append(node('span', '', 'progress-info'));
   meta.append(readingSize());
   page.lastElementChild.append(meta);
   const article = node('article', '', 'lesson');
@@ -261,8 +236,6 @@ function renderLearn(bank) {
   });
   actions.append(node('h2', 'Practice this topic'), toggle);
   practice.append(actions);
-  appendLessonBlocks(practice, topic.checks);
-  if (topic.checks.length) highlightLesson(practice);
   if (topic.learn.length) {
     practice.append(exerciseList(topic.learn.map(id => bank.get(id)), { from: topic.id }));
   }

@@ -35,12 +35,14 @@ export function isSolved(id) {
 export function lessonDone(topic) {
   const choice = read('lesson:' + topic.id);
   if (choice === '1' || choice === '0') return choice === '1';
+  if (read('credit:' + topic.id) === '1') return true;
   return topic.learn.length > 0 && topic.learn.every(isSolved);
 }
 
 export function setLessonDone(topic, done) {
   // Undoing an early manual check should still allow the last drill to complete the lesson.
   const allSolved = topic.learn.length > 0 && topic.learn.every(isSolved);
+  if (!done && read('credit:' + topic.id) === '1') write('credit:' + topic.id, '0');
   write('lesson:' + topic.id, done ? '1' : allSolved ? '0' : 'auto');
 }
 
@@ -89,4 +91,56 @@ if (read('migration:focused-lessons') !== '1') {
     }
   }
   write('migration:focused-lessons', '1');
+}
+
+// Deep links use the original slugs even when two lessons share a new page.
+const redirects = new Map([
+  ["avg","sum"],
+  ["max","min"],
+  ["strings","cleanup"],
+  ["unique-pairs","self-join"],
+  ["as-of","intervals"],
+  ["totals","min"],
+  ["scalar","derived"],
+  ["membership","exists"],
+  ["cohorts","count-join"],
+  ["value-functions","first-latest"],
+  ["attribution","funnel"],
+  ["distributions","min"],
+  ["subtotals","groups"],
+  ["any-all","exists"],
+  ["frequencies","group-max"],
+  ["cdc","deduplication"],
+  ["scd","change-detection"],
+  ["experiments","business-metrics"],
+  ["keyset","select"],
+  ["incremental","select"],
+  ["late-data","time-buckets"],
+  ["allocation","ratios"],
+  ["interval-islands","overlapping-intervals"],
+  ["timezone","dates"],
+  ["regex","cleanup"],
+  ["quantiles","top-n"]
+]);
+export const currentTopic = id => redirects.get(id) ?? id;
+
+// Preserve earned credit once, before the larger exercise lists take effect.
+// Explicit marks and each original exercise key remain untouched.
+if (read('migration:live-coding') !== '1') {
+  const previousDrills = [
+    ["cleanup",[1046]],
+    ["self-join",[11]],
+    ["intervals",[1060]],
+    ["min",[1038,64,1044]],
+    ["count-join",[1019]],
+    ["derived",[1057]],
+    ["exists",[1032]]
+  ];
+  for (const [id, learn] of previousDrills) {
+    const choice = read('lesson:' + id);
+    if (choice !== '1' && choice !== '0' && learn.every(isSolved)) {
+      write('credit:' + id, '1');
+    }
+  }
+  write('migration:live-coding', '1');
 }

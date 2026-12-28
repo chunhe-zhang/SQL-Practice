@@ -34,7 +34,7 @@ export function loadInterviews() {
 
 // Keep older links, drafts and in-progress rounds accessible. Exclude
 // specialist tasks and redundant variants from Practice and new rounds.
-const archived = new Set([21, 56, 82, 95, 106, 128, 169, 172]);
+const archived = new Set([21, 56, 82, 95, 106, 128, 169, 172, 7, 32, 98, 100, 157, 173]);
 
 export function isArchived(id) {
   return archived.has(id);
@@ -42,13 +42,15 @@ export function isArchived(id) {
 
 export async function practiceBank(topics) {
   const [legacy, interviews] = await Promise.all([loadBank(), loadInterviews()]);
+  // Only intentionally mapped interview questions can enter Practice and new mocks.
+  const pool = new Set(topics.flatMap(t => t.practice));
   const drills = new Set(topics.flatMap(t => t.learn));
-  return [...legacy, ...interviews].filter(q => q.difficulty && !drills.has(q.id) && !isArchived(q.id));
+  return [...legacy, ...interviews].filter(q => q.difficulty && pool.has(q.id) && !drills.has(q.id) && !isArchived(q.id));
 }
 
 // Only for the Learn directory. Never add these to the Practice or Mock pools.
 export function loadDrills() {
-  return readBank('./learn-exercises.json?v=4');
+  return readBank('./learn-exercises.json?v=5');
 }
 
 export function exerciseUrl(id, params = {}) {

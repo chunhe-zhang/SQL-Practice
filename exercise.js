@@ -1,6 +1,6 @@
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved, exerciseTopic } from './progress.js?v=4';
-import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=12';
+import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=5';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=13';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -79,7 +79,7 @@ function makeTable(columns, rows, label) {
 }
 
 function displayExercise(exercise) {
-  document.title = `${exercise.title} | SQL Practice`;
+  document.title = `${exercise.title} | SQL Live Coding`;
   const params = new URLSearchParams(location.search);
   const index = document.querySelector('#question-index');
   if (exercise.id >= 1000 || params.has('from')) {
@@ -230,8 +230,8 @@ function configureNavigation(params, exercise) {
   function sourceTopic(key) {
     const topic = exerciseTopic(params.get(key), exercise.id);
     if (topic === 'intervals' && [1018, 90, 124].includes(exercise.id)) return 'overlapping-intervals';
-    return topic === 'self-join' && [1016, 34, 56, 77, 140].includes(exercise.id)
-      ? 'unique-pairs' : topic;
+    if (topic === 'cohorts' && key === 'practice') return 'count-join';
+    return currentTopic(topic);
   }
   const topic = sourceTopic('from');
   if (topic && /^[a-z-]+$/.test(topic)) {
