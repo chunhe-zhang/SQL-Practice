@@ -1,6 +1,6 @@
 import { highlightValue } from './highlights.js?v=2';
 import { isSolved, rememberSolved } from './progress.js?v=3';
-import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=9';
+import { exerciseFormat, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=10';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
