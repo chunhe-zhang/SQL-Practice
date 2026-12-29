@@ -562,7 +562,7 @@ FROM members ORDER BY id;`),
       )
     )
   ]),
-  chapter("joins", "Joins", "Match rows, check ranges and identify gaps across tables.", [
+  chapter("joins", "Joins", "Match rows, check ranges and compare snapshots across tables.", [
     lesson("join-types", "INNER, LEFT & RIGHT JOIN", [67,1031], [9,20,34,47,69,72,73,75,77,81,144,147,156,159,160],
       "Choose which unmatched rows to keep with INNER, LEFT and RIGHT JOIN.",
       null,
@@ -1201,9 +1201,68 @@ ORDER BY sku;`),
         ]),
         "With WHERE, C drops out because 8 equals 8. B stays because NULL IS DISTINCT FROM 0 is true. A and D stay because each is missing a key on one side."
       )
+    ),
+    lesson("change-detection", "Snapshot Differences", [1026], [115,159,179],
+      "Identify inserts, updates and deletes without missing NULL transitions.",
+      guide("Which keys were inserted, updated or deleted?",
+        ["FULL JOIN complete snapshots on the business key.","Classify missing sides first.","Compare attributes and drop unchanged rows."],
+        "An absent key in a partial feed does not establish a deletion."),
+      [
+        "A snapshot records the state of the data at one point in time. Compare two complete snapshots using a unique, non-NULL key on each side. A missing row and a missing attribute have different meanings.",
+        table("Classify the keys before comparing values", "Expression|Meaning", [
+          ["FULL JOIN","Keep all keys that appear in either snapshot."],
+          ["old_id IS NULL","The key appears only in the new snapshot. Classify it as an insert."],
+          ["new_id IS NULL","The key has disappeared. Infer a deletion only if the new snapshot is complete."],
+          ["old_value IS DISTINCT FROM new_value","For a matched key, detect a value change including a change to or from NULL."]
+        ]),
+        table("Classify each key", "Before|After|Action", [
+          ["Absent","Present","Insert"],
+          ["Present","Absent","Delete"],
+          ["NULL city","LA","Update"],
+          ["NULL city","NULL city","No change"]
+        ]),
+        table("Compare city and tier separately. Either change qualifies.", "old_city|old_tier|new_city|new_tier|Changed?", [
+          [null,1,null,1,false],
+          [null,1,null,2,true],
+          [null,1,"LA",1,true]
+        ])
+      ],
+      example("Produce a change set", "Classify changed accounts while suppressing unchanged rows.",
+        table("before_load", "id|city|tier", [
+          [1,null,1],
+          [2,"NY",2],
+          [3,null,1]
+        ]),
+        table("after_load", "id|city|tier", [
+          [1,"LA",1],
+          [3,null,1],
+          [4,"NY",2]
+        ]),
+        sql(`SELECT COALESCE(a.id, b.id) AS id,
+       CASE WHEN b.id IS NULL THEN 'insert'
+            WHEN a.id IS NULL THEN 'delete'
+            ELSE 'update' END AS action
+FROM before_load b FULL JOIN after_load a ON a.id = b.id
+WHERE b.id IS NULL OR a.id IS NULL
+   OR a.city IS DISTINCT FROM b.city
+   OR a.tier IS DISTINCT FROM b.tier
+ORDER BY id;`),
+        table("FULL JOIN before filtering unchanged rows", "b.id|b.city|b.tier|a.id|a.city|a.tier|Decision", [
+          [1,null,1,1,"LA",1,"Update"],
+          [2,"NY",2,null,null,null,"Delete"],
+          [3,null,1,3,null,1,"Skip"],
+          [null,null,null,4,"NY",2,"Insert"]
+        ]),
+        table("Result", "id|action", [
+          [1,"update"],
+          [2,"delete"],
+          [4,"insert"]
+        ]),
+        "Account 1 moved from NULL to LA. Account 3 has NULL on both sides and stays out. On an incremental feed, account 2 might simply have had no new event. Require an explicit delete signal there."
+      )
     )
   ]),
-  chapter("aggregation", "Aggregation & CTEs", "Group rows, build reusable query steps and calculate rates without double counting.", [
+  chapter("aggregation", "Aggregation & CTEs", "Group rows, find duplicate keys and calculate rates with CTEs.", [
     lesson("groups", "GROUP BY", [1036], [6,8,9,17,20,22,31,40,45,66,68,70,75,99,136,139,144,145,146,170,176],
       "Decide what one row represents before calculating any totals.",
       null,
@@ -1649,6 +1708,45 @@ FROM ledger;`),
           ["COUNT(*)","Every entry",3],
           ["COUNT(*) FILTER (WHERE kind = 'sale')","Only sales",2],
           ["SUM(CASE WHEN kind = 'sale' THEN 1 ELSE 0 END)","Add one for each sale",2]
+        ])
+      )
+    ),
+    lesson("quality", "Find Duplicate Keys", [105], [8,63,115,146,166,179],
+      "Normalize business keys and use HAVING to find repeated values.",
+      guide("Which business keys occur more than once?",
+        ["Normalize the key and exclude invalid values.","Group by the normalized key.","Keep counts above one."],
+        "Grouping by a unique row ID prevents duplicates from meeting."),
+      [
+        "A business key identifies one entity across imports. Normalize the key before counting how many rows share it.",
+        table("Find repeated keys", "Expression|Meaning", [
+          ["NULLIF(LOWER(TRIM(raw_key)), '') AS clean_key","Trim a case-insensitive key, convert it to lowercase and treat blank text as NULL."],
+          ["WHERE clean_key IS NOT NULL","In the next query, exclude unknown keys so unrelated records do not form a group."],
+          ["GROUP BY clean_key HAVING COUNT(*) > 1","Return one row for each repeated key."]
+        ])
+      ],
+      example("Count collisions before removing duplicates", "Which normalized contacts appear more than once?",
+        table("contacts", "id|email", [
+          [1," A@x "],
+          [2,"a@x"],
+          [3," "],
+          [4,"b@x"]
+        ]),
+        sql(`SELECT LOWER(TRIM(email)) AS email_key, COUNT(*) AS copies
+FROM contacts WHERE TRIM(email) <> ''
+GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1
+ORDER BY email_key;`),
+        table("Normalize before grouping", "id|LOWER(TRIM(email))|Keep?", [
+          [1,"a@x",true],
+          [2,"a@x",true],
+          [3,"''",false],
+          [4,"b@x",true]
+        ]),
+        table("Group counts before HAVING", "email_key|copies", [
+          ["a@x",2],
+          ["b@x",1]
+        ]),
+        table("Result", "email_key|copies", [
+          ["a@x",2]
         ])
       )
     ),
@@ -2479,7 +2577,7 @@ ORDER BY b.id;`),
       )
     )
   ]),
-  chapter("windows", "Window Functions", "Order rows within groups, rank ties and calculate running totals and moving averages.", [
+  chapter("windows", "Window Functions", "Rank rows, keep the latest version per key and calculate running totals and moving averages.", [
     lesson("over", "OVER, PARTITION BY & ORDER BY", [1104], [33,39,123,168,175],
       "Define the rows a window function sees and the order it uses.",
       null,
@@ -3017,6 +3115,54 @@ ORDER BY account_id;`),
           [8,23,"10:15"]
         ]),
         "Event 19 wins the tie at 11:00. The numbering restarts for account 8, so its latest event also gets position 1."
+      )
+    ),
+    lesson("deduplication", "Keep the Latest Record", [1059], [123],
+      "Use ROW_NUMBER to keep one valid row per key and break timestamp ties.",
+      guide("Which version should survive for each business key?",
+        ["Clean keys and filter invalid candidates.","Number rows by recency within each key.","Keep the first row."],
+        "Filtering after ranking may discard the latest valid row."),
+      [
+        "To keep one complete record per business key, remove invalid candidates first. Then sort each key’s remaining rows from newest to oldest.",
+        table("Choose a single record", "Expression|Meaning", [
+          ["WHERE clean_key IS NOT NULL","Keep missing keys separate so unrelated records do not collapse into one group."],
+          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC) AS rn","Number rows per key. Prefer a known timestamp and use the larger unique ID for ties."],
+          ["WHERE rn = 1","In the outer query, keep the first row for each key."]
+        ])
+      ],
+      example("Retain the latest contact version by normalized email", "Keep the latest usable email per normalized key. Exclude blank and missing keys. The higher ID wins a time tie.",
+        table("contact_import", "row_id|email|ingested_at", [
+          [12," A@example.com ","10:00"],
+          [19,"a@example.com","10:00"],
+          [33,"b@example.com","11:00"],
+          [40,"  ","12:00"]
+        ]),
+        sql(`WITH normalized AS (
+    SELECT row_id, NULLIF(LOWER(TRIM(email)), '') AS email_key, ingested_at
+    FROM contact_import
+), ranked AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY email_key ORDER BY ingested_at DESC NULLS LAST, row_id DESC
+    ) AS rn
+    FROM normalized WHERE email_key IS NOT NULL
+)
+SELECT row_id, email_key FROM ranked WHERE rn = 1 ORDER BY email_key;`),
+        table("normalized · before removing missing keys", "row_id|email_key|ingested_at", [
+          [12,"a@example.com","10:00"],
+          [19,"a@example.com","10:00"],
+          [33,"b@example.com","11:00"],
+          [40,null,"12:00"]
+        ]),
+        table("Intermediate ranked rows", "row_id|email_key|ingested_at|rn", [
+          [12,"a@example.com","10:00",2],
+          [19,"a@example.com","10:00",1],
+          [33,"b@example.com","11:00",1]
+        ]),
+        table("Result", "row_id|email_key", [
+          [19,"a@example.com"],
+          [33,"b@example.com"]
+        ]),
+        "Rows 12 and 19 share a key and timestamp. The larger ID wins. Row 40 has no usable key and never enters the ranking."
       )
     ),
     lesson("running-total", "Running Totals", [85,91], [163,181],
@@ -3811,94 +3957,7 @@ FROM runs ORDER BY device, seq;`),
       )
     )
   ]),
-  chapter("analytics", "Business & Data Patterns", "Resolve duplicates, measure retention, follow conversions and compare snapshots.", [
-    lesson("quality", "Find Duplicate Keys", [105], [8,63,115,146,166,179],
-      "Normalize business keys and use HAVING to find repeated values.",
-      guide("Which business keys occur more than once?",
-        ["Normalize the key and exclude invalid values.","Group by the normalized key.","Keep counts above one."],
-        "Grouping by a unique row ID prevents duplicates from meeting."),
-      [
-        "A business key identifies one entity across imports. Normalize the key before counting how many rows share it.",
-        table("Find repeated keys", "Expression|Meaning", [
-          ["NULLIF(LOWER(TRIM(raw_key)), '') AS clean_key","Trim a case-insensitive key, convert it to lowercase and treat blank text as NULL."],
-          ["WHERE clean_key IS NOT NULL","In the next query, exclude unknown keys so unrelated records do not form a group."],
-          ["GROUP BY clean_key HAVING COUNT(*) > 1","Return one row for each repeated key."]
-        ])
-      ],
-      example("Count collisions before removing duplicates", "Which normalized contacts appear more than once?",
-        table("contacts", "id|email", [
-          [1," A@x "],
-          [2,"a@x"],
-          [3," "],
-          [4,"b@x"]
-        ]),
-        sql(`SELECT LOWER(TRIM(email)) AS email_key, COUNT(*) AS copies
-FROM contacts WHERE TRIM(email) <> ''
-GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1
-ORDER BY email_key;`),
-        table("Normalize before grouping", "id|LOWER(TRIM(email))|Keep?", [
-          [1,"a@x",true],
-          [2,"a@x",true],
-          [3,"''",false],
-          [4,"b@x",true]
-        ]),
-        table("Group counts before HAVING", "email_key|copies", [
-          ["a@x",2],
-          ["b@x",1]
-        ]),
-        table("Result", "email_key|copies", [
-          ["a@x",2]
-        ])
-      )
-    ),
-    lesson("deduplication", "Keep the Latest Record", [1059], [123],
-      "Use ROW_NUMBER to keep one valid row per key and break timestamp ties.",
-      guide("Which version should survive for each business key?",
-        ["Clean keys and filter invalid candidates.","Number rows by recency within each key.","Keep the first row."],
-        "Filtering after ranking may discard the latest valid row."),
-      [
-        "To keep one complete record per business key, remove invalid candidates first. Then sort each key’s remaining rows from newest to oldest.",
-        table("Choose a single record", "Expression|Meaning", [
-          ["WHERE clean_key IS NOT NULL","Keep missing keys separate so unrelated records do not collapse into one group."],
-          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC) AS rn","Number rows per key. Prefer a known timestamp and use the larger unique ID for ties."],
-          ["WHERE rn = 1","In the outer query, keep the first row for each key."]
-        ])
-      ],
-      example("Retain the latest contact version by normalized email", "Keep the latest usable email per normalized key. Exclude blank and missing keys. The higher ID wins a time tie.",
-        table("contact_import", "row_id|email|ingested_at", [
-          [12," A@example.com ","10:00"],
-          [19,"a@example.com","10:00"],
-          [33,"b@example.com","11:00"],
-          [40,"  ","12:00"]
-        ]),
-        sql(`WITH normalized AS (
-    SELECT row_id, NULLIF(LOWER(TRIM(email)), '') AS email_key, ingested_at
-    FROM contact_import
-), ranked AS (
-    SELECT *, ROW_NUMBER() OVER (
-        PARTITION BY email_key ORDER BY ingested_at DESC NULLS LAST, row_id DESC
-    ) AS rn
-    FROM normalized WHERE email_key IS NOT NULL
-)
-SELECT row_id, email_key FROM ranked WHERE rn = 1 ORDER BY email_key;`),
-        table("normalized · before removing missing keys", "row_id|email_key|ingested_at", [
-          [12,"a@example.com","10:00"],
-          [19,"a@example.com","10:00"],
-          [33,"b@example.com","11:00"],
-          [40,null,"12:00"]
-        ]),
-        table("Intermediate ranked rows", "row_id|email_key|ingested_at|rn", [
-          [12,"a@example.com","10:00",2],
-          [19,"a@example.com","10:00",1],
-          [33,"b@example.com","11:00",1]
-        ]),
-        table("Result", "row_id|email_key", [
-          [19,"a@example.com"],
-          [33,"b@example.com"]
-        ]),
-        "Rows 12 and 19 share a key and timestamp. The larger ID wins. Row 40 has no usable key and never enters the ranking."
-      )
-    ),
+  chapter("analytics", "Business Analytics Patterns", "Compare new and returning users, measure retention and track conversions and cancellations.", [
     lesson("new-returning", "New vs. Returning Users", [1108], [183],
       "Classify active users by their first recorded day.",
       guide("Is this the first day a user appears?",
@@ -4227,65 +4286,6 @@ ORDER BY m.market_id;`),
           ["C",null]
         ]),
         "Market A contributes one cancelled order to the numerator, even though the source contains three cancellation events. Market C stays in the result with an undefined rate."
-      )
-    ),
-    lesson("change-detection", "Snapshot Differences", [1026], [115,159,179],
-      "Identify inserts, updates and deletes without missing NULL transitions.",
-      guide("Which keys were inserted, updated or deleted?",
-        ["FULL JOIN complete snapshots on the business key.","Classify missing sides first.","Compare attributes and drop unchanged rows."],
-        "An absent key in a partial feed does not establish a deletion."),
-      [
-        "A snapshot records the state of the data at one point in time. Compare two complete snapshots using a unique, non-NULL key on each side. A missing row and a missing attribute have different meanings.",
-        table("Classify the keys before comparing values", "Expression|Meaning", [
-          ["FULL JOIN","Keep all keys that appear in either snapshot."],
-          ["old_id IS NULL","The key appears only in the new snapshot. Classify it as an insert."],
-          ["new_id IS NULL","The key has disappeared. Infer a deletion only if the new snapshot is complete."],
-          ["old_value IS DISTINCT FROM new_value","For a matched key, detect a value change including a change to or from NULL."]
-        ]),
-        table("Classify each key", "Before|After|Action", [
-          ["Absent","Present","Insert"],
-          ["Present","Absent","Delete"],
-          ["NULL city","LA","Update"],
-          ["NULL city","NULL city","No change"]
-        ]),
-        table("Compare city and tier separately. Either change qualifies.", "old_city|old_tier|new_city|new_tier|Changed?", [
-          [null,1,null,1,false],
-          [null,1,null,2,true],
-          [null,1,"LA",1,true]
-        ])
-      ],
-      example("Produce a change set", "Classify changed accounts while suppressing unchanged rows.",
-        table("before_load", "id|city|tier", [
-          [1,null,1],
-          [2,"NY",2],
-          [3,null,1]
-        ]),
-        table("after_load", "id|city|tier", [
-          [1,"LA",1],
-          [3,null,1],
-          [4,"NY",2]
-        ]),
-        sql(`SELECT COALESCE(a.id, b.id) AS id,
-       CASE WHEN b.id IS NULL THEN 'insert'
-            WHEN a.id IS NULL THEN 'delete'
-            ELSE 'update' END AS action
-FROM before_load b FULL JOIN after_load a ON a.id = b.id
-WHERE b.id IS NULL OR a.id IS NULL
-   OR a.city IS DISTINCT FROM b.city
-   OR a.tier IS DISTINCT FROM b.tier
-ORDER BY id;`),
-        table("FULL JOIN before filtering unchanged rows", "b.id|b.city|b.tier|a.id|a.city|a.tier|Decision", [
-          [1,null,1,1,"LA",1,"Update"],
-          [2,"NY",2,null,null,null,"Delete"],
-          [3,null,1,3,null,1,"Skip"],
-          [null,null,null,4,"NY",2,"Insert"]
-        ]),
-        table("Result", "id|action", [
-          [1,"update"],
-          [2,"delete"],
-          [4,"insert"]
-        ]),
-        "Account 1 moved from NULL to LA. Account 3 has NULL on both sides and stays out. On an incremental feed, account 2 might simply have had no new event. Require an explicit delete signal there."
       )
     )
   ])
