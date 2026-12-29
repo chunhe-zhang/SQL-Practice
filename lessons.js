@@ -2090,7 +2090,7 @@ ORDER BY w.id;`),
           [3]
         ])
       ),
-      example("Blocked accounts", "Which account IDs survive when the block list includes a missing ID?",
+      example("Blocked accounts", "Why does NOT IN return NULL for accounts 1 and 3 but false for account 2?",
         table("accounts", "id", [
           [1],
           [2],
@@ -2100,21 +2100,35 @@ ORDER BY w.id;`),
           [2],
           [null]
         ]),
-        sql(`SELECT a.id, a.id IN (SELECT id FROM blocked) AS listed,
+        sql(`SELECT a.id,
+       a.id IN (SELECT id FROM blocked) AS listed,
        a.id NOT IN (SELECT id FROM blocked) AS via_not_in,
        NOT EXISTS (SELECT 1 FROM blocked b WHERE b.id = a.id) AS via_anti
-FROM accounts a ORDER BY a.id;`),
-        table("Compare each account with both blocked values", "a.id|a.id = 2|a.id = NULL|Any true match?", [
-          [1,false,"Unknown",false],
-          [2,true,"Unknown",true],
-          [3,false,"Unknown",false]
+FROM accounts a
+ORDER BY a.id;`),
+        "The SELECT shows all three accounts. Read via_not_in as a.id <> 2 AND a.id <> NULL. Both comparisons must be TRUE to rule out every blocked ID. Comparing a value with NULL using <> gives UNKNOWN, displayed as NULL.",
+        table("via_not_in · different from both IDs?", "a.id|a.id <> 2|a.id <> NULL|via_not_in", [
+          [1,"TRUE","UNKNOWN","TRUE AND UNKNOWN → UNKNOWN"],
+          [2,"FALSE","UNKNOWN","FALSE AND UNKNOWN → FALSE"],
+          [3,"TRUE","UNKNOWN","TRUE AND UNKNOWN → UNKNOWN"]
+        ]),
+        "IDs 1 and 3 differ from 2, but the missing ID could be either one. For ID 2, the known match settles the question. One FALSE makes the entire AND false, regardless of the missing ID.",
+        "IN combines equality tests with OR. NOT EXISTS asks whether the inner WHERE found zero matching rows. Only TRUE counts as a match.",
+        table("listed and via_anti · two ways to check for a match", "a.id|a.id = 2|a.id = NULL|listed (OR)|Matching rows|via_anti", [
+          [1,"FALSE","UNKNOWN","UNKNOWN",0,true],
+          [2,"TRUE","UNKNOWN","TRUE",1,false],
+          [3,"FALSE","UNKNOWN","UNKNOWN",0,true]
         ]),
         table("Result", "id|listed|via_not_in|via_anti", [
           [1,null,null,true],
           [2,true,false,false],
           [3,null,null,true]
         ]),
-        "For account 1, “1 <> 2 AND 1 <> NULL” is UNKNOWN. A WHERE clause using NOT IN would return no rows. The anti-join keeps 1 and 3."
+        "WHERE keeps only TRUE. If you use these conditions as filters instead of displaying them, the results differ.",
+        recap("Which IDs would pass WHERE?", "Filter|IDs kept|Why", [
+          ["WHERE a.id NOT IN (SELECT id FROM blocked)","None","No row has TRUE in via_not_in."],
+          ["WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.id = a.id)","1, 3","Only account 2 has a matching row."]
+        ])
       )
     ),
     lesson("division", "Match Every Requirement", [35],
