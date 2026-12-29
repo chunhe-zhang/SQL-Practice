@@ -1,18 +1,20 @@
+import { practiceFor } from './practice-topics.js?v=1';
+
 const table = (title, columns, rows) => ({ title, columns: columns.split('|'), rows });
 const input = (title, columns, rows) => ({ ...table(title, columns, rows), source: true });
 const recap = (title, columns, rows) => ({ ...table(title, columns, rows), recap: true });
 const sql = query => ({ sql: query.trim() });
 const example = (title, question, ...blocks) => ({ title, question, blocks });
 const guide = (cue, steps, mistake) => ({ cue, steps, mistake });
-const lesson = (id, title, learn, practice, summary, guide, concepts, ...examples) => ({
-  id, title, learn, practice, summary, guide, concepts, examples,
+const lesson = (id, title, learn, summary, guide, concepts, ...examples) => ({
+  id, title, learn, practice: practiceFor(id), summary, guide, concepts, examples,
   track: guide ? 'patterns' : 'knowledge'
 });
 const chapter = (id, title, summary, parts) => ({ id, title, summary, parts });
 
 export const chapters = [
   chapter("fundamentals", "SQL Foundations", "Filter and sort rows, handle missing values and work with text and dates.", [
-    lesson("select", "Filter, Sort & Limit", [1001,1002], [9,68,165],
+    lesson("select", "Top Rows with LIMIT", [1001,1002],
       "Use SELECT and WHERE to filter rows, then ORDER BY and LIMIT to choose the first few.",
       null,
       [
@@ -58,7 +60,7 @@ LIMIT 2;`),
         ])
       )
     ),
-    lesson("distinct", "DISTINCT Rows", [1005], [99,145,147,155,162,170,174,178,183,185],
+    lesson("distinct", "DISTINCT Rows", [1005],
       "Predict which duplicates disappear when you choose different columns.",
       null,
       [
@@ -96,7 +98,7 @@ ORDER BY customer, store;`),
         ])
       )
     ),
-    lesson("predicates", "WHERE Conditions", [1003], [48,165,174],
+    lesson("predicates", "WHERE Conditions", [1003],
       "Combine AND, OR and NOT with IN and BETWEEN without changing which rows qualify.",
       null,
       [
@@ -141,7 +143,7 @@ ORDER BY id;`),
         "AND binds more tightly than OR. Without parentheses, open ticket 1 bypasses the team filter. The grouped condition can also be written as state IN ('open', 'queued')."
       )
     ),
-    lesson("nulls", "NULL Comparisons", [4,1004,135], [48,146,174,179],
+    lesson("nulls", "NULL Comparisons", [4,1004,135],
       "Test missing values with IS NULL and compare nullable fields with IS DISTINCT FROM.",
       null,
       [
@@ -213,7 +215,7 @@ FROM offers ORDER BY id;`),
         "WHERE discount <> 0 keeps only row 1. Row 3 might have a zero discount, so the comparison cannot establish a match. WHERE discount IS DISTINCT FROM 0 keeps rows 1 and 3."
       )
     ),
-    lesson("case", "CASE Expressions", [1006], [36,37,83,183],
+    lesson("case", "CASE Expressions", [1006],
       "Use CASE to assign a label based on the first matching condition.",
       null,
       [
@@ -253,7 +255,7 @@ FROM tests ORDER BY id;`),
         "The table compares all tests to show which ones overlap. CASE stops at the first true test, so 95 receives high."
       )
     ),
-    lesson("arithmetic", "Numeric Calculations", [1045,19], [36,37,74,83,84,148,171],
+    lesson("arithmetic", "Numeric Calculations", [1045,19],
       "Calculate differences and ratios. Use CAST before division and ROUND at the end.",
       null,
       [
@@ -301,7 +303,7 @@ FROM purchases ORDER BY id;`),
         ])
       )
     ),
-    lesson("expressions", "COALESCE vs. NULLIF", [1049,1007], [83,184],
+    lesson("expressions", "COALESCE vs. NULLIF", [1049,1007],
       "Choose a fallback with COALESCE and prevent division by zero with NULLIF.",
       null,
       [
@@ -373,7 +375,7 @@ FROM traffic ORDER BY store;`),
         "For store 1 the denominator stays 4. For store 3 it becomes NULL. The display column hides the difference between stores 3 and 4, so calculate the rate from the original visits."
       )
     ),
-    lesson("cleanup", "Text Cleanup & Matching", [1046,1008], [13,146],
+    lesson("cleanup", "Text Cleanup", [1046,1008],
       "Clean labels, match email domains with LIKE and split an address at @.",
       null,
       [
@@ -442,7 +444,7 @@ ORDER BY id;`),
         "In mia@bank.com, @ is character 4. LEFT takes the first 3 characters. SUBSTRING starts at character 5. Both skip the @."
       )
     ),
-    lesson("dates", "Date Arithmetic", [1047], [6,10,15,38,60,74,145,164,180],
+    lesson("dates", "Date Arithmetic", [1047],
       "Add an interval to a timestamp or count days between dates.",
       null,
       [
@@ -493,7 +495,7 @@ ORDER BY id;`),
         "Job 1 took ten minutes but crossed midnight. Job 3 starts exactly at the excluded boundary."
       )
     ),
-    lesson("periods", "Date Parts & Periods", [1009,1029], [6,10,15,151],
+    lesson("periods", "Date Parts", [1009,1029],
       "Use DATE_TRUNC for a period boundary and EXTRACT for a numeric field.",
       null,
       [
@@ -562,8 +564,8 @@ FROM members ORDER BY id;`),
       )
     )
   ]),
-  chapter("joins", "Joins", "Match rows, check ranges and compare snapshots across tables.", [
-    lesson("join-types", "INNER, LEFT & RIGHT JOIN", [67,1031], [9,20,34,47,69,72,73,75,77,81,144,147,156,159,160],
+  chapter("joins", "Joins", "Match rows, find missing combinations and reconcile snapshots.", [
+    lesson("join-types", "Join Types", [67,1031],
       "Choose which unmatched rows to keep with INNER, LEFT and RIGHT JOIN.",
       null,
       [
@@ -642,7 +644,7 @@ ORDER BY c.customer_id, o.order_id;`),
         ])
       )
     ),
-    lesson("join-filter", "ON vs. WHERE", [1015], [29,44,69,75,81,137,138,164,177,182,184,185],
+    lesson("join-filter", "ON vs. WHERE", [1015],
       "Decide whether a condition limits matches or removes rows after an outer join.",
       null,
       [
@@ -687,7 +689,7 @@ ORDER BY c.id, o.id;`),
         ])
       )
     ),
-    lesson("self-join", "Self Join", [11], [34,47,77,90,140,144,160,185],
+    lesson("self-join", "Self Join", [11],
       "Read one table in two roles, such as employee and manager.",
       null,
       [
@@ -747,7 +749,7 @@ ORDER BY e.id;`),
         "The join identifies the correct manager before the comparison. Sam earns exactly as much as Kim, so the strict comparison excludes Sam."
       )
     ),
-    lesson("cartesian", "CROSS JOIN", [1101], [58,147],
+    lesson("cartesian", "CROSS JOIN", [1101],
       "Generate every combination of two inputs.",
       null,
       [
@@ -781,7 +783,7 @@ ORDER BY d.desk, s.shift;`),
         ])
       )
     ),
-    lesson("outer-join", "FULL OUTER JOIN", [1035], [115,179],
+    lesson("outer-join", "FULL OUTER JOIN", [1035],
       "Keep matching rows and unmatched keys from either table.",
       null,
       [
@@ -815,7 +817,7 @@ ORDER BY COALESCE(a.id, b.id);`),
         ])
       )
     ),
-    lesson("range-join", "Non-Equi Joins", [1102], [58,90,124,156,161,177],
+    lesson("range-join", "Non-Equi Joins", [1102],
       "Match a value to a band using inequalities in ON.",
       null,
       [
@@ -852,7 +854,7 @@ ORDER BY s.id;`),
         ])
       )
     ),
-    lesson("missing-matches", "Find Missing Matches", [3], [69,138,165,178],
+    lesson("missing-matches", "Find Missing Matches", [3],
       "Keep left rows that have no match on the right.",
       guide("Which records have no qualifying partner?",
         ["Start with all left keys.","LEFT JOIN eligible rows on the key.","Keep rows where the right key IS NULL."],
@@ -890,7 +892,7 @@ ORDER BY c.id;`),
         ])
       )
     ),
-    lesson("unique-pairs", "Unique Pairs", [1016], [34,77,90,140],
+    lesson("unique-pairs", "Unique Pairs", [1016],
       "Return each pair once, excluding self-matches and mirror images.",
       guide("Does A with B mean the same thing as B with A?",
         ["Join two copies on their shared attributes.","Keep only a.id < b.id."],
@@ -935,162 +937,7 @@ ORDER BY a.id, b.id;`),
         "Players 1 and 3 have the same name. Comparing names would lose that pair. The ID comparison keeps it."
       )
     ),
-    lesson("intervals", "Point-in-Time Joins", [1060,109], [58,60,156,161,177],
-      "Use a range join to match an event to the version valid at that instant.",
-      guide("Which version applied when an event occurred?",
-        ["Join on the entity key.","Check start <= event_time and event_time < end.","Allow an open end explicitly."],
-        "BETWEEN includes both endpoints and can match two versions."),
-      [
-        "A non-equi join uses a comparison such as < or >= in its matching rule. A half-open interval includes its start and excludes its end.",
-        table("Match a point to a time interval", "Expression|Meaning", [
-          ["event_time >= start_time","The event may occur exactly at the start."],
-          ["event_time < end_time","An event exactly at the end falls outside this interval."],
-          ["event_time < end_time OR end_time IS NULL","Use this upper bound only when NULL means the interval is still open."]
-        ]),
-        "Match the entity key first. Combine the bounds with AND and keep the open-end test in parentheses.",
-        input("versions", "version|starts_at|ends_at", [
-          ["A","10:00","11:00"],
-          ["B","11:00","12:00"]
-        ]),
-        table("Match an event to a version", "event_at|event_at >= starts_at AND event_at < ends_at|event_at BETWEEN starts_at AND ends_at", [
-          ["10:00","A","A"],
-          ["10:59","A","A"],
-          ["11:00","B","A and B"]
-        ]),
-        "If the next version starts at 11:00, an event at 11:00 belongs to that version alone. BETWEEN includes both endpoints and would match both adjacent versions."
-      ],
-      example("Price at the time of sale", "Find the price in effect for each sale. A NULL end means the price is still valid. Keep sales with no known price.",
-        table("sales", "id|sku|sold_on", [
-          [1,"A","2026-05-31"],
-          [2,"A","2026-06-01"],
-          [3,"B","2026-06-01"]
-        ]),
-        table("prices", "sku|valid_from|valid_to|price", [
-          ["A","2026-05-01","2026-06-01",12],
-          ["A","2026-06-01",null,15]
-        ]),
-        sql(`SELECT s.id, p.price
-FROM sales AS s
-LEFT JOIN prices AS p
-  ON s.sku = p.sku
- AND s.sold_on >= p.valid_from
- AND (s.sold_on < p.valid_to OR p.valid_to IS NULL)
-ORDER BY s.id;`),
-        table("Which version matches?", "sale|First price|Second price", [
-          [1,"In range","Too early"],
-          [2,"Already ended","Starts that day"],
-          [3,"Different SKU","Different SKU"]
-        ]),
-        table("Result", "id|price", [
-          [1,12],
-          [2,15],
-          [3,null]
-        ]),
-        "The time conditions stay in ON so sale 3 survives. Overlapping price versions for one SKU could still duplicate a sale."
-      ),
-      example("Find the customer region at purchase time", "Return each purchase with the customer region valid at the purchase timestamp, preserving purchases whose dimension version has not arrived.",
-        table("customer_dim", "customer_id|region|valid_from|valid_to", [
-          [7,"East","2025-01-01","2025-07-01"],
-          [7,"West","2025-07-01",null]
-        ]),
-        table("purchases", "purchase_id|customer_id|purchased_at", [
-          [101,7,"2025-06-30"],
-          [102,7,"2025-07-01"],
-          [103,9,"2025-07-01"]
-        ]),
-        sql(`SELECT f.purchase_id, f.customer_id, CAST(f.purchased_at AS DATE) AS purchase_day, d.region
-FROM purchases f LEFT JOIN customer_dim d
-  ON f.customer_id = d.customer_id
- AND f.purchased_at >= d.valid_from
- AND (d.valid_to IS NULL OR f.purchased_at < d.valid_to)
-ORDER BY f.purchase_id;`),
-        table("Check each candidate interval", "purchase_id|region|At or after start?|Before end or open?|Match?", [
-          [101,"East",true,true,true],
-          [101,"West",false,true,false],
-          [102,"East",true,false,false],
-          [102,"West",true,true,true],
-          [103,null,null,null,false]
-        ]),
-        table("Result at the history boundary", "purchase_id|customer_id|purchase_day|region", [
-          [101,7,"2025-06-30","East"],
-          [102,7,"2025-07-01","West"],
-          [103,9,"2025-07-01",null]
-        ]),
-        "The July 1 purchase matches only the new region. A gap gives a NULL region. Overlapping periods could produce two matches for one purchase.",
-        recap("What happens after a July move?", "Question|Type 1|Type 2", [
-          ["Region on a June sale","Current region","June region"],
-          ["Which row is current?","Only row","Open end, valid_to IS NULL"]
-        ])
-      )
-    ),
-    lesson("overlapping-intervals", "Interval Overlap", [1018], [90,124],
-      "Detect conflicts between two time ranges and return each matching pair once.",
-      guide("Which bookings conflict on one resource?",
-        ["Match the resource and keep one ID order.","Check each start against the other end.","Handle open ends explicitly."],
-        "Touching endpoints do not overlap in half-open intervals."),
-      [
-        "Label two nonempty intervals a and b. Each includes starts_at and excludes ends_at. They overlap only if both tests below hold.",
-        table("Tests for half-open ranges", "Required condition|What it rules out", [
-          ["a.starts_at < b.ends_at","B finishes at or before the start of A."],
-          ["b.starts_at < a.ends_at","A finishes at or before the start of B."]
-        ]),
-        input("Booking A", "starts_at|ends_at", [
-          ["10:00","11:00"]
-        ]),
-        table("Compare each booking with A", "b.starts_at|b.ends_at|Overlap?|Shared time", [
-          ["09:00","10:00","No","Touches the start of A"],
-          ["09:45","10:15","Yes","10:00 to 10:15"],
-          ["10:20","10:40","Yes","10:20 to 10:40"],
-          ["11:00","12:00","No","Touches the end of A"]
-        ]),
-        "Use AND between the tests. A shared endpoint alone gives no overlap.",
-        "If NULL means an end is open, allow that comparison to pass with IS NULL. Keep each OR inside parentheses so the other conditions still apply."
-      ],
-      example("Find conflicting reservations", "For each resource, list every pair of overlapping bookings once. All bookings start on the same day. A NULL end means the booking stays open.",
-        table("bookings", "id|resource_id|starts_at|ends_at", [
-          [1,7,"10:00","11:00"],
-          [2,7,"09:45","10:15"],
-          [3,7,"11:00","12:00"],
-          [4,7,"10:30",null],
-          [5,8,"10:00","11:00"],
-          [6,8,"10:45","11:15"]
-        ]),
-        "Bookings 1 and 5 have identical times but reserve different resources. Booking 6 overlaps both. It conflicts only with booking 5 because they both reserve resource 8.",
-        sql(`SELECT a.resource_id, a.id AS first_id, b.id AS second_id
-FROM bookings AS a
-JOIN bookings AS b
-  ON a.resource_id = b.resource_id
- AND a.id < b.id
- AND (b.ends_at IS NULL OR a.starts_at < b.ends_at)
- AND (a.ends_at IS NULL OR b.starts_at < a.ends_at)
-ORDER BY a.resource_id, a.id, b.id;`),
-        table("Which bookings can conflict with booking 6?", "a.id|a.resource_id|b.id|b.resource_id|Same resource?", [
-          [1,7,6,8,false],
-          [2,7,6,8,false],
-          [3,7,6,8,false],
-          [4,7,6,8,false],
-          [5,8,6,8,true]
-        ]),
-        "The resource check rules out all pairs across resources. Within each resource, a.id < b.id excludes self-matches and keeps only one direction of each pair. That leaves six pairs for resource 7 and one for resource 8.",
-        table("All same-resource pairs with a.id < b.id", "resource_id|a.id|b.id|Shared time|Overlap?", [
-          [7,1,2,"10:00 to 10:15",true],
-          [7,1,3,"Touch at 11:00",false],
-          [7,1,4,"10:30 to 11:00",true],
-          [7,2,3,"None",false],
-          [7,2,4,"None",false],
-          [7,3,4,"11:00 to 12:00",true],
-          [8,5,6,"10:45 to 11:00",true]
-        ]),
-        table("Result", "resource_id|first_id|second_id", [
-          [7,1,2],
-          [7,1,4],
-          [7,3,4],
-          [8,5,6]
-        ]),
-        "Bookings 1 and 3 share only an endpoint, so the strict comparisons exclude them. Booking 4 stays open after 10:30 and conflicts with both."
-      )
-    ),
-    lesson("cross-join", "Missing Combinations", [1017], [58],
+    lesson("cross-join", "Missing Combinations", [1017],
       "Generate all expected pairs with CROSS JOIN, then find the missing ones.",
       guide("Which expected combinations never appeared?",
         ["Build the full grid with CROSS JOIN.","LEFT JOIN the facts on every grid key.","Keep only unmatched rows."],
@@ -1146,20 +993,25 @@ ORDER BY s.site, t.shift;`),
         "Four expected combinations minus two distinct observed pairs leaves two gaps. Subtracting three check-in rows would give the wrong count."
       )
     ),
-    lesson("full-join", "Reconcile Two Lists", [53], [115,179],
-      "Compare two tables to find missing, extra and changed rows.",
-      guide("Which records differ between two extracts?",
-        ["FULL JOIN on a unique key.","Check key presence before comparing values.","Keep discrepancies and display the available key."],
-        "A missing value in an existing record is different from a missing record."),
+    lesson("full-join", "Data Reconciliation", [53,1026],
+      "Compare two extracts or snapshots by key to find missing, extra and changed records.",
+      guide("Which records differ between two sources or between two points in time?",
+        ["Check that the key is unique and non-NULL on both sides.","Use FULL JOIN to keep every key. Classify one-sided keys first.","Compare the attributes of matched rows and omit unchanged records."],
+        "Only a complete later snapshot can establish a deletion by absence. A partial feed may simply have no new event for that key."),
       [
-        "FULL OUTER JOIN keeps every matching pair and unmatched rows from both inputs. FULL JOIN is the same operation. Missing sides are filled with NULLs.",
-        table("Compare two sets of records", "Expression|Meaning", [
-          ["left_id IS NULL","The key appears only on the right."],
-          ["right_id IS NULL","The key appears only on the left."],
-          ["left_value IS DISTINCT FROM right_value","For a matched pair, detect a value change even when one value is NULL."],
-          ["COALESCE(left_id, right_id)","Return the available key whichever side supplied it."]
+        "The same comparison works for an expected list versus a loaded list and for an older snapshot versus a newer one. The labels depend on what each side represents.",
+        table("Classify each key", "Condition|Expected vs loaded|Before vs after", [
+          ["Left key is NULL","Extra","Insert"],
+          ["Right key is NULL","Missing","Delete"],
+          ["Both keys present, any attribute differs","Changed","Update"],
+          ["Both keys present, all attributes agree","Skip","Skip"]
         ]),
-        "For a one-to-one comparison, use a unique, non-NULL key on each side. Test key presence before comparing attributes. A missing attribute alone does not prove a row is absent."
+        table("Compare records safely", "Expression|Meaning", [
+          ["FULL JOIN","Keep all keys, filling the absent side with NULLs."],
+          ["COALESCE(left_id, right_id)","Return the available key for each row."],
+          ["left_value IS DISTINCT FROM right_value","Detect a difference when just one value is NULL. Two NULLs agree."]
+        ]),
+        "Check for missing rows using the key. A NULL in an attribute can belong to a real row. When comparing multiple attributes, join their difference tests with OR."
       ],
       example("Compare two daily extracts", "Report only missing, unexpected or changed SKUs. NULL units mean unknown.",
         table("expected", "sku|units", [
@@ -1200,34 +1052,8 @@ ORDER BY sku;`),
           ["D","extra"]
         ]),
         "With WHERE, C drops out because 8 equals 8. B stays because NULL IS DISTINCT FROM 0 is true. A and D stay because each is missing a key on one side."
-      )
-    ),
-    lesson("change-detection", "Snapshot Differences", [1026], [115,159,179],
-      "Identify inserts, updates and deletes without missing NULL transitions.",
-      guide("Which keys were inserted, updated or deleted?",
-        ["FULL JOIN complete snapshots on the business key.","Classify missing sides first.","Compare attributes and drop unchanged rows."],
-        "An absent key in a partial feed does not establish a deletion."),
-      [
-        "A snapshot records the state of the data at one point in time. Compare two complete snapshots using a unique, non-NULL key on each side. A missing row and a missing attribute have different meanings.",
-        table("Classify the keys before comparing values", "Expression|Meaning", [
-          ["FULL JOIN","Keep all keys that appear in either snapshot."],
-          ["old_id IS NULL","The key appears only in the new snapshot. Classify it as an insert."],
-          ["new_id IS NULL","The key has disappeared. Infer a deletion only if the new snapshot is complete."],
-          ["old_value IS DISTINCT FROM new_value","For a matched key, detect a value change including a change to or from NULL."]
-        ]),
-        table("Classify each key", "Before|After|Action", [
-          ["Absent","Present","Insert"],
-          ["Present","Absent","Delete"],
-          ["NULL city","LA","Update"],
-          ["NULL city","NULL city","No change"]
-        ]),
-        table("Compare city and tier separately. Either change qualifies.", "old_city|old_tier|new_city|new_tier|Changed?", [
-          [null,1,null,1,false],
-          [null,1,null,2,true],
-          [null,1,"LA",1,true]
-        ])
-      ],
-      example("Produce a change set", "Classify changed accounts while suppressing unchanged rows.",
+      ),
+      example("Produce a change set", "Compare two complete account snapshots. Report inserts, deletes and changes to either city or tier. Skip unchanged accounts.",
         table("before_load", "id|city|tier", [
           [1,null,1],
           [2,"NY",2],
@@ -1262,8 +1088,8 @@ ORDER BY id;`),
       )
     )
   ]),
-  chapter("aggregation", "Aggregation & CTEs", "Group rows, find duplicates, calculate rates and pair start and end events.", [
-    lesson("groups", "GROUP BY", [1036], [6,8,9,17,20,22,31,40,45,66,68,70,75,99,136,139,144,145,146,170,176],
+  chapter("aggregation", "Aggregation", "Use GROUP BY and CTEs to find duplicates, calculate rates and pair events.", [
+    lesson("groups", "GROUP BY", [1036],
       "Decide what one row represents before calculating any totals.",
       null,
       [
@@ -1302,7 +1128,7 @@ ORDER BY store, item;`),
         ])
       )
     ),
-    lesson("count", "COUNT Variants", [1011,1012], [8,29,75,99,145,160,174],
+    lesson("count", "COUNT Variants", [1011,1012],
       "Compare COUNT(*), COUNT(column) and COUNT(DISTINCT column) on the same rows.",
       null,
       [
@@ -1368,7 +1194,7 @@ FROM visits GROUP BY room ORDER BY room;`),
         ])
       )
     ),
-    lesson("sum", "SUM & AVG", [1042,1037,65], [10,20,72,84,150,153,156,168,182,184],
+    lesson("sum", "SUM vs AVG", [1042,1037,65],
       "Compare the total with the mean and decide which values belong in the denominator.",
       null,
       [
@@ -1429,7 +1255,7 @@ ORDER BY employee_id;`),
         "The inner SELECT returns one value. Employee 1 earns exactly that amount, so the strict comparison excludes them."
       )
     ),
-    lesson("min", "MIN, MAX & Group Summaries", [1038,64,1044,1013], [6,17,24,70,74,76,79,150,180,183],
+    lesson("min", "Group Summaries", [1038,64,1044,1013],
       "Find the lowest and highest values and combine them with counts, totals and averages.",
       null,
       [
@@ -1516,7 +1342,7 @@ FROM tests GROUP BY batch ORDER BY batch;`),
         ])
       )
     ),
-    lesson("having", "WHERE vs. HAVING", [1014,1030,2], [8,22,66,70,75,76,145,147,166,170],
+    lesson("having", "WHERE vs. HAVING", [1014,1030,2],
       "Filter individual rows before grouping and group totals afterward.",
       null,
       [
@@ -1587,7 +1413,7 @@ ORDER BY shop;`),
         ])
       )
     ),
-    lesson("with-basics", "Basic CTEs", [1033,1057], [22,70,150,176],
+    lesson("with-basics", "Basic CTEs", [1033,1057],
       "Use WITH to name a result and query it in a second step.",
       null,
       [
@@ -1644,7 +1470,7 @@ FROM daily;`),
         "Each day contributes once. Averaging the daily totals gives (10 + 2) / 2 = 6. Averaging the three orders directly would give 4."
       )
     ),
-    lesson("ratios", "Conditional Aggregation", [5,12], [13,25,29,47,48,71,74,83,84,136,148,151,180,183],
+    lesson("ratios", "Conditional Aggregation", [5,12],
       "Count or sum selected rows with CASE. Compare the optional FILTER shorthand.",
       null,
       [
@@ -1711,7 +1537,7 @@ FROM ledger;`),
         ])
       )
     ),
-    lesson("quality", "Find Duplicate Keys", [105], [8,63,115,146,166,179],
+    lesson("quality", "Find Duplicate Keys", [105],
       "Normalize business keys and use HAVING to find repeated values.",
       guide("Which business keys occur more than once?",
         ["Normalize the key and exclude invalid values.","Group by the normalized key.","Keep counts above one."],
@@ -1750,7 +1576,7 @@ ORDER BY email_key;`),
         ])
       )
     ),
-    lesson("count-join", "Zero Counts with LEFT JOIN", [1019,1040], [29,58,60,69,75,136,138,164,180,182,185],
+    lesson("count-join", "Zero Counts with LEFT JOIN", [1019,1040],
       "Count matches per key, including parents without children and calendar dates without events.",
       guide("Should inactive entities appear with zero?",
         ["Start with the complete directory.","LEFT JOIN eligible events.","Group by the left key and count a right-side ID."],
@@ -1827,7 +1653,7 @@ ORDER BY c.day;`),
         "June 2 survives because it appears in the calendar. COUNT(p.id) skips its NULL payment ID. COUNT(*) would count the placeholder row."
       )
     ),
-    lesson("time-buckets", "Monthly Totals", [1028], [10,38,60,94,151],
+    lesson("time-buckets", "Monthly Totals", [1028],
       "Group dates by month without merging the same month across years.",
       guide("Do all events in a calendar month belong together?",
         ["Convert each date to its month start.","Group by that key and the reporting entity."],
@@ -1862,7 +1688,7 @@ ORDER BY month_start;`),
         ])
       )
     ),
-    lesson("two-stage", "Count Histograms", [1,16], [8,22,139,161,170,176],
+    lesson("two-stage", "Count Histograms", [1,16],
       "Count events per entity, then count how many entities have each total.",
       guide("How many entities have each event count?",
         ["First count events per entity in a CTE.","Then group by that count and count entities."],
@@ -1906,7 +1732,7 @@ FROM workload GROUP BY cases ORDER BY cases;`),
         "To include agents with no cases, start with the roster and count matched case IDs after a LEFT JOIN."
       )
     ),
-    lesson("pivot", "Rows to Columns", [80], [13,25,36],
+    lesson("pivot", "Rows to Columns", [80],
       "Turn categories into columns and see when a WHERE clause drops an entire group.",
       guide("Should each category become a column?",
         ["Group by the output key.","Put one CASE inside each aggregate."],
@@ -1979,7 +1805,7 @@ ORDER BY acct;`),
         ])
       )
     ),
-    lesson("weighted", "Weighted Averages", [18,86], [148],
+    lesson("weighted", "Weighted Averages", [18,86],
       "Weight each group by its size to recover the overall average or rate.",
       guide("Do source rows represent different amounts of data?",
         ["Sum the weighted contributions.","Divide by the matching sum of weights."],
@@ -2026,7 +1852,7 @@ WHERE pct IS NOT NULL AND volume > 0;`),
         "A contributes 5 failures and B contributes 9. The average depot has a 30% rate, while 14 of 100 measured items failed. If raw failed counts exist, divide their total by the measured volume directly."
       )
     ),
-    lesson("conversion", "Percentage & Conversion Rates", [14], [29,47,71,83,84,136,148,151],
+    lesson("conversion", "Conversion Rates", [14],
       "Define eligible events, count successes and divide safely.",
       guide("What fraction of eligible events converted?",
         ["Count outcomes and opportunities separately.","Divide with a decimal numerator and NULLIF."],
@@ -2077,7 +1903,7 @@ FROM counts ORDER BY store_id;`),
         "Store 2 has a measured rate of zero. Store 3 has no valid denominator. Confirm which sales are eligible before combining rates across stores."
       )
     ),
-    lesson("join-fanout", "Avoiding Join Fanout", [108], [44,69,71,115,140,153,184],
+    lesson("join-fanout", "Avoiding Join Fanout", [108],
       "Aggregate each side before joining so repeated matches do not inflate totals.",
       guide("Do several detail tables each repeat a parent key?",
         ["Aggregate each detail table to one row per parent.","Join those totals to the parent keys."],
@@ -2144,7 +1970,7 @@ ORDER BY o.order_id;`),
         ])
       )
     ),
-    lesson("event-pairing", "Start & End Event Pairing", [1113], [186],
+    lesson("event-pairing", "Event Pairing", [1113],
       "Match the start and end of each attempt before calculating elapsed time.",
       guide("Do two rows describe the start and end of the same attempt?",
         ["Identify one attempt, including its owner if IDs repeat.","Put both times on one row and drop incomplete pairs.","Subtract the times before averaging across attempts."],
@@ -2202,8 +2028,8 @@ ORDER BY s.machine, s.job;`),
       )
     )
   ]),
-  chapter("subqueries", "Subqueries & Sets", "Test membership, match requirements and combine both sides of a relationship.", [
-    lesson("exists", "EXISTS & NOT EXISTS", [1032], [29,44,49,70,81,138,141,152,153,165,178],
+  chapter("subqueries", "Set Logic", "Test membership with subqueries, combine result sets and match every requirement.", [
+    lesson("exists", "EXISTS vs NOT EXISTS", [1032],
       "Check whether at least one matching row exists.",
       null,
       [
@@ -2247,7 +2073,7 @@ ORDER BY w.id;`),
         ])
       )
     ),
-    lesson("membership", "IN & NOT IN", [1021], [81,165,178],
+    lesson("membership", "IN vs NOT IN", [1021],
       "Check membership and predict the effect of a NULL in the list.",
       null,
       [
@@ -2300,7 +2126,7 @@ ORDER BY a.id;`),
         ])
       )
     ),
-    lesson("union", "UNION & UNION ALL", [1103], [31,115],
+    lesson("union", "UNION vs UNION ALL", [1103],
       "Stack compatible results and decide whether to keep duplicates.",
       null,
       [
@@ -2369,7 +2195,7 @@ ORDER BY customer_id;`),
         ])
       )
     ),
-    lesson("sets", "INTERSECT & EXCEPT", [103,104], [31,49,77,115],
+    lesson("sets", "INTERSECT vs EXCEPT", [103,104],
       "Compare shared and left-only rows, then use INTERSECT ALL and EXCEPT ALL to account for duplicates.",
       null,
       [
@@ -2468,7 +2294,7 @@ ORDER BY id;`),
         ])
       )
     ),
-    lesson("group-max", "Group Extremes with Ties", [43], [24,40,45,79,167,175,177],
+    lesson("group-max", "Group Extremes with Ties", [43],
       "Match each row to its group’s extreme value while preserving ties.",
       guide("Do you need the entire row for every tied maximum?",
         ["Compute MAX per group in a CTE.","Join back on both the group and its maximum."],
@@ -2521,7 +2347,7 @@ ORDER BY p.depot, p.id;`),
         ])
       )
     ),
-    lesson("division", "Match Every Requirement", [35], [147],
+    lesson("division", "Match Every Requirement", [35],
       "Count distinct requirements met with HAVING, or use double NOT EXISTS to check for missing matches.",
       guide("Must each candidate cover every required item?",
         ["Join to the required list.","Count distinct matches per candidate.","Compare with the distinct required count in HAVING."],
@@ -2633,7 +2459,7 @@ ORDER BY b.id;`),
         "If an empty checklist should qualify every build, start from builds and use double NOT EXISTS."
       )
     ),
-    lesson("bidirectional", "Bidirectional Relationships", [1114], [187],
+    lesson("bidirectional", "Bidirectional Relationships", [1114],
       "Turn both ends of a transfer or connection into rows and aggregate by participant.",
       guide("Can the same person or account appear on either side of a row?",
         ["Project one row for each endpoint using the same column names.","Use UNION ALL to preserve repeated events.","Group by participant. Sum signed amounts or count distinct partners."],
@@ -2673,8 +2499,8 @@ ORDER BY account;`),
     )
   ]),
   chapter("windows", "Window Functions", "Rank rows, keep the latest version per key and calculate running totals, moving sums and averages.", [
-    lesson("over", "ROW_NUMBER, OVER & PARTITION BY", [1104], [33,39,123,168,175],
-      "Number rows in order, restart at 1 for each group and control how you display the result.",
+    lesson("over", "ROW_NUMBER with OVER", [1104],
+      "Use PARTITION BY to restart numbering and ORDER BY to set the sequence.",
       null,
       [
         "ROW_NUMBER() gives each row a position, starting at 1. Even when two rows tie, one gets the next number. The number belongs to this query’s ordering and can change when the ordering changes.",
@@ -2720,7 +2546,7 @@ ORDER BY id;`),
         "Trade 1 appears first on screen but happened last. It keeps position 4 overall and position 2 on desk A. Trades 2 and 4 share a minute, so their IDs settle the order."
       )
     ),
-    lesson("ranking", "ROW_NUMBER vs RANK vs DENSE_RANK", [1105], [24,33,38,40,79,141,175,178,181],
+    lesson("ranking", "ROW_NUMBER vs RANK vs DENSE_RANK", [1105],
       "Decide whether ties share a rank and whether the next rank skips positions.",
       null,
       [
@@ -2773,7 +2599,7 @@ ORDER BY department_id, salary DESC, employee_id;`),
         "Employee 13 is third in the ordering, so row_no is 3. Two employees earn more, so place is 1 + 2 = 3. They both earn 120, so only one distinct salary is higher and band is 1 + 1 = 2. Employee 14 shares both ranks but gets row_no 4."
       )
     ),
-    lesson("window-basics", "Window Aggregates", [1051,1110,1043,87], [150,168,175,192],
+    lesson("window-basics", "Window Aggregates", [1051,1110,1043,87],
       "Compare full totals and averages with running SUM and AVG as each row arrives.",
       null,
       [
@@ -2847,7 +2673,7 @@ ORDER BY id;`),
         "At ID 3, team A has seen only 10 and 20. Its running average is 15. It reaches the full average of 20 at ID 5. Since IDs are unique, the default frame grows by one row at a time."
       )
     ),
-    lesson("lag", "LAG & LEAD", [1022,1053], [37,42,59,60,63,89,94,143,155,158,162,181],
+    lesson("lag", "LAG vs LEAD", [1022,1053],
       "Read previous and next values within an ordered group.",
       null,
       [
@@ -2918,7 +2744,7 @@ FROM changes ORDER BY id;`),
         "The default argument applies only when there is no next row. Row 1 has a next row whose status is NULL. Filtering out missing statuses before computing LEAD would change its neighbor."
       )
     ),
-    lesson("frames", "Window Frames", [1023,1111,117], [107,154,163,181,182],
+    lesson("frames", "Window Frames", [1023,1111,117],
       "Compare the default RANGE with ROWS and calculate totals from either end of a partition.",
       null,
       [
@@ -3081,7 +2907,7 @@ ORDER BY account_id, credit_day, entry_id;`),
         "The frame stops at the end of each account. Entry 3 contributes only 5 because entry 4 belongs to account 2. Entry 5 also stands alone."
       )
     ),
-    lesson("top-n", "Top N per Group", [1058,28], [24,33,38,40,141,171,175,178,181],
+    lesson("top-n", "Top N per Group", [1058,28],
       "Choose a fixed row limit or include everyone tied at the cutoff.",
       guide("How many winners should each group return?",
         ["Choose a ranking rule for the requested ties.","Compute ranks per group in a CTE.","Filter the rank to at most N in the outer query."],
@@ -3179,7 +3005,7 @@ ORDER BY department_id, place, employee_id;`),
         ])
       )
     ),
-    lesson("nth", "Nth Highest Value & Nth Row", [1106,23], [24,42,175,178,191],
+    lesson("nth", "Nth Row vs Nth Distinct Value", [1106,23],
       "Distinguish the Nth distinct amount from the Nth ordered record.",
       guide("Is N counting rows or distinct values?",
         ["Use ROW_NUMBER for rows or DENSE_RANK for values.","Compute the position per group.","Keep exactly position N."],
@@ -3257,7 +3083,7 @@ ORDER BY account_id;`),
         "Account 8 has only two transactions. For the first transaction of each account, keep the same order and change the outer condition to rn = 1."
       )
     ),
-    lesson("first-latest", "First, Latest & Deduplication", [46,1109,1059], [36,39,42,79,123,137,139,141,149,163,167,177,183],
+    lesson("first-latest", "One Row per Key", [46,1109,1059],
       "Pick the first or latest row per group, or keep one valid version per business key.",
       guide("Which complete row should you keep for each key?",
         ["Define the key and exclude invalid rows.","Use ROW_NUMBER within each key. Sort by time, then by a unique ID to resolve ties.","Keep rn = 1 in the outer query."],
@@ -3348,7 +3174,7 @@ ORDER BY email_key;`),
         "Row 24 is newer but was rejected. Filtering it out before ranking lets row 19 win the tie with row 12. Rows 40 and 41 have no email key."
       )
     ),
-    lesson("running-total", "Running Totals", [85,91], [163,181],
+    lesson("running-total", "Running Totals", [85,91],
       "Use SUM OVER to accumulate amounts and reset the total for each group.",
       guide("Should each row include all earlier amounts?",
         ["Define where the total restarts.","Order by time and a unique key.","Sum from the partition start through the current row."],
@@ -3400,8 +3226,8 @@ ORDER BY acct, day, id;`),
         "January 31 ends at 55. To show only that day, filter in an outer query after the window has included the opening 40."
       )
     ),
-    lesson("moving-average", "Moving Sums & Averages", [26,1112,134], [154,182],
-      "Calculate rolling totals and means over the last few records or calendar days.",
+    lesson("moving-average", "Moving Aggregates", [26,1112,134],
+      "Use SUM and AVG over the last few records or calendar days.",
       guide("Does the question ask for the last N observations or the last N calendar days?",
         ["Choose one row per observation or aggregate to one row per day.","Decide whether missing dates count as zero and whether partial windows are allowed.","Apply SUM and AVG over the same frame. Use PARTITION BY to restart for each entity."],
         "Three observations can span more than three days. Several receipts on one date can also give that day too much weight in an average."),
@@ -3515,7 +3341,7 @@ ORDER BY c.day;`),
         "On March 3 the average is (10 + 0 + 7) / 3 = 5.67. Omitting March 2 would give (10 + 7) / 2 = 8.50. At the start of the calendar, average only the available days."
       )
     ),
-    lesson("window-share", "Share of Total", [126], [39,168],
+    lesson("window-share", "Share of Total", [126],
       "Calculate a percentage of a group without joining a separate totals table.",
       guide("How much of its group total does each item contribute?",
         ["Sum at the item level.","Compute the group total with a window.","Divide the item amount by that total."],
@@ -3556,7 +3382,7 @@ ORDER BY store, sku;`),
         "The two A rows become 3 units before the window sees them. To show A alone with a 30% share, filter the finished result. A WHERE filter on A inside this query would give 100%."
       )
     ),
-    lesson("cte", "Rank After Aggregation", [27,78], [20,34,37,38,66,68,76,143,152,181,184],
+    lesson("cte", "Rank After Aggregation", [27,78],
       "Chain CTEs to sum sales per item, then rank the totals within each group.",
       guide("Are you ranking totals built from many rows?",
         ["Sum per group and candidate.","Rank the resulting candidates within each group.","Keep the requested positions."],
@@ -3634,8 +3460,8 @@ ORDER BY track_id, rn;`),
       )
     )
   ]),
-  chapter("sequences", "Sequences & Time Series", "Find streaks, split sessions, compare periods, merge intervals and measure peak activity.", [
-    lesson("streaks", "Date Streaks · Gaps & Islands", [41,55], [54,155],
+  chapter("sequences", "Time Series", "Find streaks, split sessions, compare periods and count active users.", [
+    lesson("streaks", "Date Streaks", [41,55],
       "Find consecutive days or weeks with ROW_NUMBER and the gaps and islands pattern.",
       guide("Which dates form uninterrupted runs?",
         ["Keep one row per entity and date.","Subtract the day position from the date.","Group by the entity and the resulting island key."],
@@ -3719,7 +3545,7 @@ ORDER BY member_id, start_day;`),
         "GROUP BY member_id, island keeps the streaks separate. Both members have an island key of June 1. Grouping by island alone would combine member 1’s two days and member 2’s three days into a single count of 5."
       )
     ),
-    lesson("longest-streak", "Longest Streak", [1107], [54,155],
+    lesson("longest-streak", "Longest Streak", [1107],
       "Select the longest run per entity and resolve tied lengths.",
       guide("Which run wins for each entity?",
         ["Construct islands from distinct dates.","Measure each run with COUNT and MIN.","Rank by length descending and start ascending."],
@@ -3809,7 +3635,7 @@ FROM ranked WHERE rn = 1 ORDER BY member_id;`),
         ])
       )
     ),
-    lesson("sessions", "Sessionization", [116], [162,181],
+    lesson("sessions", "Sessionization", [116],
       "Use LAG to detect a time gap and a running SUM to number sessions.",
       guide("When does inactivity start a new session?",
         ["Read the previous timestamp with LAG.","Flag each first event or excessive gap.","Cumulatively sum the flags per user."],
@@ -3893,7 +3719,7 @@ ORDER BY user_id, event_at, event_id;`),
         "To summarize each session, group by both user_id and session_no. Grouping by session_no alone would combine the two users’ first sessions."
       )
     ),
-    lesson("next-event", "Immediate Next Event", [62], [63,162],
+    lesson("next-event", "Immediate Next Event", [62],
       "Check exactly what happens one event after a trigger.",
       guide("Must the next event be immediate?",
         ["Order the full stream within each user.","Read the next type with LEAD.","Filter the trigger and its neighbor together."],
@@ -3932,7 +3758,7 @@ ORDER BY uid;`),
         ])
       )
     ),
-    lesson("growth", "MoM & YoY Growth", [50,88], [60,89],
+    lesson("growth", "MoM vs YoY Growth", [50,88],
       "Match the exact comparison period even when a series skips months.",
       guide("Is the baseline a specific prior calendar period?",
         ["Choose one row per entity and period.","Match the exact prior period.","Divide the change by the prior value."],
@@ -4020,7 +3846,7 @@ ORDER BY store_id, month_start;`),
         "Store 1 has no February row. Its March growth is NULL even though LAG finds January. Store 2 has both months, so its March growth is (40 − 50) / 50 = −0.20."
       )
     ),
-    lesson("active", "Rolling Active Users", [130], [49,94,170],
+    lesson("active", "Rolling Active Users", [130],
       "Count each person once across overlapping days without adding daily unique counts.",
       guide("How many distinct users appeared in each rolling period?",
         ["Start from the reporting dates.","Match events inside each lookback interval.","Count distinct users per report date."],
@@ -4081,7 +3907,7 @@ GROUP BY c.day ORDER BY c.day;`),
         ])
       )
     ),
-    lesson("fill", "Forward Fill", [30], [149],
+    lesson("fill", "Forward Fill", [30],
       "Use COUNT and MAX to carry the last known value across missing rows.",
       guide("Which earlier value still applies to each row?",
         ["Count known values cumulatively per entity.","Within each resulting group, spread the known value with MAX."],
@@ -4144,7 +3970,7 @@ FROM runs ORDER BY device, seq;`),
         "At sequence 4 the group changes to 2, so 4 displaces 9. Device 2 starts its own group 0. No value crosses the device boundary."
       )
     ),
-    lesson("consecutive-values", "Consecutive Values", [1115], [188],
+    lesson("consecutive-values", "Consecutive Values", [1115],
       "Group adjacent equal values into runs, even when sequence numbers have gaps.",
       guide("Does a different value break a streak even when the next event comes immediately?",
         ["Order the full history within each entity.","Flag the first row and each change of value.","Accumulate the flags into run IDs, then count rows within each run."],
@@ -4191,108 +4017,10 @@ ORDER BY account, first_seq;`),
         table("Result", "account|first_seq|last_seq|declines", [["A",4,7,3]]),
         "A’s paid event at 3 breaks the first run. Sequence numbers 4, 6 and 7 are consecutive observations, so COUNT(*) gives 3 even though 7 − 4 + 1 gives 4."
       )
-    ),
-    lesson("merge-intervals", "Merge Overlapping Intervals", [1116], [189],
-      "Combine overlapping or touching ranges, including intervals nested inside longer ones.",
-      guide("Do you need one continuous period of coverage for each group of connected intervals?",
-        ["Sort each entity’s intervals by start, then by a unique ID.","Compare each start with the furthest end among all earlier rows.","Number the blocks with a running sum. Take the earliest start and latest end per block."],
-        "LAG(end_at) sees only the previous interval. A longer, earlier interval can still cover the current start."),
-      [
-        table("Decide where coverage breaks", "Expression|Meaning", [
-          ["ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING","Consider all earlier rows. Exclude the current interval."],
-          ["MAX(end_at) OVER (...)","Find the furthest end reached so far in that frame. The first row has no prior end."],
-          ["prior_end IS NULL OR start_at > prior_end","Start a new block after a gap. This rule merges touching intervals."],
-          ["prior_end IS NULL OR start_at >= prior_end","For half-open intervals, use this rule if touching periods must stay separate."]
-        ]),
-        "Assume each interval has a known start and end, with start strictly before end. A pairwise overlap join reports conflicts. Merging gives the periods covered at least once."
-      ],
-      example("Combine periods of coverage", "For each policy, merge intervals that overlap or meet exactly. The endpoints are minutes from midnight. Each period includes its start and excludes its end.",
-        table("coverage", "policy|id|start_at|end_at", [
-          ["A",1,1,10],["A",2,3,5],["A",3,8,15],["A",4,20,25],["B",5,4,8],["B",6,8,12]
-        ]),
-        sql(`WITH prior AS (
-    SELECT policy, id, start_at, end_at,
-           MAX(end_at) OVER (
-               PARTITION BY policy ORDER BY start_at, id
-               ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
-           ) AS prior_end
-    FROM coverage
-), blocks AS (
-    SELECT policy, start_at, end_at,
-           SUM(CASE WHEN prior_end IS NULL OR start_at > prior_end
-                    THEN 1 ELSE 0 END) OVER (
-               PARTITION BY policy ORDER BY start_at, id ROWS UNBOUNDED PRECEDING
-           ) AS block_id
-    FROM prior
-)
-SELECT policy, MIN(start_at) AS starts, MAX(end_at) AS ends
-FROM blocks
-GROUP BY policy, block_id
-ORDER BY policy, starts;`),
-        table("prior · compare the previous end with the furthest end", "policy|id|start_at|end_at|LAG(end_at)|prior_end", [
-          ["A",1,1,10,null,null],["A",2,3,5,10,10],["A",3,8,15,5,10],["A",4,20,25,15,15],
-          ["B",5,4,8,null,null],["B",6,8,12,8,8]
-        ]),
-        table("blocks · add the boundary flags", "policy|start_at|end_at|New block?|block_id", [
-          ["A",1,10,1,1],["A",3,5,0,1],["A",8,15,0,1],["A",20,25,1,2],["B",4,8,1,1],["B",8,12,0,1]
-        ]),
-        table("Result", "policy|starts|ends", [["A",1,15],["A",20,25],["B",4,12]]),
-        "A’s third period starts at 8. The previous period ended at 5, but the first lasts until 10, so coverage continues. B’s periods meet at 8 and merge under the stated rule."
-      )
-    ),
-    lesson("peak-concurrency", "Peak Concurrent Events", [1117], [190],
-      "Turn starts and ends into signed changes to find the busiest instant.",
-      guide("How many events were active at the same time, and when did that count peak?",
-        ["Emit +1 at each start and −1 at each end with UNION ALL.","Sum changes at the same time within each group.","Accumulate the changes in time order and take the maximum."],
-        "When one event ends as another starts, processing starts first can invent a peak. For half-open intervals, combine all changes at the same instant before accumulating."),
-      [
-        table("Count active intervals", "Expression|Meaning", [
-          ["start_at <= t AND t < end_at","An interval is active at its start and inactive at its end."],
-          ["UNION ALL","Preserve every start and end, including simultaneous events."],
-          ["SUM(delta)","Group by entity and time to get the net change."],
-          ["SUM(net) OVER (PARTITION BY entity ORDER BY t ROWS UNBOUNDED PRECEDING)","Active count after the changes at t. It stays constant until the next change."],
-          ["MAX(active)","Find the peak across the timeline in an outer query."]
-        ]),
-        "For a weighted peak, use the amount at the start and its negative at the end. This counts the total amount active at once."
-      ],
-      example("Peak active sessions by server", "Count sessions active at the same time on each server. Times are minutes from midnight. A session ending at minute 8 is already inactive at 8.",
-        table("sessions", "server_id|session_id|start_at|end_at", [
-          ["A",1,1,8],["A",2,3,6],["A",3,6,9],["B",4,2,5],["B",5,2,5],["B",6,4,6]
-        ]),
-        sql(`WITH events AS (
-    SELECT server_id, start_at AS t, 1 AS delta FROM sessions
-    UNION ALL
-    SELECT server_id, end_at AS t, -1 AS delta FROM sessions
-), changes AS (
-    SELECT server_id, t, SUM(delta) AS net
-    FROM events
-    GROUP BY server_id, t
-), timeline AS (
-    SELECT server_id, t,
-           SUM(net) OVER (
-               PARTITION BY server_id ORDER BY t ROWS UNBOUNDED PRECEDING
-           ) AS active
-    FROM changes
-)
-SELECT server_id, MAX(active) AS peak
-FROM timeline
-GROUP BY server_id
-ORDER BY server_id;`),
-        table("events · sorted here by server and time", "server_id|t|delta", [
-          ["A",1,1],["A",3,1],["A",6,-1],["A",6,1],["A",8,-1],["A",9,-1],
-          ["B",2,1],["B",2,1],["B",4,1],["B",5,-1],["B",5,-1],["B",6,-1]
-        ]),
-        table("changes and timeline", "server_id|t|net|active", [
-          ["A",1,1,1],["A",3,1,2],["A",6,0,2],["A",8,-1,1],["A",9,-1,0],
-          ["B",2,2,2],["B",4,1,3],["B",5,-2,1],["B",6,-1,0]
-        ]),
-        table("Result", "server_id|peak", [["A",2],["B",3]]),
-        "At minute 6 on A, one session ends and another starts. The count stays at 2. B’s two simultaneous starts both count, and the third session raises the peak to 3 at minute 4."
-      )
     )
   ]),
   chapter("analytics", "Business Analytics Patterns", "Compare new and returning users, measure retention and track conversions and cancellations.", [
-    lesson("new-returning", "New vs. Returning Users", [1108], [183],
+    lesson("new-returning", "New vs. Returning Users", [1108],
       "Classify active users by their first recorded day.",
       guide("Is this the first day a user appears?",
         ["Deduplicate user and day.","Find each user’s first date over all history.","Count new and returning users separately by day."],
@@ -4337,7 +4065,7 @@ FROM tagged GROUP BY day ORDER BY day;`),
         ])
       )
     ),
-    lesson("cohort-age", "Cohort Age", [1024], [151],
+    lesson("cohort-age", "Cohort Age", [1024],
       "Align customers by time since signup, even across a year boundary.",
       guide("How many calendar months separate signup and activity?",
         ["Find the signup month.","Convert the year and month differences into a month offset.","Count each member once per offset."],
@@ -4390,7 +4118,7 @@ FROM ages GROUP BY cohort, age ORDER BY cohort, age;`),
         ])
       )
     ),
-    lesson("retention", "Cohort Retention", [102], [49,94,180],
+    lesson("retention", "Cohort Retention", [102],
       "Choose the population, return event, observation window, and counting unit.",
       guide("Did each eligible user return on the target day?",
         ["Exclude users whose observation window is incomplete.","Check for at least one return on the target day.","Aggregate the return flag by signup cohort."],
@@ -4459,7 +4187,7 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
         "EXISTS counts a returning member once, even when several events match. The cutoff applies to the target date."
       )
     ),
-    lesson("funnel", "Conversion Funnels", [101], [29,152,185],
+    lesson("funnel", "Conversion Funnels", [101],
       "Track a sequence of events with CTEs, LEFT JOIN and MIN.",
       guide("Must events occur in a specific order before a deadline?",
         ["Find the first view per user.","LEFT JOIN valid later carts and keep the earliest.","Repeat for payment after the cart."],
@@ -4538,7 +4266,7 @@ ORDER BY c.user_id;`),
         "User 2 purchases exactly at the excluded upper bound. User 3 purchases before viewing and has no cart."
       )
     ),
-    lesson("business-metrics", "Cancellation Rates", [118], [29,71,92,138,148,151,161],
+    lesson("business-metrics", "Cancellation Rates", [118],
       "Count each eligible order once, even when it has several cancellation events.",
       guide("Can several cancellation records refer to one order?",
         ["Make one cancellation flag per order.","Count flagged orders and eligible orders by market.","Divide safely, preserving empty markets."],
@@ -4620,6 +4348,261 @@ ORDER BY m.market_id;`),
           ["C",null]
         ]),
         "Market A contributes one cancelled order to the numerator, even though the source contains three cancellation events. Market C stays in the result with an undefined rate."
+      )
+    )
+  ]),
+  chapter("time-intervals", "Time Intervals", "Match a point in time, detect overlaps, merge periods and find peak activity.", [
+    lesson("intervals", "Point-in-Time Joins", [1060,109],
+      "Use a range join to match an event to the version valid at that instant.",
+      guide("Which version applied when an event occurred?",
+        ["Join on the entity key.","Check start <= event_time and event_time < end.","Allow an open end explicitly."],
+        "BETWEEN includes both endpoints and can match two versions."),
+      [
+        "A non-equi join uses a comparison such as < or >= in its matching rule. A half-open interval includes its start and excludes its end.",
+        table("Match a point to a time interval", "Expression|Meaning", [
+          ["event_time >= start_time","The event may occur exactly at the start."],
+          ["event_time < end_time","An event exactly at the end falls outside this interval."],
+          ["event_time < end_time OR end_time IS NULL","Use this upper bound only when NULL means the interval is still open."]
+        ]),
+        "Match the entity key first. Combine the bounds with AND and keep the open-end test in parentheses.",
+        input("versions", "version|starts_at|ends_at", [
+          ["A","10:00","11:00"],
+          ["B","11:00","12:00"]
+        ]),
+        table("Match an event to a version", "event_at|event_at >= starts_at AND event_at < ends_at|event_at BETWEEN starts_at AND ends_at", [
+          ["10:00","A","A"],
+          ["10:59","A","A"],
+          ["11:00","B","A and B"]
+        ]),
+        "If the next version starts at 11:00, an event at 11:00 belongs to that version alone. BETWEEN includes both endpoints and would match both adjacent versions."
+      ],
+      example("Price at the time of sale", "Find the price in effect for each sale. A NULL end means the price is still valid. Keep sales with no known price.",
+        table("sales", "id|sku|sold_on", [
+          [1,"A","2026-05-31"],
+          [2,"A","2026-06-01"],
+          [3,"B","2026-06-01"]
+        ]),
+        table("prices", "sku|valid_from|valid_to|price", [
+          ["A","2026-05-01","2026-06-01",12],
+          ["A","2026-06-01",null,15]
+        ]),
+        sql(`SELECT s.id, p.price
+FROM sales AS s
+LEFT JOIN prices AS p
+  ON s.sku = p.sku
+ AND s.sold_on >= p.valid_from
+ AND (s.sold_on < p.valid_to OR p.valid_to IS NULL)
+ORDER BY s.id;`),
+        table("Which version matches?", "sale|First price|Second price", [
+          [1,"In range","Too early"],
+          [2,"Already ended","Starts that day"],
+          [3,"Different SKU","Different SKU"]
+        ]),
+        table("Result", "id|price", [
+          [1,12],
+          [2,15],
+          [3,null]
+        ]),
+        "The time conditions stay in ON so sale 3 survives. Overlapping price versions for one SKU could still duplicate a sale."
+      ),
+      example("Find the customer region at purchase time", "Return each purchase with the customer region valid at the purchase timestamp, preserving purchases whose dimension version has not arrived.",
+        table("customer_dim", "customer_id|region|valid_from|valid_to", [
+          [7,"East","2025-01-01","2025-07-01"],
+          [7,"West","2025-07-01",null]
+        ]),
+        table("purchases", "purchase_id|customer_id|purchased_at", [
+          [101,7,"2025-06-30"],
+          [102,7,"2025-07-01"],
+          [103,9,"2025-07-01"]
+        ]),
+        sql(`SELECT f.purchase_id, f.customer_id, CAST(f.purchased_at AS DATE) AS purchase_day, d.region
+FROM purchases f LEFT JOIN customer_dim d
+  ON f.customer_id = d.customer_id
+ AND f.purchased_at >= d.valid_from
+ AND (d.valid_to IS NULL OR f.purchased_at < d.valid_to)
+ORDER BY f.purchase_id;`),
+        table("Check each candidate interval", "purchase_id|region|At or after start?|Before end or open?|Match?", [
+          [101,"East",true,true,true],
+          [101,"West",false,true,false],
+          [102,"East",true,false,false],
+          [102,"West",true,true,true],
+          [103,null,null,null,false]
+        ]),
+        table("Result at the history boundary", "purchase_id|customer_id|purchase_day|region", [
+          [101,7,"2025-06-30","East"],
+          [102,7,"2025-07-01","West"],
+          [103,9,"2025-07-01",null]
+        ]),
+        "The July 1 purchase matches only the new region. A gap gives a NULL region. Overlapping periods could produce two matches for one purchase.",
+        recap("What happens after a July move?", "Question|Type 1|Type 2", [
+          ["Region on a June sale","Current region","June region"],
+          ["Which row is current?","Only row","Open end, valid_to IS NULL"]
+        ])
+      )
+    ),
+    lesson("overlapping-intervals", "Interval Overlap", [1018],
+      "Detect conflicts between two time ranges and return each matching pair once.",
+      guide("Which bookings conflict on one resource?",
+        ["Match the resource and keep one ID order.","Check each start against the other end.","Handle open ends explicitly."],
+        "Touching endpoints do not overlap in half-open intervals."),
+      [
+        "Label two nonempty intervals a and b. Each includes starts_at and excludes ends_at. They overlap only if both tests below hold.",
+        table("Tests for half-open ranges", "Required condition|What it rules out", [
+          ["a.starts_at < b.ends_at","B finishes at or before the start of A."],
+          ["b.starts_at < a.ends_at","A finishes at or before the start of B."]
+        ]),
+        input("Booking A", "starts_at|ends_at", [
+          ["10:00","11:00"]
+        ]),
+        table("Compare each booking with A", "b.starts_at|b.ends_at|Overlap?|Shared time", [
+          ["09:00","10:00","No","Touches the start of A"],
+          ["09:45","10:15","Yes","10:00 to 10:15"],
+          ["10:20","10:40","Yes","10:20 to 10:40"],
+          ["11:00","12:00","No","Touches the end of A"]
+        ]),
+        "Use AND between the tests. A shared endpoint alone gives no overlap.",
+        "If NULL means an end is open, allow that comparison to pass with IS NULL. Keep each OR inside parentheses so the other conditions still apply."
+      ],
+      example("Find conflicting reservations", "For each resource, list every pair of overlapping bookings once. All bookings start on the same day. A NULL end means the booking stays open.",
+        table("bookings", "id|resource_id|starts_at|ends_at", [
+          [1,7,"10:00","11:00"],
+          [2,7,"09:45","10:15"],
+          [3,7,"11:00","12:00"],
+          [4,7,"10:30",null],
+          [5,8,"10:00","11:00"],
+          [6,8,"10:45","11:15"]
+        ]),
+        "Bookings 1 and 5 have identical times but reserve different resources. Booking 6 overlaps both. It conflicts only with booking 5 because they both reserve resource 8.",
+        sql(`SELECT a.resource_id, a.id AS first_id, b.id AS second_id
+FROM bookings AS a
+JOIN bookings AS b
+  ON a.resource_id = b.resource_id
+ AND a.id < b.id
+ AND (b.ends_at IS NULL OR a.starts_at < b.ends_at)
+ AND (a.ends_at IS NULL OR b.starts_at < a.ends_at)
+ORDER BY a.resource_id, a.id, b.id;`),
+        table("Which bookings can conflict with booking 6?", "a.id|a.resource_id|b.id|b.resource_id|Same resource?", [
+          [1,7,6,8,false],
+          [2,7,6,8,false],
+          [3,7,6,8,false],
+          [4,7,6,8,false],
+          [5,8,6,8,true]
+        ]),
+        "The resource check rules out all pairs across resources. Within each resource, a.id < b.id excludes self-matches and keeps only one direction of each pair. That leaves six pairs for resource 7 and one for resource 8.",
+        table("All same-resource pairs with a.id < b.id", "resource_id|a.id|b.id|Shared time|Overlap?", [
+          [7,1,2,"10:00 to 10:15",true],
+          [7,1,3,"Touch at 11:00",false],
+          [7,1,4,"10:30 to 11:00",true],
+          [7,2,3,"None",false],
+          [7,2,4,"None",false],
+          [7,3,4,"11:00 to 12:00",true],
+          [8,5,6,"10:45 to 11:00",true]
+        ]),
+        table("Result", "resource_id|first_id|second_id", [
+          [7,1,2],
+          [7,1,4],
+          [7,3,4],
+          [8,5,6]
+        ]),
+        "Bookings 1 and 3 share only an endpoint, so the strict comparisons exclude them. Booking 4 stays open after 10:30 and conflicts with both."
+      )
+    ),
+    lesson("merge-intervals", "Merge Overlapping Intervals", [1116],
+      "Combine overlapping or touching ranges, including intervals nested inside longer ones.",
+      guide("Do you need one continuous period of coverage for each group of connected intervals?",
+        ["Sort each entity’s intervals by start, then by a unique ID.","Compare each start with the furthest end among all earlier rows.","Number the blocks with a running sum. Take the earliest start and latest end per block."],
+        "LAG(end_at) sees only the previous interval. A longer, earlier interval can still cover the current start."),
+      [
+        table("Decide where coverage breaks", "Expression|Meaning", [
+          ["ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING","Consider all earlier rows. Exclude the current interval."],
+          ["MAX(end_at) OVER (...)","Find the furthest end reached so far in that frame. The first row has no prior end."],
+          ["prior_end IS NULL OR start_at > prior_end","Start a new block after a gap. This rule merges touching intervals."],
+          ["prior_end IS NULL OR start_at >= prior_end","For half-open intervals, use this rule if touching periods must stay separate."]
+        ]),
+        "Assume each interval has a known start and end, with start strictly before end. A pairwise overlap join reports conflicts. Merging gives the periods covered at least once."
+      ],
+      example("Combine periods of coverage", "For each policy, merge intervals that overlap or meet exactly. The endpoints are minutes from midnight. Each period includes its start and excludes its end.",
+        table("coverage", "policy|id|start_at|end_at", [
+          ["A",1,1,10],["A",2,3,5],["A",3,8,15],["A",4,20,25],["B",5,4,8],["B",6,8,12]
+        ]),
+        sql(`WITH prior AS (
+    SELECT policy, id, start_at, end_at,
+           MAX(end_at) OVER (
+               PARTITION BY policy ORDER BY start_at, id
+               ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+           ) AS prior_end
+    FROM coverage
+), blocks AS (
+    SELECT policy, start_at, end_at,
+           SUM(CASE WHEN prior_end IS NULL OR start_at > prior_end
+                    THEN 1 ELSE 0 END) OVER (
+               PARTITION BY policy ORDER BY start_at, id ROWS UNBOUNDED PRECEDING
+           ) AS block_id
+    FROM prior
+)
+SELECT policy, MIN(start_at) AS starts, MAX(end_at) AS ends
+FROM blocks
+GROUP BY policy, block_id
+ORDER BY policy, starts;`),
+        table("prior · compare the previous end with the furthest end", "policy|id|start_at|end_at|LAG(end_at)|prior_end", [
+          ["A",1,1,10,null,null],["A",2,3,5,10,10],["A",3,8,15,5,10],["A",4,20,25,15,15],
+          ["B",5,4,8,null,null],["B",6,8,12,8,8]
+        ]),
+        table("blocks · add the boundary flags", "policy|start_at|end_at|New block?|block_id", [
+          ["A",1,10,1,1],["A",3,5,0,1],["A",8,15,0,1],["A",20,25,1,2],["B",4,8,1,1],["B",8,12,0,1]
+        ]),
+        table("Result", "policy|starts|ends", [["A",1,15],["A",20,25],["B",4,12]]),
+        "A’s third period starts at 8. The previous period ended at 5, but the first lasts until 10, so coverage continues. B’s periods meet at 8 and merge under the stated rule."
+      )
+    ),
+    lesson("peak-concurrency", "Peak Concurrent Events", [1117],
+      "Turn starts and ends into signed changes to find the busiest instant.",
+      guide("How many events were active at the same time, and when did that count peak?",
+        ["Emit +1 at each start and −1 at each end with UNION ALL.","Sum changes at the same time within each group.","Accumulate the changes in time order and take the maximum."],
+        "When one event ends as another starts, processing starts first can invent a peak. For half-open intervals, combine all changes at the same instant before accumulating."),
+      [
+        table("Count active intervals", "Expression|Meaning", [
+          ["start_at <= t AND t < end_at","An interval is active at its start and inactive at its end."],
+          ["UNION ALL","Preserve every start and end, including simultaneous events."],
+          ["SUM(delta)","Group by entity and time to get the net change."],
+          ["SUM(net) OVER (PARTITION BY entity ORDER BY t ROWS UNBOUNDED PRECEDING)","Active count after the changes at t. It stays constant until the next change."],
+          ["MAX(active)","Find the peak across the timeline in an outer query."]
+        ]),
+        "For a weighted peak, use the amount at the start and its negative at the end. This counts the total amount active at once."
+      ],
+      example("Peak active sessions by server", "Count sessions active at the same time on each server. Times are minutes from midnight. A session ending at minute 8 is already inactive at 8.",
+        table("sessions", "server_id|session_id|start_at|end_at", [
+          ["A",1,1,8],["A",2,3,6],["A",3,6,9],["B",4,2,5],["B",5,2,5],["B",6,4,6]
+        ]),
+        sql(`WITH events AS (
+    SELECT server_id, start_at AS t, 1 AS delta FROM sessions
+    UNION ALL
+    SELECT server_id, end_at AS t, -1 AS delta FROM sessions
+), changes AS (
+    SELECT server_id, t, SUM(delta) AS net
+    FROM events
+    GROUP BY server_id, t
+), timeline AS (
+    SELECT server_id, t,
+           SUM(net) OVER (
+               PARTITION BY server_id ORDER BY t ROWS UNBOUNDED PRECEDING
+           ) AS active
+    FROM changes
+)
+SELECT server_id, MAX(active) AS peak
+FROM timeline
+GROUP BY server_id
+ORDER BY server_id;`),
+        table("events · sorted here by server and time", "server_id|t|delta", [
+          ["A",1,1],["A",3,1],["A",6,-1],["A",6,1],["A",8,-1],["A",9,-1],
+          ["B",2,1],["B",2,1],["B",4,1],["B",5,-1],["B",5,-1],["B",6,-1]
+        ]),
+        table("changes and timeline", "server_id|t|net|active", [
+          ["A",1,1,1],["A",3,1,2],["A",6,0,2],["A",8,-1,1],["A",9,-1,0],
+          ["B",2,2,2],["B",4,1,3],["B",5,-2,1],["B",6,-1,0]
+        ]),
+        table("Result", "server_id|peak", [["A",2],["B",3]]),
+        "At minute 6 on A, one session ends and another starts. The count stays at 2. B’s two simultaneous starts both count, and the third session raises the peak to 3 at minute 4."
       )
     )
   ])

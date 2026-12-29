@@ -1,5 +1,6 @@
+import { practiceOrigin } from './practice-topics.js?v=1';
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=9';
+import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=10';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=17';
 
 const form = document.querySelector('#query-form');
@@ -241,7 +242,7 @@ function configureNavigation(params, exercise) {
     back.textContent = '← Back to lesson';
   } else {
     const practice = new URLSearchParams({ mode: 'practice' });
-    if (params.has('practice')) practice.set('topic', sourceTopic('practice'));
+    if (params.has('practice')) practice.set('topic', practiceOrigin(sourceTopic('practice'), exercise.id));
     if (params.has('format')) practice.set('format', params.get('format'));
     for (const key of ['q', 'status', 'difficulty']) if (params.has(key)) practice.set(key, params.get(key));
     back.href = './?' + practice;
