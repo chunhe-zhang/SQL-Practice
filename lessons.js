@@ -8,6 +8,26 @@ const lesson = (id, title, learn, summary, concepts, ...examples) => ({
 });
 const chapter = (id, title, summary, parts) => ({ id, title, summary, parts });
 
+// Both release queries use the same builds, mandatory checks and pass history.
+const releaseInputs = [
+  table("builds", "id", [
+    [1],
+    [2],
+    [3]
+  ]),
+  table("required", "code", [
+    ["A"],
+    ["B"]
+  ]),
+  table("passes", "build|code", [
+    [1,"A"],
+    [1,"A"],
+    [2,"B"],
+    [2,"A"],
+    [2,"C"]
+  ])
+];
+
 export const chapters = [
   chapter("fundamentals", "SQL Foundations", "Filter and sort rows, handle missing values, clean text and work with dates.", [
     lesson("select", "Filter, Sort & Limit", [1001,1002],
@@ -2132,53 +2152,82 @@ ORDER BY a.id;`),
       )
     ),
     lesson("division", "Match Every Requirement", [35],
-      "Use double NOT EXISTS to find entities that meet every requirement.",
+      "Count distinct requirements met with HAVING, or use double NOT EXISTS to check for missing matches.",
       [
-        "Relational division asks which entities meet every requirement. A single missing requirement disqualifies an entity.",
-        table("Read the two tests from the inside out", "Test|Meaning", [
-          ["Inner NOT EXISTS","For one entity and one requirement, check whether a matching record is absent. Match on both keys."],
-          ["Outer NOT EXISTS","Keep the entity only when the set of missing requirements is empty."]
+        "To qualify, a candidate must meet every requirement. Repeating one success cannot make up for a missing requirement.",
+        table("Two ways to check coverage", "Method|Question to ask", [
+          ["COUNT(DISTINCT ...) + HAVING","How many different requirements did this candidate meet? Compare that count with the number required."],
+          ["Double NOT EXISTS","Is there any requirement this candidate missed? Keep the candidate only if there are none."]
         ]),
-        "If the required set is empty, every entity qualifies. Repeating one successful match cannot satisfy a different requirement."
+        "For the counting method, join to the required list before counting. Use DISTINCT on both sides so duplicate records and duplicate requirements count once. The examples use non-NULL codes."
       ],
-      example("Release approval", "Which builds passed every mandatory check?",
-        table("builds", "id", [
-          [1],
-          [2],
-          [3]
-        ]),
-        table("required", "code", [
-          ["A"],
-          ["B"]
-        ]),
-        table("passes", "build|code", [
-          [1,"A"],
-          [1,"A"],
-          [2,"B"],
-          [2,"A"],
-          [2,"C"]
-        ]),
-        sql(`SELECT b.id
-FROM builds b
-WHERE NOT EXISTS (
-  SELECT 1 FROM required r
-  WHERE NOT EXISTS (
-    SELECT 1 FROM passes p WHERE p.build = b.id AND p.code = r.code
-  )
+      example("1. Count distinct checks with HAVING", "Which builds passed every mandatory check? Each pass belongs to a listed build.",
+        ...releaseInputs,
+        sql(`SELECT p.build AS id
+FROM passes p
+JOIN required r ON p.code = r.code
+GROUP BY p.build
+HAVING COUNT(DISTINCT p.code) = (
+    SELECT COUNT(DISTINCT code)
+    FROM required
 )
-ORDER BY b.id;`),
-        table("Check each mandatory code", "build|required.code|EXISTS (matching pass)|Missing?", [
-          [1,"A",true,false],
-          [1,"B",false,true],
-          [2,"A",true,false],
-          [2,"B",true,false],
-          [3,"A",false,true],
-          [3,"B",false,true]
+ORDER BY p.build;`),
+        table("After JOIN · mandatory passes only", "p.build|p.code|r.code", [
+          [1,"A","A"],
+          [1,"A","A"],
+          [2,"B","B"],
+          [2,"A","A"]
+        ]),
+        table("Required count", "Distinct codes|COUNT(DISTINCT code)", [
+          ["A, B",2]
+        ]),
+        "The join removes C because it is optional. Both copies of A remain for build 1. Build 3 has no passes, so it has no group.",
+        table("GROUP BY build · apply HAVING", "build|COUNT(*)|COUNT(DISTINCT p.code)|Equals 2?", [
+          [1,2,1,false],
+          [2,2,2,true]
         ]),
         table("Result", "id", [
           [2]
         ]),
-        "Build 1 lacks B, build 2 lacks nothing and build 3 lacks A and B. Counting raw passes would give build 1 a misleading total of two."
+        "COUNT(*) would incorrectly approve build 1 because it passed A twice. COUNT(DISTINCT p.code) counts A once, so build 1 still needs B."
+      ),
+      example("2. Find missing checks with double NOT EXISTS", "Which builds have no missing mandatory check? Use the same three builds.",
+        ...releaseInputs,
+        sql(`SELECT b.id
+FROM builds b
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM required r
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM passes p
+        WHERE p.build = b.id AND p.code = r.code
+    )
+)
+ORDER BY b.id;`),
+        "Read from the inside out. The inner NOT EXISTS is true when a build has no pass for a particular required code.",
+        table("Inner NOT EXISTS · find the gaps", "build|required.code|Matching passes|Missing?", [
+          [1,"A",2,false],
+          [1,"B",0,true],
+          [2,"A",1,false],
+          [2,"B",1,false],
+          [3,"A",0,true],
+          [3,"B",0,true]
+        ]),
+        "The outer NOT EXISTS keeps a build only if the inner test finds no missing codes.",
+        table("Outer NOT EXISTS · keep builds with no gaps", "build|Missing codes|Keep?", [
+          [1,"B",false],
+          [2,"None",true],
+          [3,"A, B",false]
+        ]),
+        table("Result", "id", [
+          [2]
+        ]),
+        recap("Compare the two queries", "Required codes|JOIN + COUNT(DISTINCT ...)|Double NOT EXISTS", [
+          ["A and B","Build 2","Build 2"],
+          ["Empty list","No builds. The inner join produces no groups.","Builds 1, 2 and 3. No build can miss a required check."]
+        ]),
+        "If an empty checklist should qualify every build, start from builds and use double NOT EXISTS."
       )
     ),
     lesson("sets", "Set Operations", [103,104],
