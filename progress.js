@@ -48,7 +48,15 @@ const lessonSplits = [
   ['scd', 'as-of', [109, 124, 156]]
 ];
 
+// Old Learn and Practice links carry the original exercise ID.
+const formerSubqueries = new Map([
+  [1057, 'with-basics'], [1043, 'window-basics'], [87, 'window-basics'],
+  [22, 'with-basics'], [24, 'top-n'], [70, 'min'], [76, 'having'],
+  [79, 'first-latest'], [147, 'division'], [150, 'window-basics']
+]);
+
 export function exerciseTopic(topic, exerciseId) {
+  if (topic === 'derived' || topic === 'scalar') return formerSubqueries.get(exerciseId) ?? topic;
   return lessonSplits.find(([oldId, , ids]) => topic === oldId && ids.includes(exerciseId))?.[1] ?? topic;
 }
 
@@ -60,7 +68,8 @@ const redirects = new Map([
   ["unique-pairs","self-join"],
   ["as-of","intervals"],
   ["totals","min"],
-  ["scalar","derived"],
+  ["derived","with-basics"],
+  ["scalar","sum"],
   ["membership","exists"],
   ["cohorts","count-join"],
   ["value-functions","first-latest"],

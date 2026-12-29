@@ -1,6 +1,6 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, currentTopic } from './progress.js?v=6';
-import { chapters, topics } from './lessons.js?v=28';
+import { isSolved, lessonDone, currentTopic } from './progress.js?v=7';
+import { chapters, topics } from './lessons.js?v=29';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=14';
 
 const params = new URLSearchParams(location.search);
@@ -88,7 +88,15 @@ function refreshPath() {
   if (!resume) return;
   const pending = topics.filter(t => !lessonDone(t));
   let recent;
-  try { recent = currentTopic(localStorage.getItem(resumeKey)); } catch {}
+  try {
+    const last = localStorage.getItem(resumeKey);
+    recent = currentTopic(last);
+    // Resume the first unfinished drill from the former combined lesson.
+    if (last === 'derived' || last === 'scalar') {
+      if (!isSolved(1057)) recent = 'with-basics';
+      else if (!isSolved(1043) || !isSolved(87)) recent = 'window-basics';
+    }
+  } catch {}
   const target = pending.find(t => t.id === recent) || pending[0] || topics[0];
   resume.href = '?topic=' + target.id;
   resume.textContent = !pending.length ? 'Review lessons →' : recent || pending.length < topics.length

@@ -1203,7 +1203,8 @@ FROM visits GROUP BY room ORDER BY room;`),
         table("What enters the calculation?", "Expression|Meaning", [
           ["SUM(value)","Add the non-NULL values. Zero contributes nothing to the sum."],
           ["AVG(value)","Divide the sum by the count of known values. A recorded zero counts in the denominator."],
-          ["AVG(COALESCE(value, 0))","Replace each NULL with zero first. Every input row now contributes to the denominator."]
+          ["AVG(COALESCE(value, 0))","Replace each NULL with zero first. Every input row now contributes to the denominator."],
+          ["WHERE value > (SELECT AVG(value) FROM records)","A scalar subquery is a query inside another query that supplies one value. Here each row is compared with the same overall mean."]
         ])
       ],
       example("SUM by account", "Add the recorded amounts in each group.",
@@ -1256,6 +1257,32 @@ FROM movements GROUP BY account ORDER BY account;`),
           ["AVG(amount)","Divide the total by the count of known values. 12 / 4",3],
           ["AVG(COALESCE(amount, 0))","Replace missing values first. Now the divisor is 5.",2.4]
         ])
+      ),
+      example("Pay above the company average", "Which employees earn strictly more than the company average, including their own pay?",
+        table("employees", "employee_id|team_id|pay", [
+          [1,8,90],
+          [2,8,60],
+          [3,9,100],
+          [4,9,110]
+        ]),
+        sql(`SELECT employee_id
+FROM employees
+WHERE pay > (SELECT AVG(pay) FROM employees)
+ORDER BY employee_id;`),
+        table("One average for the whole company", "Total pay|Employees|AVG(pay)", [
+          ["90 + 60 + 100 + 110 = 360",4,90]
+        ]),
+        table("Apply the same threshold to every row", "employee_id|pay|pay > 90", [
+          [1,90,false],
+          [2,60,false],
+          [3,100,true],
+          [4,110,true]
+        ]),
+        table("Result", "employee_id", [
+          [3],
+          [4]
+        ]),
+        "The inner SELECT returns one value. Employee 1 earns exactly that amount, so the strict comparison excludes them."
       )
     ),
     lesson("min", "MIN, MAX & Group Summaries", [1038,64,1044,1013],
@@ -1538,7 +1565,7 @@ ORDER BY c.day;`),
         "June 2 survives because it appears in the calendar. COUNT(p.id) skips its NULL payment ID. COUNT(*) would count the placeholder row."
       )
     ),
-    lesson("with-basics", "Basic CTEs", [1033],
+    lesson("with-basics", "Basic CTEs", [1033,1057],
       "Use WITH to name a result and query it in a second step.",
       [
         "A common table expression (CTE) names the result of a query for use within one SQL statement. Define it with WITH, then read its columns in the main query.",
@@ -1592,6 +1619,28 @@ SELECT COUNT(*) AS shops FROM totals WHERE sold >= 50;`),
         table("Result", "shops", [
           [1]
         ])
+      ),
+      example("Average the daily totals", "What is the mean daily revenue across days with orders?",
+        table("orders", "day|amount", [
+          ["Mon",3],
+          ["Mon",7],
+          ["Tue",2]
+        ]),
+        sql(`WITH daily AS (
+    SELECT day, SUM(amount) AS total
+    FROM orders
+    GROUP BY day
+)
+SELECT AVG(total) AS daily_mean
+FROM daily;`),
+        table("daily", "day|total", [
+          ["Mon",10],
+          ["Tue",2]
+        ]),
+        table("Result", "daily_mean", [
+          [6]
+        ]),
+        "Each day contributes once. Averaging the daily totals gives (10 + 2) / 2 = 6. Averaging the three orders directly would give 4."
       )
     ),
     lesson("two-stage", "Count Histograms", [1,16],
@@ -1941,102 +1990,7 @@ ORDER BY o.order_id;`),
       )
     )
   ]),
-  chapter("subqueries", "Subqueries & Set Operations", "Compare rows to a benchmark, test membership and combine results.", [
-    lesson("derived", "Table & Scalar Subqueries", [1057,1043,87],
-      "Use a query as a table or compare each row with a single benchmark.",
-      [
-        "A subquery is a query inside another statement. A subquery in FROM supplies a table to the outer query. This result is called a derived table.",
-        table("Reading a derived table", "Expression|Meaning", [
-          ["FROM (SELECT ...) AS derived","The parentheses enclose the inner query. The alias derived names its output."],
-          ["expression AS total","Inside the subquery, name a calculated column total."],
-          ["derived.total","Refer to that output column in the outer query."],
-          ["AVG(derived.total)","Average the known totals returned by the inner query."]
-        ]),
-        "The outer query can see only columns returned by the inner query. A CTE can give the same intermediate rows a name before the main SELECT.",
-        "Scalar describes the shape of a result. Correlated describes whether the inner query reads a value from an outer row. A subquery can be both.",
-        table("Shape and dependency", "Term|Meaning", [
-          ["Scalar subquery","Supply a single value from one column. Zero rows give NULL. More than one row raises an error."],
-          ["Uncorrelated subquery","Use only inputs from inside the subquery. Every outer row can use the same result."],
-          ["Correlated subquery","Refer to a column from the outer query. The result can vary with the outer row."]
-        ]),
-        input("scores", "points", [
-          [8],
-          [12]
-        ]),
-        table("A one-column scalar subquery", "Subquery|Returned rows|Scalar value", [
-          ["SELECT points FROM scores WHERE points < 8",0,null],
-          ["SELECT points FROM scores WHERE points = 8",1,8],
-          ["SELECT points FROM scores",2,"Error · multiple rows"]
-        ]),
-        "For a group-specific average, name the outer table outer_row and the inner table inner_row. The condition below selects rows with the same known group key.",
-        table("Choosing the comparison set", "Expression|Meaning", [
-          ["SELECT AVG(value) FROM records","Compute one average over all records."],
-          ["SELECT AVG(value) FROM records AS inner_row WHERE inner_row.group_id = outer_row.group_id","Compute an average for the current outer row’s group. An outer NULL key matches no row under ordinary equality."]
-        ])
-      ],
-      example("Average the daily totals", "What is the mean daily revenue across days with activity?",
-        table("orders", "day|amount", [
-          ["Mon",3],
-          ["Mon",7],
-          ["Tue",2]
-        ]),
-        sql(`SELECT AVG(d.total) AS daily_mean
-FROM (
-  SELECT day, SUM(amount) AS total
-  FROM orders GROUP BY day
-) AS d;`),
-        table("d", "day|total", [
-          ["Mon",10],
-          ["Tue",2]
-        ]),
-        table("Result", "daily_mean", [
-          [6]
-        ]),
-        "The mean of three orders is 4. The mean of the two day totals is 6."
-      ),
-      example("A shared benchmark", "Which employees earn above the overall average?",
-        table("employees", "employee_id|team_id|pay", [
-          [1,8,90],
-          [2,8,60],
-          [3,9,100]
-        ]),
-        sql(`SELECT employee_id FROM employees
-WHERE pay > (SELECT AVG(pay) FROM employees)
-ORDER BY employee_id;`),
-        table("Compare each pay with the scalar average", "employee_id|pay|AVG(pay)|Above average?", [
-          [1,90,"250 / 3 ≈ 83.33",true],
-          [2,60,"250 / 3 ≈ 83.33",false],
-          [3,100,"250 / 3 ≈ 83.33",true]
-        ]),
-        table("Result", "employee_id", [
-          [1],
-          [3]
-        ]),
-        "The inner average is 250 / 3. All three people use the same threshold."
-      ),
-      example("Compare each employee with their team average", "Return employees who earn strictly more than the mean pay of their own team, including their own pay in that mean.",
-        table("employees", "employee_id|team_id|pay", [
-          [1,8,90],
-          [2,8,60],
-          [3,9,100]
-        ]),
-        sql(`SELECT e.employee_id
-FROM employees e
-WHERE e.pay > (
-    SELECT AVG(x.pay) FROM employees x WHERE x.team_id = e.team_id
-)
-ORDER BY e.employee_id;`),
-        table("Conceptual comparison before the outer WHERE", "employee_id|team_id|pay|team_average|keep", [
-          [1,8,90,75,"yes"],
-          [2,8,60,75,"no"],
-          [3,9,100,100,"no"]
-        ]),
-        table("Result", "employee_id", [
-          [1]
-        ]),
-        "Only employee 1 earns more than their team mean. A team of one cannot beat its own mean."
-      )
-    ),
+  chapter("subqueries", "Group Extremes, Membership & Sets", "Keep tied rows, test for matches, check every requirement and combine results.", [
     lesson("group-max", "Group Extremes with Ties", [43],
       "Match each row to its group’s extreme value while preserving ties.",
       [
@@ -2475,7 +2429,7 @@ ORDER BY department_id, band, employee_id;`),
         "The third distinct salary in department 10 is 100. For only the third distinct band, change the filter to band = 3. Department 20 has no third band."
       )
     ),
-    lesson("window-basics", "Window Aggregates", [1051],
+    lesson("window-basics", "Window Aggregates", [1051,1043,87],
       "Compare each row with its group total, group average and overall total.",
       [
         "GROUP BY returns one summary row per group. OVER keeps each input row and adds a result alongside it. Here value is numeric and group_key identifies the group.",
@@ -2508,7 +2462,39 @@ ORDER BY id;`),
           [2,8,12,6,17],
           [3,5,5,5,17]
         ]),
-        "To keep only fees above their team mean, calculate the mean in a CTE and filter in the outer query."
+        "Each team A row keeps its own amount and shows the same team mean of 6."
+      ),
+      example("Pay above the team average", "Using the same employees as in SUM & AVG, who earns strictly more than their own team average?",
+        table("employees", "employee_id|team_id|pay", [
+          [1,8,90],
+          [2,8,60],
+          [3,9,100],
+          [4,9,110]
+        ]),
+        sql(`WITH pay_by_team AS (
+    SELECT employee_id, team_id, pay,
+           AVG(pay) OVER (PARTITION BY team_id) AS team_avg
+    FROM employees
+)
+SELECT employee_id
+FROM pay_by_team
+WHERE pay > team_avg
+ORDER BY employee_id;`),
+        table("Calculate one mean per team", "team_id|Calculation|team_avg", [
+          [8,"(90 + 60) / 2",75],
+          [9,"(100 + 110) / 2",105]
+        ]),
+        table("pay_by_team", "employee_id|team_id|pay|team_avg", [
+          [1,8,90,75],
+          [2,8,60,75],
+          [3,9,100,105],
+          [4,9,110,105]
+        ]),
+        table("Result", "employee_id", [
+          [1],
+          [4]
+        ]),
+        "Compute the window average in the CTE so the outer WHERE can filter on it. Employee 1 beats the team mean of 75. Employee 3 beats the company mean of 90 but falls below the team mean of 105."
       )
     ),
     lesson("first-latest", "First, Latest or Nth Row", [46,23],
@@ -3812,17 +3798,16 @@ const related = {
   "groups": [6,8,9,17,20,22,31,40,45,66,68,70,75,99,136,139,144,145,146,170,176],
   "count": [8,29,75,99,145,160,174],
   "sum": [10,20,72,84,150,153,156,168,182,184],
-  "min": [6,17,70,74,79,150,180,183],
+  "min": [6,17,24,70,74,76,79,150,180,183],
   "time-buckets": [10,38,60,94,151],
-  "having": [8,22,66,70,75,145,147,166,170],
+  "having": [8,22,66,70,75,76,145,147,166,170],
   "count-join": [29,58,60,69,75,136,138,164,180,182,185],
-  "with-basics": [22,176],
+  "with-basics": [22,70,150,176],
   "two-stage": [8,22,139,161,170,176],
   "ratios": [13,25,29,47,48,71,74,83,84,136,148,151,180,183],
   "pivot": [13,25,36],
   "weighted": [148],
   "join-fanout": [44,69,71,115,140,153,184],
-  "derived": [22,24,70,76,79,147,150],
   "group-max": [24,40,45,79,167,175,177],
   "exists": [29,44,49,70,81,138,141,152,153,165,178],
   "division": [147],
