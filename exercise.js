@@ -1,6 +1,6 @@
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=7';
-import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=14';
+import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=8';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=15';
 
 const form = document.querySelector('#query-form');
 const editor = document.querySelector('#query');
@@ -235,7 +235,9 @@ function configureNavigation(params, exercise) {
   }
   const topic = sourceTopic('from');
   if (topic && /^[a-z-]+$/.test(topic)) {
-    back.href = './?topic=' + topic;
+    const origin = new URLSearchParams({ topic });
+    if (['knowledge', 'patterns'].includes(params.get('track'))) origin.set('track', params.get('track'));
+    back.href = './?' + origin;
     back.textContent = '← Back to lesson';
   } else {
     const practice = new URLSearchParams({ mode: 'practice' });

@@ -3,35 +3,18 @@ const input = (title, columns, rows) => ({ ...table(title, columns, rows), sourc
 const recap = (title, columns, rows) => ({ ...table(title, columns, rows), recap: true });
 const sql = query => ({ sql: query.trim() });
 const example = (title, question, ...blocks) => ({ title, question, blocks });
-const lesson = (id, title, learn, summary, concepts, ...examples) => ({
-  id, title, learn, summary, concepts, examples
+const guide = (cue, steps, mistake) => ({ cue, steps, mistake });
+const lesson = (id, title, learn, practice, summary, guide, concepts, ...examples) => ({
+  id, title, learn, practice, summary, guide, concepts, examples,
+  track: guide ? 'patterns' : 'knowledge'
 });
 const chapter = (id, title, summary, parts) => ({ id, title, summary, parts });
 
-// Both release queries use the same builds, mandatory checks and pass history.
-const releaseInputs = [
-  table("builds", "id", [
-    [1],
-    [2],
-    [3]
-  ]),
-  table("required", "code", [
-    ["A"],
-    ["B"]
-  ]),
-  table("passes", "build|code", [
-    [1,"A"],
-    [1,"A"],
-    [2,"B"],
-    [2,"A"],
-    [2,"C"]
-  ])
-];
-
 export const chapters = [
-  chapter("fundamentals", "SQL Foundations", "Filter and sort rows, handle missing values, clean text and work with dates.", [
-    lesson("select", "Filter, Sort & Limit", [1001,1002],
+  chapter("fundamentals", "SQL Foundations", "Filter and sort rows, handle missing values and work with text and dates.", [
+    lesson("select", "Filter, Sort & Limit", [1001,1002], [9,68,165],
       "Use SELECT and WHERE to filter rows, then ORDER BY and LIMIT to choose the first few.",
+      null,
       [
         "A SELECT query reads a source, filters rows and chooses output columns. An expression is a column, value or calculation. The names below stand for your own columns and tables.",
         table("Anatomy of a query", "Clause|What it does", [
@@ -75,8 +58,9 @@ LIMIT 2;`),
         ])
       )
     ),
-    lesson("distinct", "DISTINCT Rows", [1005],
+    lesson("distinct", "DISTINCT Rows", [1005], [99,145,147,155,162,170,174,178,183,185],
       "Predict which duplicates disappear when you choose different columns.",
+      null,
       [
         "DISTINCT removes duplicate output rows. It compares all selected columns together.",
         table("What counts as a duplicate?", "Expression|Meaning", [
@@ -112,8 +96,9 @@ ORDER BY customer, store;`),
         ])
       )
     ),
-    lesson("predicates", "WHERE Conditions", [1003],
+    lesson("predicates", "WHERE Conditions", [1003], [48,165,174],
       "Combine AND, OR and NOT with IN and BETWEEN without changing which rows qualify.",
+      null,
       [
         "A condition tests a row. Here x and y are values, low and high are bounds, and A, B and C are conditions.",
         table("Building a condition", "Expression|Meaning", [
@@ -156,8 +141,9 @@ ORDER BY id;`),
         "AND binds more tightly than OR. Without parentheses, open ticket 1 bypasses the team filter. The grouped condition can also be written as state IN ('open', 'queued')."
       )
     ),
-    lesson("nulls", "NULL Comparisons", [4,1004,135],
+    lesson("nulls", "NULL Comparisons", [4,1004,135], [48,146,174,179],
       "Test missing values with IS NULL and compare nullable fields with IS DISTINCT FROM.",
+      null,
       [
         "NULL marks a missing or unknown value. An ordinary comparison involving NULL returns UNKNOWN, even when both sides are NULL. Here x and y stand for values being compared.",
         table("Testing for missing values", "Expression|Meaning", [
@@ -225,30 +211,11 @@ FROM offers ORDER BY id;`),
           [3,null,null,null,true]
         ]),
         "WHERE discount <> 0 keeps only row 1. Row 3 might have a zero discount, so the comparison cannot establish a match. WHERE discount IS DISTINCT FROM 0 keeps rows 1 and 3."
-      ),
-      example("Repeated missing values", "Which destinations remain after removing duplicates?",
-        table("stops", "route|destination", [
-          ["A",null],
-          ["A",null],
-          ["A","West"],
-          ["B",null]
-        ]),
-        sql(`SELECT DISTINCT route, destination FROM stops
-ORDER BY route, destination NULLS LAST;`),
-        table("How DISTINCT groups identical pairs", "route|destination|Occurrences", [
-          ["A",null,2],
-          ["A","West",1],
-          ["B",null,1]
-        ]),
-        table("Result", "route|destination", [
-          ["A","West"],
-          ["A",null],
-          ["B",null]
-        ])
       )
     ),
-    lesson("case", "CASE Expressions", [1006],
+    lesson("case", "CASE Expressions", [1006], [36,37,83,183],
       "Use CASE to assign a label based on the first matching condition.",
+      null,
       [
         "CASE returns one value per row. It tests branches in order and stops at the first true condition.",
         table("Two ways to write CASE", "Expression|Meaning", [
@@ -286,8 +253,9 @@ FROM tests ORDER BY id;`),
         "The table compares all tests to show which ones overlap. CASE stops at the first true test, so 95 receives high."
       )
     ),
-    lesson("arithmetic", "Numeric Calculations", [1045,19],
+    lesson("arithmetic", "Numeric Calculations", [1045,19], [36,37,74,83,84,148,171],
       "Calculate differences and ratios. Use CAST before division and ROUND at the end.",
+      null,
       [
         "A function takes inputs called arguments and returns a value. In a function call, commas separate arguments. Numeric types also affect the result of arithmetic.",
         table("Division, conversion and rounding", "Expression|Meaning", [
@@ -333,8 +301,9 @@ FROM purchases ORDER BY id;`),
         ])
       )
     ),
-    lesson("expressions", "COALESCE vs. NULLIF", [1049,1007],
+    lesson("expressions", "COALESCE vs. NULLIF", [1049,1007], [83,184],
       "Choose a fallback with COALESCE and prevent division by zero with NULLIF.",
+      null,
       [
         "COALESCE supplies a fallback for a missing value. NULLIF turns a particular value into NULL.",
         table("Choosing a fallback or a guard", "Expression|Meaning", [
@@ -404,8 +373,9 @@ FROM traffic ORDER BY store;`),
         "For store 1 the denominator stays 4. For store 3 it becomes NULL. The display column hides the difference between stores 3 and 4, so calculate the rate from the original visits."
       )
     ),
-    lesson("cleanup", "Text Cleanup & Matching", [1046,1008],
+    lesson("cleanup", "Text Cleanup & Matching", [1046,1008], [13,146],
       "Clean labels, match email domains with LIKE and split an address at @.",
+      null,
       [
         "Clean the text before comparing it. Use = for an exact match and LIKE when part of the text can vary.",
         table("Clean and match text", "Expression|Meaning", [
@@ -428,26 +398,6 @@ FROM traffic ORDER BY store;`),
           ["SUBSTRING(text_value, start_pos)","Read from start_pos to the end, including the character at start_pos."]
         ])
       ],
-      example("Compare messy labels", "Select all forms of the label red, ignoring case and outside spaces.",
-        table("tags", "id|raw", [
-          [1," Red "],
-          [2,"RED"],
-          [3,"Red clay"]
-        ]),
-        sql(`SELECT id, UPPER(TRIM(raw)) AS label
-FROM tags
-WHERE LOWER(TRIM(raw)) = 'red'
-ORDER BY id;`),
-        table("After each operation", "id|trimmed|lowercase|kept", [
-          [1,"Red","red",true],
-          [2,"RED","red",true],
-          [3,"Red clay","red clay",false]
-        ]),
-        table("Result", "id|label", [
-          [1,"RED"],
-          [2,"RED"]
-        ])
-      ),
       example("Match an exact email domain", "Keep addresses at bank.com. Ignore case and surrounding spaces. Return the full cleaned address. Each address contains one @.",
         table("contacts", "id|email", [
           [1," Mia@BANK.COM "],
@@ -492,8 +442,9 @@ ORDER BY id;`),
         "In mia@bank.com, @ is character 4. LEFT takes the first 3 characters. SUBSTRING starts at character 5. Both skip the @."
       )
     ),
-    lesson("dates", "Date Arithmetic", [1047],
+    lesson("dates", "Date Arithmetic", [1047], [6,10,15,38,60,74,145,164,180],
       "Add an interval to a timestamp or count days between dates.",
+      null,
       [
         "Choose a time type according to what you need to record. Two locations can show different clock readings for the same instant.",
         table("Choose a type", "Data type|Meaning", [
@@ -542,8 +493,9 @@ ORDER BY id;`),
         "Job 1 took ten minutes but crossed midnight. Job 3 starts exactly at the excluded boundary."
       )
     ),
-    lesson("periods", "Date Parts & Periods", [1009,1029],
+    lesson("periods", "Date Parts & Periods", [1009,1029], [6,10,15,151],
       "Use DATE_TRUNC for a period boundary and EXTRACT for a numeric field.",
+      null,
       [
         "DATE_TRUNC returns the start of a period. EXTRACT returns one numeric field. Here t represents a timestamp.",
         table("Period boundaries and fields", "Expression|Meaning", [
@@ -610,9 +562,10 @@ FROM members ORDER BY id;`),
       )
     )
   ]),
-  chapter("joins", "Joins", "Match rows, find missing combinations and look up the price in effect at a given time.", [
-    lesson("join-types", "INNER, LEFT & RIGHT JOIN", [67,1031],
+  chapter("joins", "Joins", "Match rows, check ranges and identify gaps across tables.", [
+    lesson("join-types", "INNER, LEFT & RIGHT JOIN", [67,1031], [9,20,34,47,69,72,73,75,77,81,144,147,156,159,160],
       "Choose which unmatched rows to keep with INNER, LEFT and RIGHT JOIN.",
+      null,
       [
         "A join pairs rows from two inputs. The table before JOIN is the left input. ON states when a pair matches.",
         table("Which rows survive?", "Join|What it does", [
@@ -681,33 +634,7 @@ ORDER BY c.customer_id, o.order_id;`),
           [1,12],
           [2,null]
         ]),
-        "Customer 1 appears twice. Customer 2 appears with NULL because the left table is preserved. Order 14 has no matching left row."
-      ),
-      example("Keep every order", "Keep every order. Which order has no known customer?",
-        table("customers", "customer_id", [
-          [1],
-          [2]
-        ]),
-        table("orders", "order_id|customer_id", [
-          [11,1],
-          [12,1],
-          [14,3]
-        ]),
-        sql(`SELECT o.order_id, c.customer_id
-FROM customers c RIGHT JOIN orders o ON c.customer_id = o.customer_id
-ORDER BY o.order_id;`),
-        table("Which rows survive this join?", "c.customer_id|o.customer_id|o.order_id|Keep?", [
-          [1,1,11,true],
-          [1,1,12,true],
-          [2,null,null,false],
-          [null,3,14,true]
-        ]),
-        table("RIGHT JOIN output", "order_id|customer_id", [
-          [11,1],
-          [12,1],
-          [14,null]
-        ]),
-        "Order 14 is preserved because orders is on the right.",
+        "Customer 1 appears twice. Customer 2 appears with NULL because the left table is preserved. Order 14 has no matching left row.",
         recap("Which rows does each join keep?", "Join|Matching pairs|Unmatched customers|Unmatched orders|Rows", [
           ["INNER JOIN",2,0,0,2],
           ["LEFT JOIN",2,1,0,3],
@@ -715,8 +642,9 @@ ORDER BY o.order_id;`),
         ])
       )
     ),
-    lesson("join-filter", "ON vs. WHERE", [1015,3],
+    lesson("join-filter", "ON vs. WHERE", [1015], [29,44,69,75,81,137,138,164,177,182,184,185],
       "Decide whether a condition limits matches or removes rows after an outer join.",
+      null,
       [
         "A LEFT JOIN first looks for matching pairs. If a left row has no match, SQL supplies a row with NULLs on the right. WHERE then tests the result. Here key_match links the two inputs and condition is an additional test.",
         table("Where to place a condition", "Expression|Meaning", [
@@ -759,8 +687,9 @@ ORDER BY c.id, o.id;`),
         ])
       )
     ),
-    lesson("self-join", "Self Joins & Unique Pairs", [11,1016],
-      "Match an employee to a manager or compare two peers without returning reversed pairs.",
+    lesson("self-join", "Self Join", [11], [34,47,77,90,140,144,160,185],
+      "Read one table in two roles, such as employee and manager.",
+      null,
       [
         "A self join reads the same table twice. Give each copy a different alias so every column reference identifies its role.",
         table("Two roles for one table", "Expression|Meaning", [
@@ -768,14 +697,7 @@ ORDER BY c.id, o.id;`),
           ["LEFT JOIN records AS parent","Use a second copy to look up the parent. Keep every child, even without a match."],
           ["ON child.parent_id = parent.id","Match the child’s reference to the parent’s unique key."]
         ]),
-        "Use INNER JOIN if both roles must exist. The two aliases can refer to the same physical row unless a condition excludes it.",
-        "Give the two copies of a table the aliases a and b. Each row has a unique, non-NULL id. An unordered pair has the same meaning in either direction.",
-        table("Choosing which pairs to keep", "Expression|Meaning", [
-          ["a.group_id = b.group_id","Match rows within the same group. A row can match itself."],
-          ["a.id <> b.id","Exclude self-pairs. Both directions remain."],
-          ["a.id < b.id","Exclude self-pairs and keep only the direction with the smaller ID first."]
-        ]),
-        "Combine the group test with one ID test using AND. Use <> when the direction matters and < when each pair should appear once."
+        "Use INNER JOIN if both roles must exist. The two aliases can refer to the same physical row unless a condition excludes it."
       ],
       example("Who reports to whom?", "List every employee and their direct manager. Keep the head of the team.",
         table("staff", "id|name|manager_id|salary", [
@@ -823,7 +745,165 @@ ORDER BY e.id;`),
           ["Kim",95,90]
         ]),
         "The join identifies the correct manager before the comparison. Sam earns exactly as much as Kim, so the strict comparison excludes Sam."
-      ),
+      )
+    ),
+    lesson("cartesian", "CROSS JOIN", [1101], [58,147],
+      "Generate every combination of two inputs.",
+      null,
+      [
+        "CROSS JOIN pairs every row of the left input with every row of the right input. With m and n rows, the result has m × n rows, including any repeated pairs.",
+        table("All pairs", "Expression|Meaning", [
+          ["FROM a CROSS JOIN b","Pair each row in a with every row in b. No ON condition is needed."],
+          ["m × n","Multiply input row counts. If either input is empty, there are no pairs."]
+        ])
+      ],
+      example("All desk shifts", "List each desk with each shift.",
+        table("desks", "desk", [
+          [1],
+          [2]
+        ]),
+        table("shifts", "shift", [
+          ["AM"],
+          ["PM"]
+        ]),
+        sql(`SELECT d.desk, s.shift
+FROM desks d CROSS JOIN shifts s
+ORDER BY d.desk, s.shift;`),
+        table("Pairs per desk", "desk|Shifts|Rows", [
+          [1,"AM, PM",2],
+          [2,"AM, PM",2]
+        ]),
+        table("Result", "desk|shift", [
+          [1,"AM"],
+          [1,"PM"],
+          [2,"AM"],
+          [2,"PM"]
+        ])
+      )
+    ),
+    lesson("outer-join", "FULL OUTER JOIN", [1035], [115,179],
+      "Keep matching rows and unmatched keys from either table.",
+      null,
+      [
+        "FULL OUTER JOIN keeps every matching pair and unmatched rows from both inputs. FULL JOIN is the same operation. Missing sides are filled with NULLs.",
+        table("Keep both sides", "Expression|Meaning", [
+          ["a FULL JOIN b ON a.id = b.id","Return matched pairs and fill the missing side of unmatched rows with NULL."],
+          ["COALESCE(a.id, b.id)","Pick the available key for display or sorting."]
+        ])
+      ],
+      example("Read both sides", "Show both original keys even when one side is missing.",
+        table("old_ids", "id", [
+          [1],
+          [2]
+        ]),
+        table("new_ids", "id", [
+          [2],
+          [3]
+        ]),
+        sql(`SELECT a.id AS old_id, b.id AS new_id
+FROM old_ids a FULL JOIN new_ids b ON a.id = b.id
+ORDER BY COALESCE(a.id, b.id);`),
+        table("Key membership", "id|In old?|In new?", [
+          [1,true,false],
+          [2,true,true],
+          [3,false,true]
+        ]),
+        table("Result", "old_id|new_id", [
+          [1,null],
+          [2,2],
+          [null,3]
+        ])
+      )
+    ),
+    lesson("range-join", "Non-Equi Joins", [1102], [58,90,124,156,161,177],
+      "Match a value to a band using inequalities in ON.",
+      null,
+      [
+        "A non-equi join uses a comparison such as < or >= in its matching rule. A half-open interval includes its start and excludes its end.",
+        table("Read the bounds", "Expression|Meaning", [
+          ["x >= low","Include the lower bound."],
+          ["x < high","Exclude the upper bound."],
+          ["x >= low AND x < high","An exact boundary belongs only to the next adjacent band."]
+        ])
+      ],
+      example("Assign a risk band", "Which band contains each score?",
+        table("scores", "id|points", [
+          [1,49],
+          [2,50],
+          [3,85]
+        ]),
+        table("bands", "label|lo|hi", [
+          ["Low",0,50],
+          ["High",50,101]
+        ]),
+        sql(`SELECT s.id, b.label
+FROM scores s JOIN bands b
+  ON s.points >= b.lo AND s.points < b.hi
+ORDER BY s.id;`),
+        table("Evaluate each band", "id|0 ≤ points < 50|50 ≤ points < 101", [
+          [1,true,false],
+          [2,false,true],
+          [3,false,true]
+        ]),
+        table("Result", "id|label", [
+          [1,"Low"],
+          [2,"High"],
+          [3,"High"]
+        ])
+      )
+    ),
+    lesson("missing-matches", "Find Missing Matches", [3], [69,138,165,178],
+      "Keep left rows that have no match on the right.",
+      guide("Which records have no qualifying partner?",
+        ["Start with all left keys.","LEFT JOIN eligible rows on the key.","Keep rows where the right key IS NULL."],
+        "Testing a nullable attribute can hide a real match."),
+      [
+        table("Test the right key", "Expression|Meaning", [
+          ["LEFT JOIN ... ON ...","Keep all left rows. Put right-side eligibility tests in ON."],
+          ["WHERE right_table.id IS NULL","A missing non-nullable right key identifies a row with no match."]
+        ])
+      ],
+      example("Customers without a paid invoice", "Which customers have no paid invoice, including customers with no invoices?",
+        table("customers", "id", [
+          [1],
+          [2],
+          [3]
+        ]),
+        table("invoices", "id|customer_id|status", [
+          [4,1,"paid"],
+          [5,2,"open"]
+        ]),
+        sql(`SELECT c.id
+FROM customers c
+LEFT JOIN invoices i
+  ON i.customer_id = c.id AND i.status = 'paid'
+WHERE i.id IS NULL
+ORDER BY c.id;`),
+        table("After LEFT JOIN", "c.id|i.id|No paid invoice?", [
+          [1,4,false],
+          [2,null,true],
+          [3,null,true]
+        ]),
+        table("Result", "id", [
+          [2],
+          [3]
+        ])
+      )
+    ),
+    lesson("unique-pairs", "Unique Pairs", [1016], [34,77,90,140],
+      "Return each pair once, excluding self-matches and mirror images.",
+      guide("Does A with B mean the same thing as B with A?",
+        ["Join two copies on their shared attributes.","Keep only a.id < b.id."],
+        "Using <> produces both directions."),
+      [
+        "Give the two copies of a table the aliases a and b. Each row has a unique, non-NULL id. An unordered pair has the same meaning in either direction.",
+        table("Choosing which pairs to keep", "Expression|Meaning", [
+          ["a.group_id = b.group_id","Match rows within the same group. A row can match itself."],
+          ["a.id <> b.id","Exclude self-pairs. Both directions remain."],
+          ["a.id < b.id","Exclude self-pairs and keep only the direction with the smaller ID first."]
+        ]),
+        "Combine the group test with one ID test using AND. Use <> when the direction matters and < when each pair should appear once."
+      ],
       example("Pair teammates once", "List pairs from the same team, smaller ID first. Players may share a name.",
         table("players", "id|name|team", [
           [1,"Kai","A"],
@@ -855,8 +935,11 @@ ORDER BY a.id, b.id;`),
         "Players 1 and 3 have the same name. Comparing names would lose that pair. The ID comparison keeps it."
       )
     ),
-    lesson("intervals", "Point-in-Time Joins", [1060,109],
+    lesson("intervals", "Point-in-Time Joins", [1060,109], [58,60,156,161,177],
       "Use a range join to match an event to the version valid at that instant.",
+      guide("Which version applied when an event occurred?",
+        ["Join on the entity key.","Check start <= event_time and event_time < end.","Allow an open end explicitly."],
+        "BETWEEN includes both endpoints and can match two versions."),
       [
         "A non-equi join uses a comparison such as < or >= in its matching rule. A half-open interval includes its start and excludes its end.",
         table("Match a point to a time interval", "Expression|Meaning", [
@@ -940,8 +1023,11 @@ ORDER BY f.purchase_id;`),
         ])
       )
     ),
-    lesson("overlapping-intervals", "Interval Overlap", [1018],
+    lesson("overlapping-intervals", "Interval Overlap", [1018], [90,124],
       "Detect conflicts between two time ranges and return each matching pair once.",
+      guide("Which bookings conflict on one resource?",
+        ["Match the resource and keep one ID order.","Check each start against the other end.","Handle open ends explicitly."],
+        "Touching endpoints do not overlap in half-open intervals."),
       [
         "Label two nonempty intervals a and b. Each includes starts_at and excludes ends_at. They overlap only if both tests below hold.",
         table("Tests for half-open ranges", "Required condition|What it rules out", [
@@ -1004,10 +1090,12 @@ ORDER BY a.resource_id, a.id, b.id;`),
         "Bookings 1 and 3 share only an endpoint, so the strict comparisons exclude them. Booking 4 stays open after 10:30 and conflicts with both."
       )
     ),
-    lesson("cross-join", "Missing Combinations", [1017],
+    lesson("cross-join", "Missing Combinations", [1017], [58],
       "Generate all expected pairs with CROSS JOIN, then find the missing ones.",
+      guide("Which expected combinations never appeared?",
+        ["Build the full grid with CROSS JOIN.","LEFT JOIN the facts on every grid key.","Keep only unmatched rows."],
+        "Joining on just one key can hide an entire gap."),
       [
-        "CROSS JOIN pairs every row of the left input with every row of the right input. With m and n rows, the result has m × n rows, including any repeated pairs.",
         table("Finding missing combinations", "Expression|Meaning", [
           ["CROSS JOIN","Generate all possible pairs."],
           ["LEFT JOIN records ON pair_match","Match recorded pairs on both keys while preserving every generated pair."],
@@ -1058,8 +1146,11 @@ ORDER BY s.site, t.shift;`),
         "Four expected combinations minus two distinct observed pairs leaves two gaps. Subtracting three check-in rows would give the wrong count."
       )
     ),
-    lesson("full-join", "FULL JOIN Reconciliation", [1035,53],
+    lesson("full-join", "Reconcile Two Lists", [53], [115,179],
       "Compare two tables to find missing, extra and changed rows.",
+      guide("Which records differ between two extracts?",
+        ["FULL JOIN on a unique key.","Check key presence before comparing values.","Keep discrepancies and display the available key."],
+        "A missing value in an existing record is different from a missing record."),
       [
         "FULL OUTER JOIN keeps every matching pair and unmatched rows from both inputs. FULL JOIN is the same operation. Missing sides are filled with NULLs.",
         table("Compare two sets of records", "Expression|Meaning", [
@@ -1112,9 +1203,10 @@ ORDER BY sku;`),
       )
     )
   ]),
-  chapter("aggregation", "Grouping & Aggregation", "Choose one row per group, calculate rates and avoid double counting after joins.", [
-    lesson("groups", "GROUP BY", [1036],
+  chapter("aggregation", "Aggregation & CTEs", "Group rows, build reusable query steps and calculate rates without double counting.", [
+    lesson("groups", "GROUP BY", [1036], [6,8,9,17,20,22,31,40,45,66,68,70,75,99,136,139,144,145,146,170,176],
       "Decide what one row represents before calculating any totals.",
+      null,
       [
         "Grain means what one row represents. GROUP BY puts rows with the same key values into a group. An aggregate function summarizes that group as one value.",
         table("Choosing the output grain", "Expression|Meaning", [
@@ -1151,8 +1243,9 @@ ORDER BY store, item;`),
         ])
       )
     ),
-    lesson("count", "COUNT Variants", [1011,1012],
+    lesson("count", "COUNT Variants", [1011,1012], [8,29,75,99,145,160,174],
       "Compare COUNT(*), COUNT(column) and COUNT(DISTINCT column) on the same rows.",
+      null,
       [
         "COUNT returns a whole number. Choose whether you want rows, known values or distinct known values.",
         table("Three ways to count", "SQL expression|What it counts", [
@@ -1216,8 +1309,9 @@ FROM visits GROUP BY room ORDER BY room;`),
         ])
       )
     ),
-    lesson("sum", "SUM & AVG", [1042,1037,65],
+    lesson("sum", "SUM & AVG", [1042,1037,65], [10,20,72,84,150,153,156,168,182,184],
       "Compare the total with the mean and decide which values belong in the denominator.",
+      null,
       [
         "SUM and AVG summarize a numeric expression across a group. Both include repeated values, ignore NULLs and return NULL when no known value exists.",
         table("What enters the calculation?", "Expression|Meaning", [
@@ -1227,7 +1321,7 @@ FROM visits GROUP BY room ORDER BY room;`),
           ["WHERE value > (SELECT AVG(value) FROM records)","A scalar subquery is a query inside another query that supplies one value. Here each row is compared with the same overall mean."]
         ])
       ],
-      example("SUM by account", "Add the recorded amounts in each group.",
+      example("Totals and means by account", "How does a missing amount affect the average?",
         table("movements", "account|amount", [
           ["A",8],
           ["A",8],
@@ -1236,47 +1330,18 @@ FROM visits GROUP BY room ORDER BY room;`),
           ["A",null],
           ["B",null]
         ]),
-        sql(`SELECT account, SUM(amount) AS total
-FROM movements
-GROUP BY account
-ORDER BY account;`),
-        table("Amounts contributing to SUM", "account|Known amounts|Calculation", [
-          ["A",4,"8 + 8 − 4 + 0"],
-          ["B",0,"No known amount"]
-        ]),
-        table("Result", "account|total", [
-          ["A",12],
-          ["B",null]
-        ]),
-        "A refund reduces the total. A group with only missing amounts has no total."
-      ),
-      example("Mean per recorded movement", "Compare the average recorded amount with the average if missing amounts count as zero.",
-        table("movements", "account|amount", [
-          ["A",8],
-          ["A",8],
-          ["A",-4],
-          ["A",0],
-          ["A",null],
-          ["B",null]
-        ]),
-        sql(`SELECT account, COUNT(amount) AS recorded,
-       ROUND(AVG(amount), 2) AS observed_mean,
-       ROUND(AVG(COALESCE(amount, 0)), 2) AS filled_mean
+        sql(`SELECT account, SUM(amount) AS total, AVG(amount) AS mean,
+       AVG(COALESCE(amount, 0)) AS filled_mean
 FROM movements GROUP BY account ORDER BY account;`),
-        table("Compare the two denominators", "account|Recorded amounts|After COALESCE|Recorded mean|Filled mean", [
-          ["A",4,5,"12 / 4","12 / 5"],
-          ["B",0,1,"No known values","0 / 1"]
+        table("Choose the divisor", "account|Total|Known values|All rows", [
+          ["A","8 + 8 − 4 + 0 = 12",4,5],
+          ["B",null,0,1]
         ]),
-        table("Result", "account|recorded|observed_mean|filled_mean", [
-          ["A",4,3,2.4],
-          ["B",0,null,0]
+        table("Result", "account|total|mean|filled_mean", [
+          ["A",12,3,2.4],
+          ["B",null,null,0]
         ]),
-        "The second calculation makes a business assumption about the missing data.",
-        recap("How account A contributes to each calculation", "Expression|Meaning|Result", [
-          ["SUM(amount)","Add all known values, including repeated amounts. 8 + 8 − 4 + 0",12],
-          ["AVG(amount)","Divide the total by the count of known values. 12 / 4",3],
-          ["AVG(COALESCE(amount, 0))","Replace missing values first. Now the divisor is 5.",2.4]
-        ])
+        "The recorded zero counts. Filling the missing amount with zero changes the divisor for A from four to five."
       ),
       example("Pay above the company average", "Which employees earn strictly more than the company average, including their own pay?",
         table("employees", "employee_id|team_id|pay", [
@@ -1305,8 +1370,9 @@ ORDER BY employee_id;`),
         "The inner SELECT returns one value. Employee 1 earns exactly that amount, so the strict comparison excludes them."
       )
     ),
-    lesson("min", "MIN, MAX & Group Summaries", [1038,64,1044,1013],
+    lesson("min", "MIN, MAX & Group Summaries", [1038,64,1044,1013], [6,17,24,70,74,76,79,150,180,183],
       "Find the lowest and highest values and combine them with counts, totals and averages.",
+      null,
       [
         "MIN and MAX compare one expression at a time. Each returns a value of the same type as its input.",
         table("Quick reference", "SQL|What it does", [
@@ -1363,24 +1429,6 @@ FROM readings GROUP BY sensor ORDER BY sensor;`),
           ["MAX(value) - MIN(value)","Distance between the endpoints.",5]
         ])
       ),
-      example("First and last visit", "How many days separate the first and last known visit for each person?",
-        table("visits", "person|day", [
-          ["A","2025-05-01"],
-          ["A","2025-05-04"],
-          ["B","2025-05-02"]
-        ]),
-        sql(`SELECT person, MIN(day) AS first_day, MAX(day) AS last_day,
-       MAX(day) - MIN(day) AS span_days
-FROM visits GROUP BY person ORDER BY person;`),
-        table("Subtract the earliest date from the latest", "person|MAX(day) − MIN(day)", [
-          ["A","May 4 − May 1"],
-          ["B","May 2 − May 2"]
-        ]),
-        table("Result", "person|first_day|last_day|span_days", [
-          ["A","2025-05-01","2025-05-04",3],
-          ["B","2025-05-02","2025-05-02",0]
-        ])
-      ),
       example("One row per test batch", "How does a batch with some known readings compare with a batch containing only NULL?",
         table("tests", "batch|reading", [
           ["A",0],
@@ -1409,40 +1457,9 @@ FROM tests GROUP BY batch ORDER BY batch;`),
         ])
       )
     ),
-    lesson("time-buckets", "Monthly Totals", [1028],
-      "Group dates by month without merging the same month across years.",
-      [
-        "Compute the start of the month for each date before grouping. Use the same expression in SELECT and GROUP BY.",
-        table("Choose a month key", "Expression|Meaning", [
-          ["CAST(DATE_TRUNC('month', day) AS DATE)","Keep the year and month together as the first day of the month."],
-          ["EXTRACT(MONTH FROM day)","Return a number from 1 to 12. Use this alone only for a single year or when combining years intentionally."],
-          ["SUM(amount)","Add the amounts in each month that has input rows."]
-        ])
-      ],
-      example("Group by a month", "Combine sales across different days of the same month.",
-        table("daily_sales", "day|amount", [
-          ["2025-01-01",5],
-          ["2025-01-20",7],
-          ["2025-02-01",9]
-        ]),
-        sql(`SELECT CAST(DATE_TRUNC('month', day) AS DATE) AS month_start,
-       SUM(amount) AS total
-FROM daily_sales
-GROUP BY CAST(DATE_TRUNC('month', day) AS DATE)
-ORDER BY month_start;`),
-        table("CAST(DATE_TRUNC('month', day) AS DATE) before grouping", "day|month_start|amount", [
-          ["2025-01-01","2025-01-01",5],
-          ["2025-01-20","2025-01-01",7],
-          ["2025-02-01","2025-02-01",9]
-        ]),
-        table("Result", "month_start|total", [
-          ["2025-01-01",12],
-          ["2025-02-01",9]
-        ])
-      )
-    ),
-    lesson("having", "WHERE vs. HAVING", [1014,1030,2],
+    lesson("having", "WHERE vs. HAVING", [1014,1030,2], [8,22,66,70,75,76,145,147,166,170],
       "Filter individual rows before grouping and group totals afterward.",
+      null,
       [
         "WHERE tests input rows. HAVING tests groups after aggregation. Only TRUE passes either filter.",
         table("Logical order of filtering", "Expression|Meaning", [
@@ -1511,8 +1528,135 @@ ORDER BY shop;`),
         ])
       )
     ),
-    lesson("count-join", "Zero Counts with LEFT JOIN", [1019,1040],
+    lesson("with-basics", "Basic CTEs", [1033,1057], [22,70,150,176],
+      "Use WITH to name a result and query it in a second step.",
+      null,
+      [
+        "A common table expression (CTE) names the result of a query for use within one SQL statement. Define it with WITH, then read its columns in the main query.",
+        table("Naming a query result", "Expression|Meaning", [
+          ["WITH step AS (SELECT ...)","Choose a name such as step and enclose its query in parentheses."],
+          ["SELECT ... FROM step","Read the columns returned by the named query. Give calculated columns aliases inside the CTE."],
+          ["WITH first_step AS (...), next_step AS (...)","Separate definitions with commas. A later step can read an earlier one."]
+        ]),
+        "The names expire when the statement ends. SELECT * keeps every column from the input. You can add another expression after a comma."
+      ],
+      example("Count the groups", "How many shops reached 50 units?",
+        table("sales", "shop|units", [
+          ["A",20],
+          ["A",35],
+          ["B",40]
+        ]),
+        sql(`WITH totals AS (
+    SELECT shop, SUM(units) AS sold
+    FROM sales GROUP BY shop
+)
+SELECT COUNT(*) AS shops FROM totals WHERE sold >= 50;`),
+        table("totals", "shop|sold", [
+          ["A",55],
+          ["B",40]
+        ]),
+        table("After sold >= 50", "shop|sold", [
+          ["A",55]
+        ]),
+        table("Result", "shops", [
+          [1]
+        ])
+      ),
+      example("Average the daily totals", "What is the mean daily revenue across days with orders?",
+        table("orders", "day|amount", [
+          ["Mon",3],
+          ["Mon",7],
+          ["Tue",2]
+        ]),
+        sql(`WITH daily AS (
+    SELECT day, SUM(amount) AS total
+    FROM orders
+    GROUP BY day
+)
+SELECT AVG(total) AS daily_mean
+FROM daily;`),
+        table("daily", "day|total", [
+          ["Mon",10],
+          ["Tue",2]
+        ]),
+        table("Result", "daily_mean", [
+          [6]
+        ]),
+        "Each day contributes once. Averaging the daily totals gives (10 + 2) / 2 = 6. Averaging the three orders directly would give 4."
+      )
+    ),
+    lesson("ratios", "Conditional Aggregation", [5,12], [13,25,29,47,48,71,74,83,84,136,148,151,180,183],
+      "Count or sum selected rows with CASE. Compare the optional FILTER shorthand.",
+      null,
+      [
+        "CASE chooses the value passed to an aggregate for each row. PostgreSQL also supports FILTER to restrict the input of a single aggregate.",
+        table("Conditional counts and amounts", "Expression|Meaning", [
+          ["WHERE condition","Restrict the input shared by every aggregate."],
+          ["SUM(CASE WHEN condition THEN 1 ELSE 0 END)","Add one for each match and zero for every other row."],
+          ["COUNT(CASE WHEN condition THEN 1 END)","Return 1 for a match and NULL otherwise. COUNT skips the NULLs."],
+          ["COUNT(*) FILTER (WHERE condition)","Count only rows where the condition is true."],
+          ["SUM(value) FILTER (WHERE condition)","Add known values from qualifying rows."],
+          ["SUM(CASE WHEN condition THEN value ELSE 0 END)","Contribute zero for nonqualifying rows. Matching NULL values still stay NULL."]
+        ]),
+        "On empty input without GROUP BY, both counts return 0 and SUM returns NULL. For a nonempty group with no matches, SUM with ELSE 0 returns 0. Use CASE when your database does not support FILTER.",
+        "For a percentage, multiply the qualifying count by 100.0 before dividing by the eligible count. Use NULLIF on a zero denominator to return NULL."
+      ],
+      example("Three ways to count the same payments", "Count settled payments per account. Each row represents one payment.",
+        table("payments", "account_id|payment_id|status", [
+          [1,11,"settled"],
+          [1,12,"failed"],
+          [1,13,"settled"],
+          [2,14,"failed"]
+        ]),
+        sql(`SELECT account_id,
+       SUM(CASE WHEN status = 'settled' THEN 1 ELSE 0 END) AS sum_case,
+       COUNT(CASE WHEN status = 'settled' THEN 1 END) AS count_case,
+       COUNT(*) FILTER (WHERE status = 'settled') AS filtered
+FROM payments
+GROUP BY account_id
+ORDER BY account_id;`),
+        table("Inputs to the three aggregates", "account_id|payment_id|SUM input|COUNT input|passes FILTER?", [
+          [1,11,1,1,true],
+          [1,12,0,null,false],
+          [1,13,1,1,true],
+          [2,14,0,null,false]
+        ]),
+        table("Result", "account_id|sum_case|count_case|filtered", [
+          [1,2,2,2],
+          [2,0,0,0]
+        ]),
+        "Each account keeps its row. Adding ELSE 0 inside COUNT would also count failed payments because zero is a known value. A query-wide WHERE would remove account 2 entirely."
+      ),
+      example("Signed movements", "Find the net amount and the number of refunds.",
+        table("ledger", "kind|amount", [
+          ["sale",10],
+          ["refund",3],
+          ["sale",7]
+        ]),
+        sql(`SELECT SUM(CASE WHEN kind = 'refund' THEN -amount
+                ELSE amount END) AS net,
+       SUM(CASE WHEN kind = 'refund' THEN 1 ELSE 0 END) AS refunds
+FROM ledger;`),
+        table("Contributions before aggregation", "kind|amount|CASE amount|Matches refund filter?", [
+          ["sale",10,10,false],
+          ["refund",3,-3,true],
+          ["sale",7,7,false]
+        ]),
+        table("Result", "net|refunds", [
+          [14,1]
+        ]),
+        recap("Count sales", "Expression|Meaning|Result", [
+          ["COUNT(*)","Every entry",3],
+          ["COUNT(*) FILTER (WHERE kind = 'sale')","Only sales",2],
+          ["SUM(CASE WHEN kind = 'sale' THEN 1 ELSE 0 END)","Add one for each sale",2]
+        ])
+      )
+    ),
+    lesson("count-join", "Zero Counts with LEFT JOIN", [1019,1040], [29,58,60,69,75,136,138,164,180,182,185],
       "Count matches per key, including parents without children and calendar dates without events.",
+      guide("Should inactive entities appear with zero?",
+        ["Start with the complete directory.","LEFT JOIN eligible events.","Group by the left key and count a right-side ID."],
+        "COUNT(*) counts the placeholder row."),
       [
         "When a LEFT JOIN finds no match, it still emits a row. Here right_id is a required ID from the right table and right_value is an attribute that may be NULL.",
         table("Count within each left key", "Expression|Meaning", [
@@ -1585,86 +1729,46 @@ ORDER BY c.day;`),
         "June 2 survives because it appears in the calendar. COUNT(p.id) skips its NULL payment ID. COUNT(*) would count the placeholder row."
       )
     ),
-    lesson("with-basics", "Basic CTEs", [1033,1057],
-      "Use WITH to name a result and query it in a second step.",
+    lesson("time-buckets", "Monthly Totals", [1028], [10,38,60,94,151],
+      "Group dates by month without merging the same month across years.",
+      guide("Do all events in a calendar month belong together?",
+        ["Convert each date to its month start.","Group by that key and the reporting entity."],
+        "Month numbers alone mix different years."),
       [
-        "A common table expression (CTE) names the result of a query for use within one SQL statement. Define it with WITH, then read its columns in the main query.",
-        table("Naming a query result", "Expression|Meaning", [
-          ["WITH step AS (SELECT ...)","Choose a name such as step and enclose its query in parentheses."],
-          ["SELECT ... FROM step","Read the columns returned by the named query. Give calculated columns aliases inside the CTE."],
-          ["WITH first_step AS (...), next_step AS (...)","Separate definitions with commas. A later step can read an earlier one."]
-        ]),
-        "The names expire when the statement ends. SELECT * keeps every column from the input. You can add another expression after a comma."
+        "Compute the start of the month for each date before grouping. Use the same expression in SELECT and GROUP BY.",
+        table("Choose a month key", "Expression|Meaning", [
+          ["CAST(DATE_TRUNC('month', day) AS DATE)","Keep the year and month together as the first day of the month."],
+          ["EXTRACT(MONTH FROM day)","Return a number from 1 to 12. Use this alone only for a single year or when combining years intentionally."],
+          ["SUM(amount)","Add the amounts in each month that has input rows."]
+        ])
       ],
-      example("Keep large shop totals", "Which shops sold at least 50 units?",
-        table("sales", "shop|units", [
-          ["A",20],
-          ["A",35],
-          ["B",40]
+      example("Group by a month", "Combine sales across different days of the same month.",
+        table("daily_sales", "day|amount", [
+          ["2025-01-01",5],
+          ["2025-01-20",7],
+          ["2025-02-01",9]
         ]),
-        sql(`WITH totals AS (
-    SELECT shop, SUM(units) AS sold
-    FROM sales GROUP BY shop
-)
-SELECT shop, sold FROM totals
-WHERE sold >= 50 ORDER BY shop;`),
-        table("totals", "shop|sold", [
-          ["A",55],
-          ["B",40]
+        sql(`SELECT CAST(DATE_TRUNC('month', day) AS DATE) AS month_start,
+       SUM(amount) AS total
+FROM daily_sales
+GROUP BY CAST(DATE_TRUNC('month', day) AS DATE)
+ORDER BY month_start;`),
+        table("CAST(DATE_TRUNC('month', day) AS DATE) before grouping", "day|month_start|amount", [
+          ["2025-01-01","2025-01-01",5],
+          ["2025-01-20","2025-01-01",7],
+          ["2025-02-01","2025-02-01",9]
         ]),
-        table("Result", "shop|sold", [
-          ["A",55]
-        ]),
-        "Here sold is an input column of the outer query. The same filter inside the grouped query would use HAVING SUM(units) >= 50.",
-        recap("Two stages", "SQL stage|What a row represents", [
-          ["SUM(units) GROUP BY shop","One total per shop"],
-          ["WHERE sold >= 50","One row per qualifying shop"]
+        table("Result", "month_start|total", [
+          ["2025-01-01",12],
+          ["2025-02-01",9]
         ])
-      ),
-      example("Count the groups", "How many shops reached 50 units?",
-        table("sales", "shop|units", [
-          ["A",20],
-          ["A",35],
-          ["B",40]
-        ]),
-        sql(`WITH totals AS (
-    SELECT shop, SUM(units) AS sold
-    FROM sales GROUP BY shop
-)
-SELECT COUNT(*) AS shops FROM totals WHERE sold >= 50;`),
-        table("totals", "shop|sold", [
-          ["A",55],
-          ["B",40]
-        ]),
-        table("Result", "shops", [
-          [1]
-        ])
-      ),
-      example("Average the daily totals", "What is the mean daily revenue across days with orders?",
-        table("orders", "day|amount", [
-          ["Mon",3],
-          ["Mon",7],
-          ["Tue",2]
-        ]),
-        sql(`WITH daily AS (
-    SELECT day, SUM(amount) AS total
-    FROM orders
-    GROUP BY day
-)
-SELECT AVG(total) AS daily_mean
-FROM daily;`),
-        table("daily", "day|total", [
-          ["Mon",10],
-          ["Tue",2]
-        ]),
-        table("Result", "daily_mean", [
-          [6]
-        ]),
-        "Each day contributes once. Averaging the daily totals gives (10 + 2) / 2 = 6. Averaging the three orders directly would give 4."
       )
     ),
-    lesson("two-stage", "Count Histograms", [1,16],
+    lesson("two-stage", "Count Histograms", [1,16], [8,22,139,161,170,176],
       "Count events per entity, then count how many entities have each total.",
+      guide("How many entities have each event count?",
+        ["First count events per entity in a CTE.","Then group by that count and count entities."],
+        "Include zero-event entities in the first step when required."),
       [
         "A histogram counts how often each value occurs. When the value itself is a count, compute it first and then group those counts.",
         table("Two levels of aggregation", "Expression|Meaning", [
@@ -1704,112 +1808,11 @@ FROM workload GROUP BY cases ORDER BY cases;`),
         "To include agents with no cases, start with the roster and count matched case IDs after a LEFT JOIN."
       )
     ),
-    lesson("ratios", "Conditional Aggregation", [5,12,14],
-      "Use FILTER or CASE to calculate several conditional totals or rates per group.",
-      [
-        "FILTER limits the rows seen by a single aggregate. CASE chooses the value passed to that aggregate for each row.",
-        table("Conditional counts and amounts", "Expression|Meaning", [
-          ["WHERE condition","Restrict the input shared by every aggregate."],
-          ["SUM(CASE WHEN condition THEN 1 ELSE 0 END)","Add one for each match and zero for every other row."],
-          ["COUNT(CASE WHEN condition THEN 1 END)","Return 1 for a match and NULL otherwise. COUNT skips the NULLs."],
-          ["COUNT(*) FILTER (WHERE condition)","Count only rows where the condition is true."],
-          ["SUM(value) FILTER (WHERE condition)","Add known values from qualifying rows."],
-          ["SUM(CASE WHEN condition THEN value ELSE 0 END)","Contribute zero for nonqualifying rows. Matching NULL values still stay NULL."]
-        ]),
-        "On empty input without GROUP BY, both counts return 0 and SUM returns NULL. For a nonempty group with no matches, SUM with ELSE 0 returns 0. Use CASE when your database does not support FILTER.",
-        "For a percentage, multiply the qualifying count by 100.0 before dividing by the eligible count. Use NULLIF on a zero denominator to return NULL."
-      ],
-      example("Three ways to count the same payments", "Count settled payments per account. Each row represents one payment.",
-        table("payments", "account_id|payment_id|status", [
-          [1,11,"settled"],
-          [1,12,"failed"],
-          [1,13,"settled"],
-          [2,14,"failed"]
-        ]),
-        sql(`SELECT account_id,
-       SUM(CASE WHEN status = 'settled' THEN 1 ELSE 0 END) AS sum_case,
-       COUNT(CASE WHEN status = 'settled' THEN 1 END) AS count_case,
-       COUNT(*) FILTER (WHERE status = 'settled') AS filtered
-FROM payments
-GROUP BY account_id
-ORDER BY account_id;`),
-        table("Inputs to the three aggregates", "account_id|payment_id|SUM input|COUNT input|passes FILTER?", [
-          [1,11,1,1,true],
-          [1,12,0,null,false],
-          [1,13,1,1,true],
-          [2,14,0,null,false]
-        ]),
-        table("Result", "account_id|sum_case|count_case|filtered", [
-          [1,2,2,2],
-          [2,0,0,0]
-        ]),
-        "Each account keeps its row. Adding ELSE 0 inside COUNT would also count failed payments because zero is a known value. A query-wide WHERE would remove account 2 entirely."
-      ),
-      example("Signed movements", "Find the net amount and the number of refunds.",
-        table("ledger", "kind|amount", [
-          ["sale",10],
-          ["refund",3],
-          ["sale",7]
-        ]),
-        sql(`SELECT SUM(CASE WHEN kind = 'refund' THEN -amount
-                ELSE amount END) AS net,
-       COUNT(*) FILTER (WHERE kind = 'refund') AS refunds
-FROM ledger;`),
-        table("Contributions before aggregation", "kind|amount|CASE amount|Matches refund filter?", [
-          ["sale",10,10,false],
-          ["refund",3,-3,true],
-          ["sale",7,7,false]
-        ]),
-        table("Result", "net|refunds", [
-          [14,1]
-        ]),
-        recap("Count sales", "Expression|Meaning|Result", [
-          ["COUNT(*)","Every entry",3],
-          ["COUNT(*) FILTER (WHERE kind = 'sale')","Only sales",2],
-          ["SUM(CASE WHEN kind = 'sale' THEN 1 ELSE 0 END)","Add one for each sale",2]
-        ])
-      ),
-      example("Compute sales per view for each store", "Keep stores that appear in the event table, including those with sales and zero views.",
-        table("events", "store_id|kind", [
-          [1,"sale"],
-          [1,"sale"],
-          [1,"view"],
-          [1,"view"],
-          [1,"view"],
-          [1,"view"],
-          [1,"view"],
-          [1,"view"],
-          [1,"view"],
-          [1,"view"],
-          [2,"view"],
-          [2,"view"],
-          [2,"view"],
-          [2,"view"],
-          [3,"sale"]
-        ]),
-        sql(`WITH counts AS (
-    SELECT store_id,
-           COUNT(*) FILTER (WHERE kind = 'sale') AS sales,
-           COUNT(*) FILTER (WHERE kind = 'view') AS views
-    FROM events GROUP BY store_id
-)
-SELECT store_id, CAST(sales AS NUMERIC) / NULLIF(views, 0) AS sales_per_view
-FROM counts ORDER BY store_id;`),
-        table("counts", "store_id|sales|views", [
-          [1,2,8],
-          [2,0,4],
-          [3,1,0]
-        ]),
-        table("Result", "store_id|sales_per_view", [
-          [1,0.25],
-          [2,0],
-          [3,null]
-        ]),
-        "Store 2 has a measured rate of zero. Store 3 has no valid denominator. Confirm which sales are eligible before combining rates across stores."
-      )
-    ),
-    lesson("pivot", "Rows to Columns", [80],
+    lesson("pivot", "Rows to Columns", [80], [13,25,36],
       "Turn categories into columns and see when a WHERE clause drops an entire group.",
+      guide("Should each category become a column?",
+        ["Group by the output key.","Put one CASE inside each aggregate."],
+        "A global WHERE can remove the whole group."),
       [
         "A pivot turns category values into columns. First choose the key for each output row. Then choose which values belong in each column and how to combine them.",
         table("One calculation per output column", "Expression|Meaning", [
@@ -1876,33 +1879,13 @@ ORDER BY acct;`),
           ["MAX(CASE WHEN … THEN value END)","Each nonmatch contributes NULL to that column.","NULL email, NULL phone"],
           ["MAX(value) FILTER (WHERE …)","Each aggregate skips its own nonmatches.","NULL email, NULL phone"]
         ])
-      ),
-      example("Which email wins when a kind repeats?", "An account can now have multiple emails. Compare the first and last email in alphabetical order for each account.",
-        table("contacts", "acct|kind|value", [
-          [1,"email","zoe@example.org"],
-          [1,"email","amy@example.org"],
-          [1,"phone","555"],
-          [2,"phone","999"]
-        ]),
-        sql(`SELECT acct,
-       MIN(value) FILTER (WHERE kind = 'email') AS first_email,
-       MAX(value) FILTER (WHERE kind = 'email') AS last_email
-FROM contacts
-GROUP BY acct
-ORDER BY acct;`),
-        table("Email values passed to MIN and MAX", "acct|matching values|count", [
-          [1,"zoe@example.org, amy@example.org",2],
-          [2,"None",0]
-        ]),
-        table("Result", "acct|first_email|last_email", [
-          [1,"amy@example.org","zoe@example.org"],
-          [2,null,null]
-        ]),
-        "MIN picks amy and MAX picks zoe regardless of input order. To find the most recently added email, you would need a timestamp. Account 2 stays in the result because FILTER applies only to the two aggregates."
       )
     ),
-    lesson("weighted", "Weighted Averages", [18,86],
+    lesson("weighted", "Weighted Averages", [18,86], [148],
       "Weight each group by its size to recover the overall average or rate.",
+      guide("Do source rows represent different amounts of data?",
+        ["Sum the weighted contributions.","Divide by the matching sum of weights."],
+        "A simple average gives small and large groups equal weight."),
       [
         "A simple average gives each known value equal weight. A weighted average lets some values represent more observations. Here value is a measurement and weight is its contribution to the total weight.",
         table("Choosing the denominator", "Expression|Meaning", [
@@ -1945,8 +1928,62 @@ WHERE pct IS NOT NULL AND volume > 0;`),
         "A contributes 5 failures and B contributes 9. The average depot has a 30% rate, while 14 of 100 measured items failed. If raw failed counts exist, divide their total by the measured volume directly."
       )
     ),
-    lesson("join-fanout", "Avoiding Join Fanout", [108],
+    lesson("conversion", "Percentage & Conversion Rates", [14], [29,47,71,83,84,136,148,151],
+      "Define eligible events, count successes and divide safely.",
+      guide("What fraction of eligible events converted?",
+        ["Count outcomes and opportunities separately.","Divide with a decimal numerator and NULLIF."],
+        "Filtering to successes before counting also removes opportunities."),
+      [
+        table("Build a rate", "Expression|Meaning", [
+          ["SUM(CASE WHEN condition THEN 1 ELSE 0 END)","Count qualifying events within each group."],
+          ["CAST(successes AS NUMERIC) / NULLIF(attempts, 0)","Return a fraction, or NULL with no opportunities."],
+          ["100.0 * successes / NULLIF(attempts, 0)","Return a percentage. Round only the final value."]
+        ])
+      ],
+      example("Compute sales per view for each store", "Keep stores that appear in the event table, including those with sales and zero views.",
+        table("events", "store_id|kind", [
+          [1,"sale"],
+          [1,"sale"],
+          [1,"view"],
+          [1,"view"],
+          [1,"view"],
+          [1,"view"],
+          [1,"view"],
+          [1,"view"],
+          [1,"view"],
+          [1,"view"],
+          [2,"view"],
+          [2,"view"],
+          [2,"view"],
+          [2,"view"],
+          [3,"sale"]
+        ]),
+        sql(`WITH counts AS (
+    SELECT store_id,
+           SUM(CASE WHEN kind = 'sale' THEN 1 ELSE 0 END) AS sales,
+           SUM(CASE WHEN kind = 'view' THEN 1 ELSE 0 END) AS views
+    FROM events GROUP BY store_id
+)
+SELECT store_id, CAST(sales AS NUMERIC) / NULLIF(views, 0) AS sales_per_view
+FROM counts ORDER BY store_id;`),
+        table("counts", "store_id|sales|views", [
+          [1,2,8],
+          [2,0,4],
+          [3,1,0]
+        ]),
+        table("Result", "store_id|sales_per_view", [
+          [1,0.25],
+          [2,0],
+          [3,null]
+        ]),
+        "Store 2 has a measured rate of zero. Store 3 has no valid denominator. Confirm which sales are eligible before combining rates across stores."
+      )
+    ),
+    lesson("join-fanout", "Avoiding Join Fanout", [108], [44,69,71,115,140,153,184],
       "Aggregate each side before joining so repeated matches do not inflate totals.",
+      guide("Do several detail tables each repeat a parent key?",
+        ["Aggregate each detail table to one row per parent.","Join those totals to the parent keys."],
+        "SUM(DISTINCT amount) loses equal amounts from different transactions."),
       [
         "Join cardinality describes how many rows can match a key. If one key has m matches on one side and n on the other, joining on that key alone produces m × n pairs.",
         table("Preventing repeated contributions", "Operation|Effect", [
@@ -2010,9 +2047,218 @@ ORDER BY o.order_id;`),
       )
     )
   ]),
-  chapter("subqueries", "Group Extremes, Membership & Sets", "Keep tied rows, test for matches, check every requirement and combine results.", [
-    lesson("group-max", "Group Extremes with Ties", [43],
+  chapter("subqueries", "Subqueries & Sets", "Test membership, combine lists and find groups that meet every requirement.", [
+    lesson("exists", "EXISTS & NOT EXISTS", [1032], [29,44,49,70,81,138,141,152,153,165,178],
+      "Check whether at least one matching row exists.",
+      null,
+      [
+        "EXISTS tests whether a subquery produces any row. To check for a match with the current outer row, reference its key inside the subquery.",
+        table("Testing for a match", "Expression|Meaning", [
+          ["EXISTS (SELECT 1 FROM records WHERE condition)","True if at least one row satisfies the condition."],
+          ["NOT EXISTS (SELECT 1 FROM records WHERE condition)","True if no row satisfies it."]
+        ]),
+        "SELECT 1 supplies a constant for each matching row. The value itself has no effect. Multiple matches give one Boolean decision per outer row.",
+        table("What is inside EXISTS?", "Inner query result|EXISTS|Reason", [
+          ["No rows",false,"There is no match."],
+          ["One row containing NULL",true,"The row exists."],
+          ["One row containing 1",true,"The value is immaterial."]
+        ])
+      ],
+      example("Test for a missing match", "Which workshops have no matching booking?",
+        table("workshops", "id", [
+          [1],
+          [2],
+          [3]
+        ]),
+        table("bookings", "workshop_id", [
+          [2],
+          [null]
+        ]),
+        sql(`SELECT w.id
+FROM workshops w
+WHERE NOT EXISTS (
+    SELECT 1 FROM bookings b WHERE b.workshop_id = w.id
+)
+ORDER BY w.id;`),
+        table("Check for a booking before NOT EXISTS", "w.id|Matching bookings|EXISTS", [
+          [1,0,false],
+          [2,1,true],
+          [3,0,false]
+        ]),
+        "Workshops 1 and 3 survive. The NULL booking matches no workshop under ordinary equality.",
+        table("Result", "id", [
+          [1],
+          [3]
+        ])
+      )
+    ),
+    lesson("membership", "IN & NOT IN", [1021], [81,165,178],
+      "Check membership and predict the effect of a NULL in the list.",
+      null,
+      [
+        "IN tests whether a value occurs in a single column. NOT IN negates that test, so an unknown result stays unknown.",
+        table("Membership tests", "Expression|Meaning", [
+          ["value IN (SELECT candidate FROM candidates)","True if any candidate equals the value. False for an empty list."],
+          ["value NOT IN (SELECT candidate FROM candidates)","True if every comparison is unequal. True for an empty list."],
+          ["NOT EXISTS (SELECT 1 FROM candidates WHERE candidate = value)","True if the query finds no matching row."]
+        ]),
+        "With no equal value and a NULL in the list, NOT IN gives UNKNOWN. WHERE keeps only TRUE."
+      ],
+      example("Blocked accounts", "Why does NOT IN return NULL for accounts 1 and 3 but false for account 2?",
+        table("accounts", "id", [
+          [1],
+          [2],
+          [3]
+        ]),
+        table("blocked", "id", [
+          [2],
+          [null]
+        ]),
+        sql(`SELECT a.id,
+       a.id IN (SELECT id FROM blocked) AS listed,
+       a.id NOT IN (SELECT id FROM blocked) AS via_not_in,
+       NOT EXISTS (SELECT 1 FROM blocked b WHERE b.id = a.id) AS via_anti
+FROM accounts a
+ORDER BY a.id;`),
+        "The SELECT shows all three accounts. Read via_not_in as a.id <> 2 AND a.id <> NULL. Both comparisons must be TRUE to rule out every blocked ID. Comparing a value with NULL using <> gives UNKNOWN, displayed as NULL.",
+        table("via_not_in · different from both IDs?", "a.id|a.id <> 2|a.id <> NULL|via_not_in", [
+          [1,"TRUE","UNKNOWN","TRUE AND UNKNOWN → UNKNOWN"],
+          [2,"FALSE","UNKNOWN","FALSE AND UNKNOWN → FALSE"],
+          [3,"TRUE","UNKNOWN","TRUE AND UNKNOWN → UNKNOWN"]
+        ]),
+        "IDs 1 and 3 differ from 2, but the missing ID could be either one. For ID 2, the known match settles the question. One FALSE makes the entire AND false, regardless of the missing ID.",
+        "IN combines equality tests with OR. NOT EXISTS asks whether the inner WHERE found zero matching rows. Only TRUE counts as a match.",
+        table("listed and via_anti · two ways to check for a match", "a.id|a.id = 2|a.id = NULL|listed (OR)|Matching rows|via_anti", [
+          [1,"FALSE","UNKNOWN","UNKNOWN",0,true],
+          [2,"TRUE","UNKNOWN","TRUE",1,false],
+          [3,"FALSE","UNKNOWN","UNKNOWN",0,true]
+        ]),
+        table("Result", "id|listed|via_not_in|via_anti", [
+          [1,null,null,true],
+          [2,true,false,false],
+          [3,null,null,true]
+        ]),
+        "WHERE keeps only TRUE. If you use these conditions as filters instead of displaying them, the results differ.",
+        recap("Which IDs would pass WHERE?", "Filter|IDs kept|Why", [
+          ["WHERE a.id NOT IN (SELECT id FROM blocked)","None","No row has TRUE in via_not_in."],
+          ["WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.id = a.id)","1, 3","Only account 2 has a matching row."]
+        ])
+      )
+    ),
+    lesson("union", "UNION & UNION ALL", [1103], [31,115],
+      "Stack compatible results and decide whether to keep duplicates.",
+      null,
+      [
+        "Set operators combine complete SELECT results by column position. Both inputs need the same number of columns with compatible types. The first query supplies the output labels.",
+        table("Combining rows", "Operator|Rule", [
+          ["UNION","Keep each row found in either result once."],
+          ["UNION ALL","Add the number of copies in the two results."]
+        ]),
+        "Use one final ORDER BY for the combined output. NULL values in the same positions count as matching for set comparisons."
+      ],
+      example("Combine two lists of customers", "Keep every purchase across two locations, then compare how many unique customers appear.",
+        table("east", "customer_id", [
+          [1],
+          [1],
+          [2]
+        ]),
+        table("west", "customer_id", [
+          [2],
+          [3]
+        ]),
+        sql(`SELECT customer_id FROM east
+UNION ALL
+SELECT customer_id FROM west
+ORDER BY customer_id;`),
+        table("Copies by source", "customer_id|east|west", [
+          [1,2,0],
+          [2,1,1],
+          [3,0,1]
+        ]),
+        table("Result · UNION ALL", "customer_id", [
+          [1],
+          [1],
+          [2],
+          [2],
+          [3]
+        ]),
+        recap("Changing only the operator", "Operator|Customer IDs|Rows", [
+          ["UNION ALL","1, 1, 2, 2, 3",5],
+          ["UNION","1, 2, 3",3]
+        ])
+      )
+    ),
+    lesson("sets", "INTERSECT & EXCEPT", [103,104], [31,49,77,115],
+      "Return values shared by two lists or present only on the left.",
+      null,
+      [
+        "Set operators combine complete SELECT results by column position. Both inputs need the same number of columns with compatible types. The first query supplies the output labels.",
+        table("How set operators count identical rows", "Operator|Rule", [
+          ["UNION","Keep each row found in either result once."],
+          ["INTERSECT","Keep each row found in both results once."],
+          ["EXCEPT","Keep each row found only in the left result once."],
+          ["UNION ALL","Add the number of copies in the two results."]
+        ]),
+        "Use one final ORDER BY for the combined output. NULL values in the same positions count as matching for set comparisons."
+      ],
+      example("Members on both lists", "Which people belong to both teams?",
+        table("red", "id", [
+          [1],
+          [1],
+          [2]
+        ]),
+        table("blue", "id", [
+          [1],
+          [3]
+        ]),
+        sql(`SELECT id FROM red
+INTERSECT
+SELECT id FROM blue
+ORDER BY id;`),
+        table("Check membership on both sides", "id|In red?|In blue?", [
+          [1,true,true],
+          [2,true,false],
+          [3,false,true]
+        ]),
+        table("Result", "id", [
+          [1]
+        ]),
+        recap("Count each ID in the output", "Operator|ID 1|ID 2|ID 3", [
+          ["UNION",1,1,1],
+          ["UNION ALL",3,1,1],
+          ["INTERSECT",1,0,0],
+          ["EXCEPT",0,1,0]
+        ])
+      ),
+      example("Workers only on the first list", "Which red IDs never appear on the blue list?",
+        table("red", "id", [
+          [1],
+          [1],
+          [2]
+        ]),
+        table("blue", "id", [
+          [1],
+          [3]
+        ]),
+        sql(`SELECT id FROM red
+EXCEPT
+SELECT id FROM blue
+ORDER BY id;`),
+        table("Check membership on both sides", "id|In red?|In blue?", [
+          [1,true,true],
+          [2,true,false],
+          [3,false,true]
+        ]),
+        table("Result", "id", [
+          [2]
+        ])
+      )
+    ),
+    lesson("group-max", "Group Extremes with Ties", [43], [24,40,45,79,167,175,177],
       "Match each row to its group’s extreme value while preserving ties.",
+      guide("Do you need the entire row for every tied maximum?",
+        ["Compute MAX per group in a CTE.","Join back on both the group and its maximum."],
+        "Joining on the maximum alone can bring in another group."),
       [
         "An aggregate returns an extreme value. To retrieve the rows that contain it, compute the extreme for each group and match it back to the original rows.",
         table("Returning every tied row", "Expression|Meaning", [
@@ -2061,98 +2307,11 @@ ORDER BY p.depot, p.id;`),
         ])
       )
     ),
-    lesson("exists", "EXISTS, IN & Anti-Joins", [1032,1021],
-      "Find missing matches and check how NULL affects NOT IN and NOT EXISTS.",
-      [
-        "EXISTS tests whether a subquery produces any row. To check for a match with the current outer row, reference its key inside the subquery.",
-        table("Testing for a match", "Expression|Meaning", [
-          ["EXISTS (SELECT 1 FROM records WHERE condition)","True if at least one row satisfies the condition."],
-          ["NOT EXISTS (SELECT 1 FROM records WHERE condition)","True if no row satisfies it."]
-        ]),
-        "SELECT 1 supplies a constant for each matching row. The value itself has no effect. Multiple matches give one Boolean decision per outer row.",
-        table("What is inside EXISTS?", "Inner query result|EXISTS|Reason", [
-          ["No rows",false,"There is no match."],
-          ["One row containing NULL",true,"The row exists."],
-          ["One row containing 1",true,"The value is immaterial."]
-        ]),
-        "IN tests whether a value occurs in a single column. NOT IN negates that test, so an unknown result stays unknown.",
-        table("Membership tests", "Expression|Meaning", [
-          ["value IN (SELECT candidate FROM candidates)","True if any candidate equals the value. False for an empty list."],
-          ["value NOT IN (SELECT candidate FROM candidates)","True if every comparison is unequal. True for an empty list."],
-          ["NOT EXISTS (SELECT 1 FROM candidates WHERE candidate = value)","True if the query finds no matching row."]
-        ]),
-        "With no equal value and a NULL in the list, NOT IN gives UNKNOWN. WHERE keeps only TRUE."
-      ],
-      example("Test for a missing match", "Which workshops have no matching booking?",
-        table("workshops", "id", [
-          [1],
-          [2],
-          [3]
-        ]),
-        table("bookings", "workshop_id", [
-          [2],
-          [null]
-        ]),
-        sql(`SELECT w.id
-FROM workshops w
-WHERE NOT EXISTS (
-    SELECT 1 FROM bookings b WHERE b.workshop_id = w.id
-)
-ORDER BY w.id;`),
-        table("Check for a booking before NOT EXISTS", "w.id|Matching bookings|EXISTS", [
-          [1,0,false],
-          [2,1,true],
-          [3,0,false]
-        ]),
-        "Workshops 1 and 3 survive. The NULL booking matches no workshop under ordinary equality.",
-        table("Result", "id", [
-          [1],
-          [3]
-        ])
-      ),
-      example("Blocked accounts", "Why does NOT IN return NULL for accounts 1 and 3 but false for account 2?",
-        table("accounts", "id", [
-          [1],
-          [2],
-          [3]
-        ]),
-        table("blocked", "id", [
-          [2],
-          [null]
-        ]),
-        sql(`SELECT a.id,
-       a.id IN (SELECT id FROM blocked) AS listed,
-       a.id NOT IN (SELECT id FROM blocked) AS via_not_in,
-       NOT EXISTS (SELECT 1 FROM blocked b WHERE b.id = a.id) AS via_anti
-FROM accounts a
-ORDER BY a.id;`),
-        "The SELECT shows all three accounts. Read via_not_in as a.id <> 2 AND a.id <> NULL. Both comparisons must be TRUE to rule out every blocked ID. Comparing a value with NULL using <> gives UNKNOWN, displayed as NULL.",
-        table("via_not_in · different from both IDs?", "a.id|a.id <> 2|a.id <> NULL|via_not_in", [
-          [1,"TRUE","UNKNOWN","TRUE AND UNKNOWN → UNKNOWN"],
-          [2,"FALSE","UNKNOWN","FALSE AND UNKNOWN → FALSE"],
-          [3,"TRUE","UNKNOWN","TRUE AND UNKNOWN → UNKNOWN"]
-        ]),
-        "IDs 1 and 3 differ from 2, but the missing ID could be either one. For ID 2, the known match settles the question. One FALSE makes the entire AND false, regardless of the missing ID.",
-        "IN combines equality tests with OR. NOT EXISTS asks whether the inner WHERE found zero matching rows. Only TRUE counts as a match.",
-        table("listed and via_anti · two ways to check for a match", "a.id|a.id = 2|a.id = NULL|listed (OR)|Matching rows|via_anti", [
-          [1,"FALSE","UNKNOWN","UNKNOWN",0,true],
-          [2,"TRUE","UNKNOWN","TRUE",1,false],
-          [3,"FALSE","UNKNOWN","UNKNOWN",0,true]
-        ]),
-        table("Result", "id|listed|via_not_in|via_anti", [
-          [1,null,null,true],
-          [2,true,false,false],
-          [3,null,null,true]
-        ]),
-        "WHERE keeps only TRUE. If you use these conditions as filters instead of displaying them, the results differ.",
-        recap("Which IDs would pass WHERE?", "Filter|IDs kept|Why", [
-          ["WHERE a.id NOT IN (SELECT id FROM blocked)","None","No row has TRUE in via_not_in."],
-          ["WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.id = a.id)","1, 3","Only account 2 has a matching row."]
-        ])
-      )
-    ),
-    lesson("division", "Match Every Requirement", [35],
+    lesson("division", "Match Every Requirement", [35], [147],
       "Count distinct requirements met with HAVING, or use double NOT EXISTS to check for missing matches.",
+      guide("Must each candidate cover every required item?",
+        ["Join to the required list.","Count distinct matches per candidate.","Compare with the distinct required count in HAVING."],
+        "An empty checklist needs special handling if everyone should qualify."),
       [
         "To qualify, a candidate must meet every requirement. Repeating one success cannot make up for a missing requirement.",
         table("Two ways to check coverage", "Method|Question to ask", [
@@ -2162,7 +2321,22 @@ ORDER BY a.id;`),
         "For the counting method, join to the required list before counting. Use DISTINCT on both sides so duplicate records and duplicate requirements count once. The examples use non-NULL codes."
       ],
       example("1. Count distinct checks with HAVING", "Which builds passed every mandatory check? Each pass belongs to a listed build.",
-        ...releaseInputs,
+        table("builds", "id", [
+          [1],
+          [2],
+          [3]
+        ]),
+        table("required", "code", [
+          ["A"],
+          ["B"]
+        ]),
+        table("passes", "build|code", [
+          [1,"A"],
+          [1,"A"],
+          [2,"B"],
+          [2,"A"],
+          [2,"C"]
+        ]),
         sql(`SELECT p.build AS id
 FROM passes p
 JOIN required r ON p.code = r.code
@@ -2192,7 +2366,22 @@ ORDER BY p.build;`),
         "COUNT(*) would incorrectly approve build 1 because it passed A twice. COUNT(DISTINCT p.code) counts A once, so build 1 still needs B."
       ),
       example("2. Find missing checks with double NOT EXISTS", "Which builds have no missing mandatory check? Use the same three builds.",
-        ...releaseInputs,
+        table("builds", "id", [
+          [1],
+          [2],
+          [3]
+        ]),
+        table("required", "code", [
+          ["A"],
+          ["B"]
+        ]),
+        table("passes", "build|code", [
+          [1,"A"],
+          [1,"A"],
+          [2,"B"],
+          [2,"A"],
+          [2,"C"]
+        ]),
         sql(`SELECT b.id
 FROM builds b
 WHERE NOT EXISTS (
@@ -2229,88 +2418,48 @@ ORDER BY b.id;`),
         ]),
         "If an empty checklist should qualify every build, start from builds and use double NOT EXISTS."
       )
-    ),
-    lesson("sets", "Set Operations", [103,104],
-      "Combine or compare lists with UNION, INTERSECT and EXCEPT.",
-      [
-        "Set operators combine complete SELECT results by column position. Both inputs need the same number of columns with compatible types. The first query supplies the output labels.",
-        table("How set operators count identical rows", "Operator|Rule", [
-          ["UNION","Keep each row found in either result once."],
-          ["INTERSECT","Keep each row found in both results once."],
-          ["EXCEPT","Keep each row found only in the left result once."],
-          ["UNION ALL","Add the number of copies in the two results."]
-        ]),
-        "Use one final ORDER BY for the combined output. NULL values in the same positions count as matching for set comparisons."
-      ],
-      example("Members on both lists", "Which people belong to both teams?",
-        table("red", "id", [
-          [1],
-          [1],
-          [2]
-        ]),
-        table("blue", "id", [
-          [1],
-          [3]
-        ]),
-        sql(`SELECT id FROM red
-INTERSECT
-SELECT id FROM blue
-ORDER BY id;`),
-        table("Check membership on both sides", "id|In red?|In blue?", [
-          [1,true,true],
-          [2,true,false],
-          [3,false,true]
-        ]),
-        table("Result", "id", [
-          [1]
-        ]),
-        recap("Count each ID in the output", "Operator|ID 1|ID 2|ID 3", [
-          ["UNION",1,1,1],
-          ["UNION ALL",3,1,1],
-          ["INTERSECT",1,0,0],
-          ["EXCEPT",0,1,0]
-        ])
-      ),
-      example("Combine two lists of customers", "Keep every purchase across two locations, then compare how many unique customers appear.",
-        table("east", "customer_id", [
-          [1],
-          [1],
-          [2]
-        ]),
-        table("west", "customer_id", [
-          [2],
-          [3]
-        ]),
-        sql(`SELECT customer_id FROM east
-UNION ALL
-SELECT customer_id FROM west
-ORDER BY customer_id;`),
-        table("Copies by source", "customer_id|east|west", [
-          [1,2,0],
-          [2,1,1],
-          [3,0,1]
-        ]),
-        table("Result · UNION ALL", "customer_id", [
-          [1],
-          [1],
-          [2],
-          [2],
-          [3]
-        ]),
-        recap("Changing only the operator", "Operator|Customer IDs|Rows", [
-          ["UNION ALL","1, 1, 2, 2, 3",5],
-          ["UNION","1, 2, 3",3],
-          ["EXCEPT","1",1],
-          ["INTERSECT","2",1]
-        ])
-      )
     )
   ]),
-  chapter("windows", "Window Functions", "Rank ties, select an event per group and calculate running totals, moving averages and shares.", [
-    lesson("top-n", "Top N & Ties", [1058,78,28],
-      "Choose ROW_NUMBER, RANK or DENSE_RANK for N rows, N places or N distinct values.",
+  chapter("windows", "Window Functions", "Order rows within groups, rank ties and calculate running totals and moving averages.", [
+    lesson("over", "OVER, PARTITION BY & ORDER BY", [1104], [33,39,123,168,175],
+      "Define the rows a window function sees and the order it uses.",
+      null,
       [
         "A window function adds a result to each row. OVER defines which rows it can use. PARTITION BY restarts the calculation for each group. ORDER BY inside OVER defines the ranking order.",
+        table("Window syntax", "Expression|Meaning", [
+          ["OVER ()","Use all input rows as one partition."],
+          ["PARTITION BY group_key","Start a separate calculation for each group."],
+          ["ORDER BY sort_key, unique_id","Order the rows inside each partition, breaking ties with a unique key."],
+          ["ROW_NUMBER() OVER (...)","Assign one position per row starting at 1."]
+        ]),
+        "The final ORDER BY controls display. It cannot change a rank already calculated inside OVER."
+      ],
+      example("Number trades within each desk", "Number trades by time within each desk. Show the final rows in trade ID order.",
+        table("trades", "id|desk|minute", [
+          [1,"A",15],
+          [2,"B",5],
+          [3,"A",9],
+          [4,"B",5]
+        ]),
+        sql(`SELECT id, desk,
+       ROW_NUMBER() OVER (PARTITION BY desk ORDER BY minute, id) AS pos
+FROM trades ORDER BY id;`),
+        table("Inside each partition", "desk|First id|Second id", [
+          ["A",3,1],
+          ["B",2,4]
+        ]),
+        table("Result", "id|desk|pos", [
+          [1,"A",2],
+          [2,"B",1],
+          [3,"A",1],
+          [4,"B",2]
+        ])
+      )
+    ),
+    lesson("ranking", "ROW_NUMBER, RANK & DENSE_RANK", [1105], [24,33,38,40,79,141,175,178,181],
+      "Compare row positions, competition ranks and distinct value ranks.",
+      null,
+      [
         table("Choosing a ranking rule", "Expression|Meaning", [
           ["ROW_NUMBER() OVER (ORDER BY sort_key, unique_id)","Assign consecutive positions starting at 1. A unique final key makes the order deterministic."],
           ["RANK() OVER (ORDER BY sort_key)","Ties share the first position they occupy. The next rank skips the other tied positions."],
@@ -2320,7 +2469,7 @@ ORDER BY customer_id;`),
         "Windows run after WHERE, grouping and HAVING. To filter a rank, compute it in a CTE and use WHERE in the next SELECT.",
         "The final ORDER BY controls display. It cannot change a rank already calculated inside OVER."
       ],
-      example("Top N per group", "A hiring manager asks for the top three salaries in each department. Clarify whether they want up to three employees, third place including ties, or the top three distinct pay bands.",
+      example("Three ranks on the same salaries", "How do ties affect each position within a department?",
         table("employees", "department_id|employee_id|salary", [
           [10,11,120],
           [10,12,120],
@@ -2356,144 +2505,12 @@ ORDER BY department_id, salary DESC, employee_id;`),
           [10,16,90,6,6,4],
           [20,21,115,1,1,1],
           [20,22,105,2,2,2]
-        ]),
-        recap("Ranking rules", "Function|ORDER BY|Ties|Top 3 filter|Dept. 10 rows|Dept. 20 rows", [
-          ["ROW_NUMBER()","salary DESC, employee_id","Give every row its own position","row_no <= 3",3,2],
-          ["RANK()","salary DESC","Share a position and leave gaps","place <= 3",4,2],
-          ["DENSE_RANK()","salary DESC","Share a position and advance by one for each distinct salary","band <= 3",5,2]
-        ]),
-        recap("Logical order for a grouped window query", "Stage|What it does", [
-          [1,"FROM and JOIN match input rows."],
-          [2,"WHERE filters rows."],
-          [3,"GROUP BY and aggregates summarize each group."],
-          [4,"HAVING filters groups."],
-          [5,"Window functions calculate across the remaining rows."],
-          [6,"SELECT chooses outputs. DISTINCT removes duplicate outputs."],
-          [7,"ORDER BY sorts. LIMIT restricts the result."]
         ])
-      ),
-      example("ROW_NUMBER for up to three employees", "Return the three highest-paid employees per department. If salary ties at the cutoff, prefer the smaller employee ID.",
-        table("employees", "department_id|employee_id|salary", [
-          [10,11,120],
-          [10,12,120],
-          [10,13,110],
-          [10,14,110],
-          [10,15,100],
-          [10,16,90],
-          [20,21,115],
-          [20,22,105]
-        ]),
-        sql(`WITH ranked AS (
-    SELECT department_id, employee_id, salary,
-           ROW_NUMBER() OVER (
-               PARTITION BY department_id ORDER BY salary DESC, employee_id
-           ) AS row_no
-    FROM employees
-)
-SELECT department_id, employee_id, salary
-FROM ranked WHERE row_no <= 3
-ORDER BY department_id, salary DESC, employee_id;`),
-        table("ranked · before WHERE row_no <= 3", "department_id|employee_id|salary|row_no|Keep?", [
-          [10,11,120,1,true],
-          [10,12,120,2,true],
-          [10,13,110,3,true],
-          [10,14,110,4,false],
-          [10,15,100,5,false],
-          [10,16,90,6,false],
-          [20,21,115,1,true],
-          [20,22,105,2,true]
-        ]),
-        table("Employees returned", "department_id|employee_id|salary", [
-          [10,11,120],
-          [10,12,120],
-          [10,13,110],
-          [20,21,115],
-          [20,22,105]
-        ]),
-        "Employees 13 and 14 have the same salary. Employee 13 has the smaller ID and occupies the last available position."
-      ),
-      example("RANK for third place, including ties", "Return everyone whose competition rank is at most three in their department.",
-        table("employees", "department_id|employee_id|salary", [
-          [10,11,120],
-          [10,12,120],
-          [10,13,110],
-          [10,14,110],
-          [10,15,100],
-          [10,16,90],
-          [20,21,115],
-          [20,22,105]
-        ]),
-        sql(`WITH ranked AS (
-    SELECT department_id, employee_id, salary,
-           RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS place
-    FROM employees
-)
-SELECT department_id, employee_id, salary, place
-FROM ranked WHERE place <= 3
-ORDER BY department_id, place, employee_id;`),
-        table("ranked · before WHERE place <= 3", "department_id|employee_id|salary|place|Keep?", [
-          [10,11,120,1,true],
-          [10,12,120,1,true],
-          [10,13,110,3,true],
-          [10,14,110,3,true],
-          [10,15,100,5,false],
-          [10,16,90,6,false],
-          [20,21,115,1,true],
-          [20,22,105,2,true]
-        ]),
-        table("Competition ranks returned", "department_id|employee_id|salary|place", [
-          [10,11,120,1],
-          [10,12,120,1],
-          [10,13,110,3],
-          [10,14,110,3],
-          [20,21,115,1],
-          [20,22,105,2]
-        ]),
-        "Two people share first place in department 10, so second place is skipped. Both people at 110 share third place."
-      ),
-      example("DENSE_RANK for the top three distinct pay bands", "Return everyone whose pay belongs to one of the three highest distinct salaries in their department.",
-        table("employees", "department_id|employee_id|salary", [
-          [10,11,120],
-          [10,12,120],
-          [10,13,110],
-          [10,14,110],
-          [10,15,100],
-          [10,16,90],
-          [20,21,115],
-          [20,22,105]
-        ]),
-        sql(`WITH ranked AS (
-    SELECT department_id, employee_id, salary,
-           DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS band
-    FROM employees
-)
-SELECT department_id, employee_id, salary, band
-FROM ranked WHERE band <= 3
-ORDER BY department_id, band, employee_id;`),
-        table("ranked · before WHERE band <= 3", "department_id|employee_id|salary|band|Keep?", [
-          [10,11,120,1,true],
-          [10,12,120,1,true],
-          [10,13,110,2,true],
-          [10,14,110,2,true],
-          [10,15,100,3,true],
-          [10,16,90,4,false],
-          [20,21,115,1,true],
-          [20,22,105,2,true]
-        ]),
-        table("Pay bands returned", "department_id|employee_id|salary|band", [
-          [10,11,120,1],
-          [10,12,120,1],
-          [10,13,110,2],
-          [10,14,110,2],
-          [10,15,100,3],
-          [20,21,115,1],
-          [20,22,105,2]
-        ]),
-        "The third distinct salary in department 10 is 100. For only the third distinct band, change the filter to band = 3. Department 20 has no third band."
       )
     ),
-    lesson("window-basics", "Window Aggregates", [1051,1043,87],
+    lesson("window-basics", "Window Aggregates", [1051,1043,87], [150,168,175],
       "Compare each row with its group total, group average and overall total.",
+      null,
       [
         "GROUP BY returns one summary row per group. OVER keeps each input row and adds a result alongside it. Here value is numeric and group_key identifies the group.",
         table("Grouped and windowed aggregates", "Expression|Meaning", [
@@ -2560,84 +2577,9 @@ ORDER BY employee_id;`),
         "Compute the window average in the CTE so the outer WHERE can filter on it. Employee 1 beats the team mean of 75. Employee 3 beats the company mean of 90 but falls below the team mean of 105."
       )
     ),
-    lesson("first-latest", "First, Latest or Nth Row", [46,23],
-      "Order events within each group and use ROW_NUMBER to select the first, latest or nth row.",
-      [
-        "To keep one row per group, first define the group, the preferred order and the rule for ties. Here sort_key determines priority and unique_id breaks ties.",
-        table("Selecting the first row", "Expression|Meaning", [
-          ["PARTITION BY group_key","Start a separate ranking for each group."],
-          ["ORDER BY sort_key DESC, unique_id DESC","Put the largest key first. For equal keys, prefer the larger ID."],
-          ["ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY sort_key DESC, unique_id DESC)","Assign position 1 to one winner. Filter for that position in an outer query."],
-          ["WHERE rn = n","In the outer query, select the requested position. A shorter group contributes no row."]
-        ]),
-        "To keep every row tied for first place, use RANK() ordered by the priority key alone and filter for rank 1. If the sort key can be NULL, specify NULLS LAST when known values should win."
-      ],
-      example("Latest event per account", "Keep one event per account. For equal timestamps, prefer the higher event ID.",
-        table("events", "account_id|event_id|event_at", [
-          [7,12,"10:00"],
-          [7,15,"11:00"],
-          [7,19,"11:00"],
-          [8,22,"09:30"],
-          [8,23,"10:15"]
-        ]),
-        sql(`WITH ranked AS (
-    SELECT account_id, event_id, event_at,
-           ROW_NUMBER() OVER (
-               PARTITION BY account_id ORDER BY event_at DESC, event_id DESC
-           ) AS rn
-    FROM events
-)
-SELECT account_id, event_id, event_at
-FROM ranked
-WHERE rn = 1
-ORDER BY account_id;`),
-        table("ranked", "account_id|event_id|event_at|rn", [
-          [7,19,"11:00",1],
-          [7,15,"11:00",2],
-          [7,12,"10:00",3],
-          [8,23,"10:15",1],
-          [8,22,"09:30",2]
-        ]),
-        table("Result", "account_id|event_id|event_at", [
-          [7,19,"11:00"],
-          [8,23,"10:15"]
-        ]),
-        "Event 19 wins the tie at 11:00. The numbering restarts for account 8, so its latest event also gets position 1."
-      ),
-      example("Third transaction per account", "Order transactions by time, breaking ties by the smaller transaction ID. Return the third transaction for each account that has one.",
-        table("transactions", "account_id|txn_id|paid_at", [
-          [7,12,"10:00"],
-          [7,15,"11:00"],
-          [7,19,"11:00"],
-          [8,22,"09:30"],
-          [8,23,"10:15"]
-        ]),
-        sql(`WITH ranked AS (
-    SELECT account_id, txn_id, paid_at,
-           ROW_NUMBER() OVER (
-               PARTITION BY account_id ORDER BY paid_at, txn_id
-           ) AS rn
-    FROM transactions
-)
-SELECT account_id, txn_id, paid_at
-FROM ranked
-WHERE rn = 3
-ORDER BY account_id;`),
-        table("ranked", "account_id|txn_id|paid_at|rn", [
-          [7,12,"10:00",1],
-          [7,15,"11:00",2],
-          [7,19,"11:00",3],
-          [8,22,"09:30",1],
-          [8,23,"10:15",2]
-        ]),
-        table("Result", "account_id|txn_id|paid_at", [
-          [7,19,"11:00"]
-        ]),
-        "Account 8 has only two transactions. For the first transaction of each account, keep the same order and change the outer condition to rn = 1."
-      )
-    ),
-    lesson("lag", "LAG & LEAD", [1022,1053,62],
-      "Read adjacent observations and check whether the adjacent row belongs to the required period.",
+    lesson("lag", "LAG & LEAD", [1022,1053], [37,42,59,60,63,89,94,143,155,158,162,181],
+      "Read previous and next values within an ordered group.",
+      null,
       [
         "LAG and LEAD read a value from another row in the same partition. ORDER BY inside OVER defines the sequence. The offset counts rows. The fallback is the value to return when an offset goes beyond the partition.",
         table("Reading neighboring rows", "Expression|Meaning", [
@@ -2685,42 +2627,6 @@ ORDER BY sku, seq;`),
           ["B",2,null,null]
         ])
       ),
-      example("Compare March to February and April to March", "Compute growth only when the immediately preceding calendar month exists.",
-        table("monthly_revenue", "store_id|month_start|revenue", [
-          [1,"2025-01-01",80],
-          [1,"2025-03-01",100],
-          [1,"2025-04-01",110],
-          [2,"2025-02-01",50],
-          [2,"2025-03-01",40]
-        ]),
-        sql(`WITH adjacent AS (
-    SELECT store_id, month_start, revenue,
-           LAG(month_start) OVER (PARTITION BY store_id ORDER BY month_start) AS prev_month,
-           LAG(revenue) OVER (PARTITION BY store_id ORDER BY month_start) AS prev_revenue
-    FROM monthly_revenue
-)
-SELECT store_id, month_start,
-       CASE WHEN prev_month = month_start - INTERVAL '1 month'
-            THEN CAST((revenue - prev_revenue) AS NUMERIC) / NULLIF(prev_revenue, 0)
-       END AS growth
-FROM adjacent
-ORDER BY store_id, month_start;`),
-        table("adjacent", "store_id|month_start|revenue|prev_month|prev_revenue", [
-          [1,"2025-01-01",80,null,null],
-          [1,"2025-03-01",100,"2025-01-01",80],
-          [1,"2025-04-01",110,"2025-03-01",100],
-          [2,"2025-02-01",50,null,null],
-          [2,"2025-03-01",40,"2025-02-01",50]
-        ]),
-        table("Result", "store_id|month_start|growth", [
-          [1,"2025-01-01",null],
-          [1,"2025-03-01",null],
-          [1,"2025-04-01",0.1],
-          [2,"2025-02-01",null],
-          [2,"2025-03-01",-0.2]
-        ]),
-        "Store 1 has no February row. Its March growth is NULL even though LAG finds January. Store 2 has both months, so its March growth is (40 − 50) / 50 = −0.20."
-      ),
       example("The next recorded state", "For each observation show what follows it, even if the next value is missing.",
         table("changes", "id|status", [
           [1,"new"],
@@ -2742,8 +2648,9 @@ FROM changes ORDER BY id;`),
         "The default argument applies only when there is no next row. Row 1 has a next row whose status is NULL. Filtering out missing statuses before computing LEAD would change its neighbor."
       )
     ),
-    lesson("frames", "Window Frames", [1023,117],
+    lesson("frames", "Window Frames", [1023,117], [107,154,163,181,182],
       "Choose ROWS or RANGE and control the frame with PRECEDING and FOLLOWING.",
+      null,
       [
         "A partition is the whole group of rows. A frame selects the part of that group used for the current row. Rows tied on all window ordering keys are peers.",
         table("Choose the unit of distance", "Frame mode|Meaning", [
@@ -2829,8 +2736,235 @@ ORDER BY account_id, credit_day, entry_id;`),
         "The frame stops at the end of each account. Entry 3 contributes only 5 because entry 4 belongs to account 2. Entry 5 also stands alone."
       )
     ),
-    lesson("running-total", "Running Totals", [85,91],
+    lesson("top-n", "Top N per Group", [1058,28], [24,33,38,40,141,171,175,178,181],
+      "Choose a fixed row limit or include everyone tied at the cutoff.",
+      guide("How many winners should each group return?",
+        ["Choose a ranking rule for the requested ties.","Compute ranks per group in a CTE.","Filter the rank to at most N in the outer query."],
+        "A unique ID in RANK changes which rows tie."),
+      [
+        table("Choose the cutoff", "Rule after ranking|Meaning", [
+          ["ROW_NUMBER → row_no <= N","Keep at most N rows. Add a unique ordering key."],
+          ["RANK → place <= N","Keep everyone tied at the last included position."],
+          ["DENSE_RANK → band <= N","Keep the first N distinct values and all their ties."]
+        ]),
+        "Compute ranks in a CTE first. Apply the cutoff to the rank column in the outer WHERE."
+      ],
+      example("ROW_NUMBER for up to three employees", "Return the three highest-paid employees per department. If salary ties at the cutoff, prefer the smaller employee ID.",
+        table("employees", "department_id|employee_id|salary", [
+          [10,11,120],
+          [10,12,120],
+          [10,13,110],
+          [10,14,110],
+          [10,15,100],
+          [10,16,90],
+          [20,21,115],
+          [20,22,105]
+        ]),
+        sql(`WITH ranked AS (
+    SELECT department_id, employee_id, salary,
+           ROW_NUMBER() OVER (
+               PARTITION BY department_id ORDER BY salary DESC, employee_id
+           ) AS row_no
+    FROM employees
+)
+SELECT department_id, employee_id, salary
+FROM ranked WHERE row_no <= 3
+ORDER BY department_id, salary DESC, employee_id;`),
+        table("ranked · before WHERE row_no <= 3", "department_id|employee_id|salary|row_no|Keep?", [
+          [10,11,120,1,true],
+          [10,12,120,2,true],
+          [10,13,110,3,true],
+          [10,14,110,4,false],
+          [10,15,100,5,false],
+          [10,16,90,6,false],
+          [20,21,115,1,true],
+          [20,22,105,2,true]
+        ]),
+        table("Employees returned", "department_id|employee_id|salary", [
+          [10,11,120],
+          [10,12,120],
+          [10,13,110],
+          [20,21,115],
+          [20,22,105]
+        ]),
+        "Employees 13 and 14 have the same salary. Employee 13 has the smaller ID and occupies the last available position."
+      ),
+      example("RANK for third place, including ties", "Return everyone whose competition rank is at most three in their department.",
+        table("employees", "department_id|employee_id|salary", [
+          [10,11,120],
+          [10,12,120],
+          [10,13,110],
+          [10,14,110],
+          [10,15,100],
+          [10,16,90],
+          [20,21,115],
+          [20,22,105]
+        ]),
+        sql(`WITH ranked AS (
+    SELECT department_id, employee_id, salary,
+           RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS place
+    FROM employees
+)
+SELECT department_id, employee_id, salary, place
+FROM ranked WHERE place <= 3
+ORDER BY department_id, place, employee_id;`),
+        table("ranked · before WHERE place <= 3", "department_id|employee_id|salary|place|Keep?", [
+          [10,11,120,1,true],
+          [10,12,120,1,true],
+          [10,13,110,3,true],
+          [10,14,110,3,true],
+          [10,15,100,5,false],
+          [10,16,90,6,false],
+          [20,21,115,1,true],
+          [20,22,105,2,true]
+        ]),
+        table("Competition ranks returned", "department_id|employee_id|salary|place", [
+          [10,11,120,1],
+          [10,12,120,1],
+          [10,13,110,3],
+          [10,14,110,3],
+          [20,21,115,1],
+          [20,22,105,2]
+        ]),
+        "Two people share first place in department 10, so second place is skipped. Both people at 110 share third place.",
+        recap("Ranking rules", "Function|ORDER BY|Ties|Top 3 filter|Dept. 10 rows|Dept. 20 rows", [
+          ["ROW_NUMBER()","salary DESC, employee_id","Give every row its own position","row_no <= 3",3,2],
+          ["RANK()","salary DESC","Share a position and leave gaps","place <= 3",4,2],
+          ["DENSE_RANK()","salary DESC","Share a position and advance by one for each distinct salary","band <= 3",5,2]
+        ])
+      )
+    ),
+    lesson("nth", "Nth Highest Value & Nth Row", [1106,23], [24,42,175,178],
+      "Distinguish the Nth distinct amount from the Nth ordered record.",
+      guide("Is N counting rows or distinct values?",
+        ["Use ROW_NUMBER for rows or DENSE_RANK for values.","Compute the position per group.","Keep exactly position N."],
+        "A shorter group has no Nth row. Check whether the question expects NULL."),
+      [
+        table("Which Nth?", "Expression|Meaning", [
+          ["DENSE_RANK()","Count distinct values. Keep all ties for the requested value."],
+          ["ROW_NUMBER()","Count individual rows. Include a tie-breaker."],
+          ["WHERE position = N","Filter the computed position in an outer query. Short groups disappear."]
+        ])
+      ],
+      example("Third highest distinct salary", "Return every employee on the third highest pay band in each department.",
+        table("employees", "department_id|employee_id|salary", [
+          [10,11,120],
+          [10,12,120],
+          [10,13,110],
+          [10,14,110],
+          [10,15,100],
+          [10,16,90],
+          [20,21,115],
+          [20,22,105]
+        ]),
+        sql(`WITH ranked AS (
+    SELECT department_id, employee_id, salary,
+           DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS band
+    FROM employees
+)
+SELECT department_id, employee_id, salary, band
+FROM ranked WHERE band = 3
+ORDER BY department_id, band, employee_id;`),
+        table("ranked · before filtering", "department_id|employee_id|salary|band|Keep?", [
+          [10,11,120,1,true],
+          [10,12,120,1,true],
+          [10,13,110,2,true],
+          [10,14,110,2,true],
+          [10,15,100,3,true],
+          [10,16,90,4,false],
+          [20,21,115,1,true],
+          [20,22,105,2,true]
+        ]),
+        table("Result", "department_id|employee_id|salary|band", [
+          [10,15,100,3]
+        ]),
+        "Department 20 has only two distinct salaries."
+      ),
+      example("Third transaction per account", "Order transactions by time, breaking ties by the smaller transaction ID. Return the third transaction for each account that has one.",
+        table("transactions", "account_id|txn_id|paid_at", [
+          [7,12,"10:00"],
+          [7,15,"11:00"],
+          [7,19,"11:00"],
+          [8,22,"09:30"],
+          [8,23,"10:15"]
+        ]),
+        sql(`WITH ranked AS (
+    SELECT account_id, txn_id, paid_at,
+           ROW_NUMBER() OVER (
+               PARTITION BY account_id ORDER BY paid_at, txn_id
+           ) AS rn
+    FROM transactions
+)
+SELECT account_id, txn_id, paid_at
+FROM ranked
+WHERE rn = 3
+ORDER BY account_id;`),
+        table("ranked", "account_id|txn_id|paid_at|rn", [
+          [7,12,"10:00",1],
+          [7,15,"11:00",2],
+          [7,19,"11:00",3],
+          [8,22,"09:30",1],
+          [8,23,"10:15",2]
+        ]),
+        table("Result", "account_id|txn_id|paid_at", [
+          [7,19,"11:00"]
+        ]),
+        "Account 8 has only two transactions. For the first transaction of each account, keep the same order and change the outer condition to rn = 1."
+      )
+    ),
+    lesson("first-latest", "First & Latest Record", [46,1109], [36,39,42,79,123,137,139,141,149,163,167,177,183],
+      "Keep the earliest or most recent row per entity with a deterministic tie-breaker.",
+      guide("Which single record represents each entity?",
+        ["Order by time and a stable tie-breaker.","Assign ROW_NUMBER within each entity.","Keep position 1."],
+        "MAX(time) alone does not identify the rest of the row."),
+      [
+        "To keep one row per group, first define the group, the preferred order and the rule for ties. Here sort_key determines priority and unique_id breaks ties.",
+        table("Selecting the first row", "Expression|Meaning", [
+          ["PARTITION BY group_key","Start a separate ranking for each group."],
+          ["ORDER BY sort_key DESC, unique_id DESC","Put the largest key first. For equal keys, prefer the larger ID."],
+          ["ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY sort_key DESC, unique_id DESC)","Assign position 1 to one winner. Filter for that position in an outer query."],
+          ["ORDER BY sort_key ASC, unique_id ASC","Select the earliest known value and prefer the smaller ID."]
+        ]),
+        "To keep every row tied for first place, use RANK() ordered by the priority key alone and filter for rank 1. If the sort key can be NULL, specify NULLS LAST when known values should win."
+      ],
+      example("Latest event per account", "Keep one event per account. For equal timestamps, prefer the higher event ID.",
+        table("events", "account_id|event_id|event_at", [
+          [7,12,"10:00"],
+          [7,15,"11:00"],
+          [7,19,"11:00"],
+          [8,22,"09:30"],
+          [8,23,"10:15"]
+        ]),
+        sql(`WITH ranked AS (
+    SELECT account_id, event_id, event_at,
+           ROW_NUMBER() OVER (
+               PARTITION BY account_id ORDER BY event_at DESC, event_id DESC
+           ) AS rn
+    FROM events
+)
+SELECT account_id, event_id, event_at
+FROM ranked
+WHERE rn = 1
+ORDER BY account_id;`),
+        table("ranked", "account_id|event_id|event_at|rn", [
+          [7,19,"11:00",1],
+          [7,15,"11:00",2],
+          [7,12,"10:00",3],
+          [8,23,"10:15",1],
+          [8,22,"09:30",2]
+        ]),
+        table("Result", "account_id|event_id|event_at", [
+          [7,19,"11:00"],
+          [8,23,"10:15"]
+        ]),
+        "Event 19 wins the tie at 11:00. The numbering restarts for account 8, so its latest event also gets position 1."
+      )
+    ),
+    lesson("running-total", "Running Totals", [85,91], [163,181],
       "Use SUM OVER to accumulate amounts and reset the total for each group.",
+      guide("Should each row include all earlier amounts?",
+        ["Define where the total restarts.","Order by time and a unique key.","Sum from the partition start through the current row."],
+        "Tied times need a tie-breaker for a row-by-row balance."),
       [
         "A running total adds each new value to the total so far. Define a stable order and specify where accumulation starts and ends.",
         table("Building a running sum", "Expression|Meaning", [
@@ -2878,8 +3012,11 @@ ORDER BY acct, day, id;`),
         "January 31 ends at 55. To show only that day, filter in an outer query after the window has included the opening 40."
       )
     ),
-    lesson("moving-average", "Moving Averages", [26,134],
+    lesson("moving-average", "Moving Averages", [26,134], [154,182],
       "Use AVG OVER to compare a fixed number of rows with a calendar window.",
+      guide("Is the lookback measured in records or calendar days?",
+        ["Choose ROWS for observations or RANGE for elapsed time.","Average the frame.","Check the count if a full window is required."],
+        "Three observations can span more than three days."),
       [
         "A moving average recomputes AVG for a frame that moves with each row. It divides the sum of known values in that frame by their count. An empty or all-NULL frame gives NULL.",
         table("Observation window or calendar window?", "Expression|Meaning", [
@@ -2985,8 +3122,11 @@ ORDER BY c.day;`),
         "On March 3 the average is (10 + 0 + 7) / 3 = 5.67. Omitting March 2 would give (10 + 7) / 2 = 8.50. At the start of the calendar, average only the available days."
       )
     ),
-    lesson("window-share", "Share of Total", [126],
+    lesson("window-share", "Share of Total", [126], [39,168],
       "Calculate a percentage of a group without joining a separate totals table.",
+      guide("How much of its group total does each item contribute?",
+        ["Sum at the item level.","Compute the group total with a window.","Divide the item amount by that total."],
+        "Rounding the numerator first can change the final percentage."),
       [
         "A share divides one contribution by the total it belongs to. For grouped data, first compute one amount per group, then add those amounts across the wider partition.",
         table("Two levels of totals", "Expression|Meaning", [
@@ -3022,11 +3162,12 @@ ORDER BY store, sku;`),
         ]),
         "The two A rows become 3 units before the window sees them. To show A alone with a 30% share, filter the finished result. A WHERE filter on A inside this query would give 100%."
       )
-    )
-  ]),
-  chapter("sequences", "Multi-Step Queries & Sequences", "Rank grouped results, find streaks, split sessions and carry values forward.", [
-    lesson("cte", "Rank After Aggregation", [27],
+    ),
+    lesson("cte", "Rank After Aggregation", [27,78], [20,34,37,38,66,68,76,143,152,181,184],
       "Chain CTEs to sum sales per item, then rank the totals within each group.",
+      guide("Are you ranking totals built from many rows?",
+        ["Sum per group and candidate.","Rank the resulting candidates within each group.","Keep the requested positions."],
+        "Ranking raw transactions rewards a single large transaction."),
       [
         "A CTE chain gives each stage of a query a name. Put the stages in dependency order so a later stage can read the columns returned by an earlier one. In the pattern below, each item has a unique ID called unique_id.",
         table("From grouped rows to ranked rows", "Expression|Meaning", [
@@ -3098,9 +3239,14 @@ ORDER BY track_id, rn;`),
           ["WHERE rn <= 2","Selected workshop",4]
         ])
       )
-    ),
-    lesson("streaks", "Date Streaks", [41,55],
+    )
+  ]),
+  chapter("sequences", "Sequences & Time Series", "Find streaks, split sessions, compare periods and count active users.", [
+    lesson("streaks", "Date Streaks · Gaps & Islands", [41,55], [54,155],
       "Find consecutive days or weeks with ROW_NUMBER and the gaps and islands pattern.",
+      guide("Which dates form uninterrupted runs?",
+        ["Keep one row per entity and date.","Subtract the day position from the date.","Group by the entity and the resulting island key."],
+        "Duplicate dates shift the row numbers and break the key."),
       [
         "An island is a run of consecutive periods. Keep one row per entity and period. In the table below, row_position stands for ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY period_start). You can use this expression directly in the subtraction.",
         table("A stable key for each run", "Expression|Meaning", [
@@ -3180,8 +3326,101 @@ ORDER BY member_id, start_day;`),
         "GROUP BY member_id, island keeps the streaks separate. Both members have an island key of June 1. Grouping by island alone would combine member 1’s two days and member 2’s three days into a single count of 5."
       )
     ),
-    lesson("sessions", "Sessionization", [116],
+    lesson("longest-streak", "Longest Streak", [1107], [54,155],
+      "Select the longest run per entity and resolve tied lengths.",
+      guide("Which run wins for each entity?",
+        ["Construct islands from distinct dates.","Measure each run with COUNT and MIN.","Rank by length descending and start ascending."],
+        "Filtering to the global maximum drops shorter winners in other groups."),
+      [
+        table("Choose one streak", "Expression|Meaning", [
+          ["GROUP BY member_id, island","Reduce each run to its start, end and length."],
+          ["ORDER BY days DESC, start_day","Prefer longer runs, then the earliest starting run."]
+        ])
+      ],
+      example("Pick a winning streak", "Find each member’s longest run. Keep the earliest run when lengths tie.",
+        table("visits", "member_id|visited_day", [
+          [1,"2025-06-01"],
+          [1,"2025-06-01"],
+          [1,"2025-06-02"],
+          [1,"2025-06-04"],
+          [1,"2025-06-05"],
+          [2,"2025-06-02"],
+          [2,"2025-06-03"],
+          [2,"2025-06-04"],
+          [2,"2025-06-06"]
+        ]),
+        sql(`WITH days AS (
+    SELECT DISTINCT member_id, visited_day FROM visits
+), numbered AS (
+    SELECT member_id, visited_day,
+           visited_day - CAST(ROW_NUMBER() OVER (
+               PARTITION BY member_id ORDER BY visited_day
+           ) AS INTEGER) AS island
+    FROM days
+), runs AS (
+    SELECT member_id, MIN(visited_day) AS start_day,
+           MAX(visited_day) AS end_day, COUNT(*) AS days
+    FROM numbered GROUP BY member_id, island
+), ranked AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY member_id ORDER BY days DESC, start_day
+    ) AS rn FROM runs
+)
+SELECT member_id, start_day, end_day, days
+FROM ranked WHERE rn = 1 ORDER BY member_id;`),
+        table("days · one row per member and date", "member_id|visited_day", [
+          [1,"2025-06-01"],
+          [1,"2025-06-02"],
+          [1,"2025-06-04"],
+          [1,"2025-06-05"],
+          [2,"2025-06-02"],
+          [2,"2025-06-03"],
+          [2,"2025-06-04"],
+          [2,"2025-06-06"]
+        ]),
+        table("Subtract each row number from its date", "member_id|visited_day|ROW_NUMBER()|Subtract days", [
+          [1,"2025-06-01",1,"Jun 1 − 1 = May 31"],
+          [1,"2025-06-02",2,"Jun 2 − 2 = May 31"],
+          [1,"2025-06-04",3,"Jun 4 − 3 = Jun 1"],
+          [1,"2025-06-05",4,"Jun 5 − 4 = Jun 1"],
+          [2,"2025-06-02",1,"Jun 2 − 1 = Jun 1"],
+          [2,"2025-06-03",2,"Jun 3 − 2 = Jun 1"],
+          [2,"2025-06-04",3,"Jun 4 − 3 = Jun 1"],
+          [2,"2025-06-06",4,"Jun 6 − 4 = Jun 2"]
+        ]),
+        table("numbered · one key per streak", "member_id|visited_day|island", [
+          [1,"2025-06-01","2025-05-31"],
+          [1,"2025-06-02","2025-05-31"],
+          [1,"2025-06-04","2025-06-01"],
+          [1,"2025-06-05","2025-06-01"],
+          [2,"2025-06-02","2025-06-01"],
+          [2,"2025-06-03","2025-06-01"],
+          [2,"2025-06-04","2025-06-01"],
+          [2,"2025-06-06","2025-06-02"]
+        ]),
+        table("runs", "member_id|start_day|end_day|days", [
+          [1,"2025-06-01","2025-06-02",2],
+          [1,"2025-06-04","2025-06-05",2],
+          [2,"2025-06-02","2025-06-04",3],
+          [2,"2025-06-06","2025-06-06",1]
+        ]),
+        table("ranked", "member_id|start_day|end_day|days|rn", [
+          [1,"2025-06-01","2025-06-02",2,1],
+          [1,"2025-06-04","2025-06-05",2,2],
+          [2,"2025-06-02","2025-06-04",3,1],
+          [2,"2025-06-06","2025-06-06",1,2]
+        ]),
+        table("Result", "member_id|start_day|end_day|days", [
+          [1,"2025-06-01","2025-06-02",2],
+          [2,"2025-06-02","2025-06-04",3]
+        ])
+      )
+    ),
+    lesson("sessions", "Sessionization", [116], [162,181],
       "Use LAG to detect a time gap and a running SUM to number sessions.",
+      guide("When does inactivity start a new session?",
+        ["Read the previous timestamp with LAG.","Flag each first event or excessive gap.","Cumulatively sum the flags per user."],
+        "Check whether a gap exactly at the threshold starts a session."),
       [
         "A session is a sequence of events separated by gaps within a chosen time limit. Work per user, ordering by event time and a unique event ID. Use the same order in both windows.",
         table("Build a session number in stages", "Expression|Meaning", [
@@ -3261,8 +3500,199 @@ ORDER BY user_id, event_at, event_id;`),
         "To summarize each session, group by both user_id and session_no. Grouping by session_no alone would combine the two users’ first sessions."
       )
     ),
-    lesson("fill", "Forward Fill", [30],
+    lesson("next-event", "Immediate Next Event", [62], [63,162],
+      "Check exactly what happens one event after a trigger.",
+      guide("Must the next event be immediate?",
+        ["Order the full stream within each user.","Read the next type with LEAD.","Filter the trigger and its neighbor together."],
+        "Filtering out other events first invents adjacent pairs."),
+      [
+        table("Sequence check", "Expression|Meaning", [
+          ["LEAD(kind) OVER (...)","Read the next event for the same user, including unrelated events."],
+          ["WHERE kind = ... AND next_kind = ...","Apply both conditions after calculating the neighbor."]
+        ])
+      ],
+      example("View immediately followed by purchase", "Which users purchased on the very next event after a view?",
+        table("events", "uid|seq|kind", [
+          [1,1,"view"],
+          [1,2,"buy"],
+          [2,1,"view"],
+          [2,2,"help"],
+          [2,3,"buy"]
+        ]),
+        sql(`WITH steps AS (
+    SELECT uid, seq, kind,
+           LEAD(kind) OVER (PARTITION BY uid ORDER BY seq) AS next_kind
+    FROM events
+)
+SELECT DISTINCT uid FROM steps
+WHERE kind = 'view' AND next_kind = 'buy'
+ORDER BY uid;`),
+        table("steps", "uid|seq|kind|next_kind", [
+          [1,1,"view","buy"],
+          [1,2,"buy",null],
+          [2,1,"view","help"],
+          [2,2,"help","buy"],
+          [2,3,"buy",null]
+        ]),
+        table("Result", "uid", [
+          [1]
+        ])
+      )
+    ),
+    lesson("growth", "MoM & YoY Growth", [50,88], [60,89],
+      "Match the exact comparison period even when a series skips months.",
+      guide("Is the baseline a specific prior calendar period?",
+        ["Choose one row per entity and period.","Match the exact prior period.","Divide the change by the prior value."],
+        "LAG can jump across a missing month."),
+      [
+        "Month-over-month (MoM) compares a month with the prior month. Year-over-year (YoY) compares it with the same month a year earlier. Use a month start as the key for each period.",
+        table("Matching a baseline", "Expression|Meaning", [
+          ["month_start - INTERVAL '1 month'","Find the exact prior month for MoM."],
+          ["month_start - INTERVAL '1 year'","Find the same month last year for YoY."],
+          ["100.0 * (current_value - prior_value) / NULLIF(prior_value, 0)","Divide the change by the baseline. A missing or zero baseline gives NULL."]
+        ]),
+        "Use a LEFT JOIN on the entity and exact period to preserve rows with no baseline. LAG can skip an absent month.",
+        table("Percentage change", "Current|Previous|100.0 * (current - previous) / NULLIF(previous, 0)", [
+          [120,100,20],
+          [120,0,null],
+          [120,null,null]
+        ]),
+        input("Reporting month", "month_start", [
+          ["2025-04-01"]
+        ]),
+        table("Previous month and previous year", "Desired period|Expression|Result", [
+          ["March 2025","month_start - INTERVAL '1 month'","2025-03-01 00:00"],
+          ["April 2024","month_start - INTERVAL '1 year'","2024-04-01 00:00"]
+        ])
+      ],
+      example("Monthly and annual growth with missing months", "Report both comparison values and percentage growth for April 2025 at each shop.",
+        table("monthly", "shop|month|amount", [
+          [1,"2024-04-01",80],
+          [1,"2025-02-01",60],
+          [1,"2025-04-01",100],
+          [2,"2025-03-01",0],
+          [2,"2025-04-01",40]
+        ]),
+        sql(`SELECT c.shop, m.amount AS prev_month, y.amount AS prev_year,
+       100.0 * (c.amount - m.amount) / NULLIF(m.amount, 0) AS mom_pct,
+       100.0 * (c.amount - y.amount) / NULLIF(y.amount, 0) AS yoy_pct
+FROM monthly c
+LEFT JOIN monthly m ON m.shop = c.shop AND m.month = c.month - INTERVAL '1 month'
+LEFT JOIN monthly y ON y.shop = c.shop AND y.month = c.month - INTERVAL '1 year'
+WHERE c.month = DATE '2025-04-01' ORDER BY c.shop;`),
+        table("April 2025 after both period joins", "shop|c.amount|March 2025|April 2024|MoM denominator|YoY denominator", [
+          [1,100,null,80,null,80],
+          [2,40,0,null,null,null]
+        ]),
+        table("Result", "shop|prev_month|prev_year|mom_pct|yoy_pct", [
+          [1,null,80,null,25],
+          [2,0,null,null,null]
+        ]),
+        "February cannot stand in for March. Shop 1 still has a valid annual comparison of 20 / 80 = 25%. Shop 2 grew by 40 units from zero, with no defined percentage."
+      ),
+      example("Compare March to February and April to March", "Compute growth only when the immediately preceding calendar month exists.",
+        table("monthly_revenue", "store_id|month_start|revenue", [
+          [1,"2025-01-01",80],
+          [1,"2025-03-01",100],
+          [1,"2025-04-01",110],
+          [2,"2025-02-01",50],
+          [2,"2025-03-01",40]
+        ]),
+        sql(`WITH adjacent AS (
+    SELECT store_id, month_start, revenue,
+           LAG(month_start) OVER (PARTITION BY store_id ORDER BY month_start) AS prev_month,
+           LAG(revenue) OVER (PARTITION BY store_id ORDER BY month_start) AS prev_revenue
+    FROM monthly_revenue
+)
+SELECT store_id, month_start,
+       CASE WHEN prev_month = month_start - INTERVAL '1 month'
+            THEN CAST((revenue - prev_revenue) AS NUMERIC) / NULLIF(prev_revenue, 0)
+       END AS growth
+FROM adjacent
+ORDER BY store_id, month_start;`),
+        table("adjacent", "store_id|month_start|revenue|prev_month|prev_revenue", [
+          [1,"2025-01-01",80,null,null],
+          [1,"2025-03-01",100,"2025-01-01",80],
+          [1,"2025-04-01",110,"2025-03-01",100],
+          [2,"2025-02-01",50,null,null],
+          [2,"2025-03-01",40,"2025-02-01",50]
+        ]),
+        table("Result", "store_id|month_start|growth", [
+          [1,"2025-01-01",null],
+          [1,"2025-03-01",null],
+          [1,"2025-04-01",0.1],
+          [2,"2025-02-01",null],
+          [2,"2025-03-01",-0.2]
+        ]),
+        "Store 1 has no February row. Its March growth is NULL even though LAG finds January. Store 2 has both months, so its March growth is (40 − 50) / 50 = −0.20."
+      )
+    ),
+    lesson("active", "Rolling Active Users", [130], [49,94,170],
+      "Count each person once across overlapping days without adding daily unique counts.",
+      guide("How many distinct users appeared in each rolling period?",
+        ["Start from the reporting dates.","Match events inside each lookback interval.","Count distinct users per report date."],
+        "Adding daily counts double counts returning users."),
+      [
+        "An active user has at least one qualifying event in the reporting window. Count the user once per window, even across several active days. The comparisons below use dates.",
+        table("Counting activity per reporting day", "Expression|Meaning", [
+          ["activity_day = report_day","Include only the reporting day for a daily count."],
+          ["activity_day BETWEEN report_day - 6 AND report_day","Include seven calendar dates, ending on the reporting day."],
+          ["COUNT(DISTINCT user_id)","After matching events to each reporting day, count different known users in its window."]
+        ]),
+        "Use a calendar as the left input to keep dates with no activity. Adding daily distinct counts can count returning users more than once.",
+        input("Reporting window", "start_day|end_day", [
+          ["May 4","May 10"]
+        ]),
+        table("Daily and weekly inclusion", "Date|Daily count|Weekly count", [
+          ["May 3","Excluded","Excluded"],
+          ["May 4","Excluded","Included"],
+          ["May 10","Included","Included"]
+        ])
+      ],
+      example("Two-day active audience", "Report daily and trailing two-day users for each report date, including the current day.",
+        table("calendar", "day", [
+          ["2025-05-02"],
+          ["2025-05-03"]
+        ]),
+        table("visits", "uid|visited", [
+          [1,"2025-05-01"],
+          [1,"2025-05-02"],
+          [1,"2025-05-02"],
+          [2,"2025-05-02"]
+        ]),
+        sql(`WITH daily AS (SELECT DISTINCT uid, visited FROM visits)
+SELECT c.day, COUNT(DISTINCT CASE WHEN visited = c.day THEN uid END) AS dau,
+       COUNT(DISTINCT uid) AS two_day_users
+FROM calendar c LEFT JOIN daily d ON d.visited BETWEEN c.day - 1 AND c.day
+GROUP BY c.day ORDER BY c.day;`),
+        table("daily · one visit per user and date", "uid|visited", [
+          [1,"2025-05-01"],
+          [1,"2025-05-02"],
+          [2,"2025-05-02"]
+        ]),
+        table("Window join before counting", "day|uid|visited|Counts toward DAU?", [
+          ["2025-05-02",1,"2025-05-01",false],
+          ["2025-05-02",1,"2025-05-02",true],
+          ["2025-05-02",2,"2025-05-02",true],
+          ["2025-05-03",1,"2025-05-02",false],
+          ["2025-05-03",2,"2025-05-02",false]
+        ]),
+        table("Result", "day|dau|two_day_users", [
+          ["2025-05-02",2,2],
+          ["2025-05-03",0,2]
+        ]),
+        "May 1 and 2 have daily counts 1 and 2. Their union contains only users 1 and 2. May 3 has no new visits but both users remain in its lookback window.",
+        recap("Count each user once per reporting window", "Method|May 2|May 3", [
+          ["COUNT(DISTINCT uid) on the day",2,0],
+          ["COUNT(DISTINCT uid) over two days",2,2]
+        ])
+      )
+    ),
+    lesson("fill", "Forward Fill", [30], [149],
       "Use COUNT and MAX to carry the last known value across missing rows.",
+      guide("Which earlier value still applies to each row?",
+        ["Count known values cumulatively per entity.","Within each resulting group, spread the known value with MAX."],
+        "A running maximum cannot carry a later decrease forward."),
       [
         "Forward fill carries the most recent non-NULL value into later gaps. Work separately for each entity in a stable sequence. Keep leading gaps NULL until a known value appears.",
         table("Create a group at each known value", "Expression|Meaning", [
@@ -3322,116 +3752,144 @@ FROM runs ORDER BY device, seq;`),
       )
     )
   ]),
-  chapter("analytics", "Business Metrics & Time Series", "Measure growth, active users, retention, conversion and cancellation rates.", [
-    lesson("growth", "MoM & YoY Growth", [50,88],
-      "Match the exact comparison period even when a series skips months.",
+  chapter("analytics", "Business & Data Patterns", "Resolve duplicates, measure retention, follow conversions and compare snapshots.", [
+    lesson("quality", "Find Duplicate Keys", [105], [8,63,115,146,166,179],
+      "Normalize business keys and use HAVING to find repeated values.",
+      guide("Which business keys occur more than once?",
+        ["Normalize the key and exclude invalid values.","Group by the normalized key.","Keep counts above one."],
+        "Grouping by a unique row ID prevents duplicates from meeting."),
       [
-        "Month-over-month (MoM) compares a month with the prior month. Year-over-year (YoY) compares it with the same month a year earlier. Use a month start as the key for each period.",
-        table("Matching a baseline", "Expression|Meaning", [
-          ["month_start - INTERVAL '1 month'","Find the exact prior month for MoM."],
-          ["month_start - INTERVAL '1 year'","Find the same month last year for YoY."],
-          ["100.0 * (current_value - prior_value) / NULLIF(prior_value, 0)","Divide the change by the baseline. A missing or zero baseline gives NULL."]
-        ]),
-        "Use a LEFT JOIN on the entity and exact period to preserve rows with no baseline. LAG can skip an absent month.",
-        table("Percentage change", "Current|Previous|100.0 * (current - previous) / NULLIF(previous, 0)", [
-          [120,100,20],
-          [120,0,null],
-          [120,null,null]
-        ]),
-        input("Reporting month", "month_start", [
-          ["2025-04-01"]
-        ]),
-        table("Previous month and previous year", "Desired period|Expression|Result", [
-          ["March 2025","month_start - INTERVAL '1 month'","2025-03-01 00:00"],
-          ["April 2024","month_start - INTERVAL '1 year'","2024-04-01 00:00"]
+        "A business key identifies one entity across imports. Normalize the key before counting how many rows share it.",
+        table("Find repeated keys", "Expression|Meaning", [
+          ["NULLIF(LOWER(TRIM(raw_key)), '') AS clean_key","Trim a case-insensitive key, convert it to lowercase and treat blank text as NULL."],
+          ["WHERE clean_key IS NOT NULL","In the next query, exclude unknown keys so unrelated records do not form a group."],
+          ["GROUP BY clean_key HAVING COUNT(*) > 1","Return one row for each repeated key."]
         ])
       ],
-      example("Monthly and annual growth with missing months", "Report both comparison values and percentage growth for April 2025 at each shop.",
-        table("monthly", "shop|month|amount", [
-          [1,"2024-04-01",80],
-          [1,"2025-02-01",60],
-          [1,"2025-04-01",100],
-          [2,"2025-03-01",0],
-          [2,"2025-04-01",40]
+      example("Count collisions before removing duplicates", "Which normalized contacts appear more than once?",
+        table("contacts", "id|email", [
+          [1," A@x "],
+          [2,"a@x"],
+          [3," "],
+          [4,"b@x"]
         ]),
-        sql(`SELECT c.shop, m.amount AS prev_month, y.amount AS prev_year,
-       100.0 * (c.amount - m.amount) / NULLIF(m.amount, 0) AS mom_pct,
-       100.0 * (c.amount - y.amount) / NULLIF(y.amount, 0) AS yoy_pct
-FROM monthly c
-LEFT JOIN monthly m ON m.shop = c.shop AND m.month = c.month - INTERVAL '1 month'
-LEFT JOIN monthly y ON y.shop = c.shop AND y.month = c.month - INTERVAL '1 year'
-WHERE c.month = DATE '2025-04-01' ORDER BY c.shop;`),
-        table("April 2025 after both period joins", "shop|c.amount|March 2025|April 2024|MoM denominator|YoY denominator", [
-          [1,100,null,80,null,80],
-          [2,40,0,null,null,null]
+        sql(`SELECT LOWER(TRIM(email)) AS email_key, COUNT(*) AS copies
+FROM contacts WHERE TRIM(email) <> ''
+GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1
+ORDER BY email_key;`),
+        table("Normalize before grouping", "id|LOWER(TRIM(email))|Keep?", [
+          [1,"a@x",true],
+          [2,"a@x",true],
+          [3,"''",false],
+          [4,"b@x",true]
         ]),
-        table("Result", "shop|prev_month|prev_year|mom_pct|yoy_pct", [
-          [1,null,80,null,25],
-          [2,0,null,null,null]
+        table("Group counts before HAVING", "email_key|copies", [
+          ["a@x",2],
+          ["b@x",1]
         ]),
-        "February cannot stand in for March. Shop 1 still has a valid annual comparison of 20 / 80 = 25%. Shop 2 grew by 40 units from zero, with no defined percentage."
-      )
-    ),
-    lesson("active", "Rolling Active Users", [130],
-      "Count each person once across overlapping days without adding daily unique counts.",
-      [
-        "An active user has at least one qualifying event in the reporting window. Count the user once per window, even across several active days. The comparisons below use dates.",
-        table("Counting activity per reporting day", "Expression|Meaning", [
-          ["activity_day = report_day","Include only the reporting day for a daily count."],
-          ["activity_day BETWEEN report_day - 6 AND report_day","Include seven calendar dates, ending on the reporting day."],
-          ["COUNT(DISTINCT user_id)","After matching events to each reporting day, count different known users in its window."]
-        ]),
-        "Use a calendar as the left input to keep dates with no activity. Adding daily distinct counts can count returning users more than once.",
-        input("Reporting window", "start_day|end_day", [
-          ["May 4","May 10"]
-        ]),
-        table("Daily and weekly inclusion", "Date|Daily count|Weekly count", [
-          ["May 3","Excluded","Excluded"],
-          ["May 4","Excluded","Included"],
-          ["May 10","Included","Included"]
-        ])
-      ],
-      example("Two-day active audience", "Report daily and trailing two-day users for each report date, including the current day.",
-        table("calendar", "day", [
-          ["2025-05-02"],
-          ["2025-05-03"]
-        ]),
-        table("visits", "uid|visited", [
-          [1,"2025-05-01"],
-          [1,"2025-05-02"],
-          [1,"2025-05-02"],
-          [2,"2025-05-02"]
-        ]),
-        sql(`WITH daily AS (SELECT DISTINCT uid, visited FROM visits)
-SELECT c.day, COUNT(DISTINCT uid) FILTER (WHERE visited = c.day) AS dau,
-       COUNT(DISTINCT uid) AS two_day_users
-FROM calendar c LEFT JOIN daily d ON d.visited BETWEEN c.day - 1 AND c.day
-GROUP BY c.day ORDER BY c.day;`),
-        table("daily · one visit per user and date", "uid|visited", [
-          [1,"2025-05-01"],
-          [1,"2025-05-02"],
-          [2,"2025-05-02"]
-        ]),
-        table("Window join before counting", "day|uid|visited|Counts toward DAU?", [
-          ["2025-05-02",1,"2025-05-01",false],
-          ["2025-05-02",1,"2025-05-02",true],
-          ["2025-05-02",2,"2025-05-02",true],
-          ["2025-05-03",1,"2025-05-02",false],
-          ["2025-05-03",2,"2025-05-02",false]
-        ]),
-        table("Result", "day|dau|two_day_users", [
-          ["2025-05-02",2,2],
-          ["2025-05-03",0,2]
-        ]),
-        "May 1 and 2 have daily counts 1 and 2. Their union contains only users 1 and 2. May 3 has no new visits but both users remain in its lookback window.",
-        recap("Count each user once per reporting window", "Method|May 2|May 3", [
-          ["COUNT(DISTINCT uid) on the day",2,0],
-          ["COUNT(DISTINCT uid) over two days",2,2]
+        table("Result", "email_key|copies", [
+          ["a@x",2]
         ])
       )
     ),
-    lesson("cohort-age", "Cohort Age", [1024],
+    lesson("deduplication", "Keep the Latest Record", [1059], [123],
+      "Use ROW_NUMBER to keep one valid row per key and break timestamp ties.",
+      guide("Which version should survive for each business key?",
+        ["Clean keys and filter invalid candidates.","Number rows by recency within each key.","Keep the first row."],
+        "Filtering after ranking may discard the latest valid row."),
+      [
+        "To keep one complete record per business key, remove invalid candidates first. Then sort each key’s remaining rows from newest to oldest.",
+        table("Choose a single record", "Expression|Meaning", [
+          ["WHERE clean_key IS NOT NULL","Keep missing keys separate so unrelated records do not collapse into one group."],
+          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC) AS rn","Number rows per key. Prefer a known timestamp and use the larger unique ID for ties."],
+          ["WHERE rn = 1","In the outer query, keep the first row for each key."]
+        ])
+      ],
+      example("Retain the latest contact version by normalized email", "Keep the latest usable email per normalized key. Exclude blank and missing keys. The higher ID wins a time tie.",
+        table("contact_import", "row_id|email|ingested_at", [
+          [12," A@example.com ","10:00"],
+          [19,"a@example.com","10:00"],
+          [33,"b@example.com","11:00"],
+          [40,"  ","12:00"]
+        ]),
+        sql(`WITH normalized AS (
+    SELECT row_id, NULLIF(LOWER(TRIM(email)), '') AS email_key, ingested_at
+    FROM contact_import
+), ranked AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY email_key ORDER BY ingested_at DESC NULLS LAST, row_id DESC
+    ) AS rn
+    FROM normalized WHERE email_key IS NOT NULL
+)
+SELECT row_id, email_key FROM ranked WHERE rn = 1 ORDER BY email_key;`),
+        table("normalized · before removing missing keys", "row_id|email_key|ingested_at", [
+          [12,"a@example.com","10:00"],
+          [19,"a@example.com","10:00"],
+          [33,"b@example.com","11:00"],
+          [40,null,"12:00"]
+        ]),
+        table("Intermediate ranked rows", "row_id|email_key|ingested_at|rn", [
+          [12,"a@example.com","10:00",2],
+          [19,"a@example.com","10:00",1],
+          [33,"b@example.com","11:00",1]
+        ]),
+        table("Result", "row_id|email_key", [
+          [19,"a@example.com"],
+          [33,"b@example.com"]
+        ]),
+        "Rows 12 and 19 share a key and timestamp. The larger ID wins. Row 40 has no usable key and never enters the ranking."
+      )
+    ),
+    lesson("new-returning", "New vs. Returning Users", [1108], [183],
+      "Classify active users by their first recorded day.",
+      guide("Is this the first day a user appears?",
+        ["Deduplicate user and day.","Find each user’s first date over all history.","Count new and returning users separately by day."],
+        "Limiting the history too soon turns returning users into new ones."),
+      [
+        table("One user per day", "Expression|Meaning", [
+          ["SELECT DISTINCT uid, day","Remove repeat events within a day."],
+          ["MIN(day) OVER (PARTITION BY uid)","Find the first day across all history for each user."],
+          ["day = first_day","A user is new on the first day and returning on later days."]
+        ])
+      ],
+      example("Daily customer mix", "Count new and returning customers per purchase day. The input covers the full history.",
+        table("orders", "uid|day", [
+          [1,"2025-01-01"],
+          [1,"2025-01-02"],
+          [1,"2025-01-02"],
+          [2,"2025-01-02"]
+        ]),
+        sql(`WITH days AS (
+    SELECT DISTINCT uid, day FROM orders
+), tagged AS (
+    SELECT uid, day, MIN(day) OVER (PARTITION BY uid) AS first_day
+    FROM days
+)
+SELECT day,
+       SUM(CASE WHEN day = first_day THEN 1 ELSE 0 END) AS new_users,
+       SUM(CASE WHEN day > first_day THEN 1 ELSE 0 END) AS returning
+FROM tagged GROUP BY day ORDER BY day;`),
+        table("days", "uid|day", [
+          [1,"2025-01-01"],
+          [1,"2025-01-02"],
+          [2,"2025-01-02"]
+        ]),
+        table("tagged", "uid|day|first_day", [
+          [1,"2025-01-01","2025-01-01"],
+          [1,"2025-01-02","2025-01-01"],
+          [2,"2025-01-02","2025-01-02"]
+        ]),
+        table("Result", "day|new_users|returning", [
+          ["2025-01-01",1,0],
+          ["2025-01-02",1,1]
+        ])
+      )
+    ),
+    lesson("cohort-age", "Cohort Age", [1024], [151],
       "Align customers by time since signup, even across a year boundary.",
+      guide("How many calendar months separate signup and activity?",
+        ["Find the signup month.","Convert the year and month differences into a month offset.","Count each member once per offset."],
+        "Dividing elapsed days by 30 miscounts month boundaries."),
       [
         "A cohort groups people by a shared starting period. Month age counts the calendar month boundaries crossed from signup to activity. The signup month has age zero.",
         table("Assigning a cohort and an age", "Expression|Meaning", [
@@ -3480,8 +3938,11 @@ FROM ages GROUP BY cohort, age ORDER BY cohort, age;`),
         ])
       )
     ),
-    lesson("retention", "Cohort Retention", [102],
+    lesson("retention", "Cohort Retention", [102], [49,94,180],
       "Choose the population, return event, observation window, and counting unit.",
+      guide("Did each eligible user return on the target day?",
+        ["Exclude users whose observation window is incomplete.","Check for at least one return on the target day.","Aggregate the return flag by signup cohort."],
+        "Repeated activity must not increase the denominator."),
       [
         "Retention is the fraction of eligible people who return during a specified period. Subtract the signup date from the activity date to get the day offset. Signup is day zero. Let n be the number of days in the chosen horizon.",
         table("Three ways to define a return", "Expression|Meaning", [
@@ -3521,7 +3982,7 @@ FROM ages GROUP BY cohort, age ORDER BY cohort, age;`),
     ) AS returned_d7
     FROM eligible e
 )
-SELECT signup_day, COUNT(*) FILTER (WHERE returned_d7) AS returned,
+SELECT signup_day, SUM(CASE WHEN returned_d7 THEN 1 ELSE 0 END) AS returned,
        COUNT(*) AS eligible
 FROM flags GROUP BY signup_day ORDER BY signup_day;`),
         table("Eligibility test", "user_id|signup_day|signup_day + 7|Eligible?", [
@@ -3546,22 +4007,19 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
         "EXISTS counts a returning member once, even when several events match. The cutoff applies to the target date."
       )
     ),
-    lesson("funnel", "Conversion Funnels", [101],
-      "Use LATERAL to find each user’s next qualifying step in order.",
+    lesson("funnel", "Conversion Funnels", [101], [29,152,185],
+      "Track a sequence of events with CTEs, LEFT JOIN and MIN.",
+      guide("Must events occur in a specific order before a deadline?",
+        ["Find the first view per user.","LEFT JOIN valid later carts and keep the earliest.","Repeat for payment after the cart."],
+        "Taking an independent MIN for every event type can select an early payment."),
       [
         "A funnel counts how many users or sessions reach ordered steps. Pick one counting unit and a starting event. For each later step, search within that unit after the preceding step and before the deadline.",
         table("Earliest qualifying event per step", "Expression|Meaning", [
           ["MIN(event_time)","After restricting to a step, return its earliest qualifying time. No known time gives NULL."],
           ["event_time > previous_time AND event_time < deadline","Require a strict sequence and exclude the deadline itself."],
-          ["LEFT JOIN LATERAL (...) AS next_step ON TRUE","Let the next query read the previous time. Keep the current unit even if the next step has no match."]
+          ["LEFT JOIN ... ON ...","Keep each user even if the next step is missing. Put time and event conditions in ON."]
         ]),
         "Calculate the deadline from the step specified by the question. If a required time is NULL, a comparison with it is UNKNOWN.",
-        table("First qualifying event at each step", "Event|Time|Decision", [
-          ["View","09:00","Start the clock"],
-          ["Purchase","09:02","Too early"],
-          ["Cart","09:10","First valid cart"],
-          ["Purchase","09:20","Valid purchase"]
-        ]),
         table("Use a consistent counting unit", "Transition|Numerator|Denominator", [
           ["View to cart","Units reaching a valid cart","Units reaching a view"],
           ["Cart to payment","Units reaching a valid payment","Units reaching a valid cart"]
@@ -3571,6 +4029,7 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
       example("Measure conversion after each user’s first view", "Find a cart and purchase in order within one hour of the first view. Require strictly increasing timestamps.",
         table("events", "user_id|kind|event_at", [
           [1,"view","2025-06-01 09:00:00"],
+          [1,"purchase","2025-06-01 09:02:00"],
           [1,"cart","2025-06-01 09:10:00"],
           [1,"purchase","2025-06-01 09:30:00"],
           [2,"view","2025-06-01 09:05:00"],
@@ -3581,28 +4040,38 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
         ]),
         sql(`WITH first_view AS (
     SELECT user_id, MIN(event_at) AS viewed_at
-    FROM events WHERE kind = 'view' GROUP BY user_id
+    FROM events
+    WHERE kind = 'view'
+    GROUP BY user_id
+), carts AS (
+    SELECT v.user_id, v.viewed_at, MIN(e.event_at) AS cart_at
+    FROM first_view v
+    LEFT JOIN events e
+      ON e.user_id = v.user_id AND e.kind = 'cart'
+     AND e.event_at > v.viewed_at
+     AND e.event_at < v.viewed_at + INTERVAL '1 hour'
+    GROUP BY v.user_id, v.viewed_at
 )
-SELECT v.user_id, v.viewed_at, c.cart_at, p.paid_at
-FROM first_view v
-LEFT JOIN LATERAL (
-    SELECT MIN(event_at) AS cart_at FROM events
-    WHERE user_id = v.user_id AND kind = 'cart'
-      AND event_at > v.viewed_at AND event_at < v.viewed_at + INTERVAL '1 hour'
-) c ON TRUE
-LEFT JOIN LATERAL (
-    SELECT MIN(event_at) AS paid_at FROM events
-    WHERE user_id = v.user_id AND kind = 'purchase'
-      AND event_at > c.cart_at AND event_at < v.viewed_at + INTERVAL '1 hour'
-) p ON TRUE
-ORDER BY v.user_id;`),
+SELECT c.user_id, c.viewed_at, c.cart_at, MIN(e.event_at) AS paid_at
+FROM carts c
+LEFT JOIN events e
+  ON e.user_id = c.user_id AND e.kind = 'purchase'
+ AND e.event_at > c.cart_at
+ AND e.event_at < c.viewed_at + INTERVAL '1 hour'
+GROUP BY c.user_id, c.viewed_at, c.cart_at
+ORDER BY c.user_id;`),
         table("first_view", "user_id|viewed_at", [
           [1,"2025-06-01 09:00:00"],
           [2,"2025-06-01 09:05:00"],
           [3,"2025-06-01 09:08:00"]
         ]),
+        table("carts · first qualifying cart per user", "user_id|viewed_at|cart_at", [
+          [1,"2025-06-01 09:00:00","2025-06-01 09:10:00"],
+          [2,"2025-06-01 09:05:00","2025-06-01 09:20:00"],
+          [3,"2025-06-01 09:08:00",null]
+        ]),
         table("After the cart lookup · check purchases against the original deadline", "user_id|cart_at|Exclusive cutoff|Purchase test", [
-          [1,"2025-06-01 09:10","2025-06-01 10:00","Inside window"],
+          [1,"2025-06-01 09:10","2025-06-01 10:00","09:02 is too early. Keep 09:30."],
           [2,"2025-06-01 09:20","2025-06-01 10:05","Exactly at cutoff"],
           [3,null,"2025-06-01 10:08","No qualifying cart"]
         ]),
@@ -3617,13 +4086,16 @@ ORDER BY v.user_id;`),
         "User 2 purchases exactly at the excluded upper bound. User 3 purchases before viewing and has no cart."
       )
     ),
-    lesson("business-metrics", "Cancellation Rates", [118],
+    lesson("business-metrics", "Cancellation Rates", [118], [29,71,92,138,148,151,161],
       "Count each eligible order once, even when it has several cancellation events.",
+      guide("Can several cancellation records refer to one order?",
+        ["Make one cancellation flag per order.","Count flagged orders and eligible orders by market.","Divide safely, preserving empty markets."],
+        "Counting joined events can give a single order several votes."),
       [
         "Metric grain defines what counts as one observation. A rate divides the number of qualifying units by the number of eligible units. Use the same unit in both counts.",
         table("Choosing counts for a rate", "Expression|Meaning", [
           ["EXISTS (SELECT ...)","Produce a single true or false flag for each outer row, even with repeated matches."],
-          ["COUNT(unit_id) FILTER (WHERE qualifies)","Count qualifying units when each unit has one row and a required ID."],
+          ["COUNT(CASE WHEN qualifies THEN unit_id END)","Count qualifying units when each unit has one row and a required ID."],
           ["COUNT(DISTINCT unit_id)","Count known units once if a join repeats them. Apply the same deduplication rule to the numerator."],
           ["NULLIF(denominator, 0)","Return NULL for a zero denominator. Cast the numerator to numeric before division."]
         ]),
@@ -3680,7 +4152,7 @@ FROM orders o ORDER BY o.order_id;`),
           [21,"B",false]
         ]),
         sql(`SELECT m.market_id,
-       1.0 * COUNT(o.order_id) FILTER (WHERE o.is_cancelled)
+       1.0 * COUNT(CASE WHEN o.is_cancelled THEN o.order_id END)
            / NULLIF(COUNT(o.order_id), 0) AS cancellation_rate
 FROM markets m LEFT JOIN order_flags o USING (market_id)
 GROUP BY m.market_id
@@ -3697,92 +4169,12 @@ ORDER BY m.market_id;`),
         ]),
         "Market A contributes one cancelled order to the numerator, even though the source contains three cancellation events. Market C stays in the result with an undefined rate."
       )
-    )
-  ]),
-  chapter("engineering", "Data Quality & Reconciliation", "Find duplicate keys, keep one valid record and compare snapshots.", [
-    lesson("quality", "Find Duplicate Keys", [105],
-      "Normalize business keys and use HAVING to find repeated values.",
-      [
-        "A business key identifies one entity across imports. Normalize the key before counting how many rows share it.",
-        table("Find repeated keys", "Expression|Meaning", [
-          ["NULLIF(LOWER(TRIM(raw_key)), '') AS clean_key","Trim a case-insensitive key, convert it to lowercase and treat blank text as NULL."],
-          ["WHERE clean_key IS NOT NULL","In the next query, exclude unknown keys so unrelated records do not form a group."],
-          ["GROUP BY clean_key HAVING COUNT(*) > 1","Return one row for each repeated key."]
-        ])
-      ],
-      example("Count collisions before removing duplicates", "Which normalized contacts appear more than once?",
-        table("contacts", "id|email", [
-          [1," A@x "],
-          [2,"a@x"],
-          [3," "],
-          [4,"b@x"]
-        ]),
-        sql(`SELECT LOWER(TRIM(email)) AS email_key, COUNT(*) AS copies
-FROM contacts WHERE TRIM(email) <> ''
-GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1
-ORDER BY email_key;`),
-        table("Normalize before grouping", "id|LOWER(TRIM(email))|Keep?", [
-          [1,"a@x",true],
-          [2,"a@x",true],
-          [3,"''",false],
-          [4,"b@x",true]
-        ]),
-        table("Group counts before HAVING", "email_key|copies", [
-          ["a@x",2],
-          ["b@x",1]
-        ]),
-        table("Result", "email_key|copies", [
-          ["a@x",2]
-        ])
-      )
     ),
-    lesson("deduplication", "Keep the Latest Record", [1059],
-      "Use ROW_NUMBER to keep one valid row per key and break timestamp ties.",
-      [
-        "To keep one complete record per business key, remove invalid candidates first. Then sort each key’s remaining rows from newest to oldest.",
-        table("Choose a single record", "Expression|Meaning", [
-          ["WHERE clean_key IS NOT NULL","Keep missing keys separate so unrelated records do not collapse into one group."],
-          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC) AS rn","Number rows per key. Prefer a known timestamp and use the larger unique ID for ties."],
-          ["WHERE rn = 1","In the outer query, keep the first row for each key."]
-        ])
-      ],
-      example("Retain the latest contact version by normalized email", "Keep the latest usable email per normalized key. Exclude blank and missing keys. The higher ID wins a time tie.",
-        table("contact_import", "row_id|email|ingested_at", [
-          [12," A@example.com ","10:00"],
-          [19,"a@example.com","10:00"],
-          [33,"b@example.com","11:00"],
-          [40,"  ","12:00"]
-        ]),
-        sql(`WITH normalized AS (
-    SELECT row_id, NULLIF(LOWER(TRIM(email)), '') AS email_key, ingested_at
-    FROM contact_import
-), ranked AS (
-    SELECT *, ROW_NUMBER() OVER (
-        PARTITION BY email_key ORDER BY ingested_at DESC NULLS LAST, row_id DESC
-    ) AS rn
-    FROM normalized WHERE email_key IS NOT NULL
-)
-SELECT row_id, email_key FROM ranked WHERE rn = 1 ORDER BY email_key;`),
-        table("normalized · before removing missing keys", "row_id|email_key|ingested_at", [
-          [12,"a@example.com","10:00"],
-          [19,"a@example.com","10:00"],
-          [33,"b@example.com","11:00"],
-          [40,null,"12:00"]
-        ]),
-        table("Intermediate ranked rows", "row_id|email_key|ingested_at|rn", [
-          [12,"a@example.com","10:00",2],
-          [19,"a@example.com","10:00",1],
-          [33,"b@example.com","11:00",1]
-        ]),
-        table("Result", "row_id|email_key", [
-          [19,"a@example.com"],
-          [33,"b@example.com"]
-        ]),
-        "Rows 12 and 19 share a key and timestamp. The larger ID wins. Row 40 has no usable key and never enters the ranking."
-      )
-    ),
-    lesson("change-detection", "Snapshot Differences", [1026],
+    lesson("change-detection", "Snapshot Differences", [1026], [115,159,179],
       "Identify inserts, updates and deletes without missing NULL transitions.",
+      guide("Which keys were inserted, updated or deleted?",
+        ["FULL JOIN complete snapshots on the business key.","Classify missing sides first.","Compare attributes and drop unchanged rows."],
+        "An absent key in a partial feed does not establish a deletion."),
       [
         "A snapshot records the state of the data at one point in time. Compare two complete snapshots using a unique, non-NULL key on each side. A missing row and a missing attribute have different meanings.",
         table("Classify the keys before comparing values", "Expression|Meaning", [
@@ -3840,69 +4232,10 @@ ORDER BY id;`),
   ])
 ];
 
-const related = {
-  "select": [9,68,165],
-  "distinct": [99,145,147,155,162,170,174,178,183,185],
-  "predicates": [48,165,174],
-  "nulls": [48,146,174,179],
-  "case": [36,37,83,183],
-  "arithmetic": [36,37,74,83,84,148,171],
-  "expressions": [83,184],
-  "cleanup": [13,146],
-  "dates": [6,10,15,38,60,74,145,164,180],
-  "periods": [6,10,15,151],
-  "join-types": [9,20,34,47,69,72,73,75,77,81,144,147,156,159,160],
-  "join-filter": [29,44,69,75,81,137,138,164,177,182,184,185],
-  "self-join": [34,47,77,90,140,144,160,185],
-  "intervals": [58,60,156,161,177],
-  "overlapping-intervals": [90,124],
-  "cross-join": [58],
-  "full-join": [115,179],
-  "groups": [6,8,9,17,20,22,31,40,45,66,68,70,75,99,136,139,144,145,146,170,176],
-  "count": [8,29,75,99,145,160,174],
-  "sum": [10,20,72,84,150,153,156,168,182,184],
-  "min": [6,17,24,70,74,76,79,150,180,183],
-  "time-buckets": [10,38,60,94,151],
-  "having": [8,22,66,70,75,76,145,147,166,170],
-  "count-join": [29,58,60,69,75,136,138,164,180,182,185],
-  "with-basics": [22,70,150,176],
-  "two-stage": [8,22,139,161,170,176],
-  "ratios": [13,25,29,47,48,71,74,83,84,136,148,151,180,183],
-  "pivot": [13,25,36],
-  "weighted": [148],
-  "join-fanout": [44,69,71,115,140,153,184],
-  "group-max": [24,40,45,79,167,175,177],
-  "exists": [29,44,49,70,81,138,141,152,153,165,178],
-  "division": [147],
-  "sets": [31,49,77,115],
-  "top-n": [24,33,38,40,141,171,175,178,181],
-  "window-basics": [150,168,175],
-  "first-latest": [36,39,42,79,123,137,139,141,149,163,167,177,183],
-  "lag": [37,42,59,60,63,89,94,143,155,158,162,181],
-  "frames": [107,154,163,181,182],
-  "running-total": [163,181],
-  "moving-average": [154,182],
-  "window-share": [39,168],
-  "cte": [20,34,37,38,66,68,76,143,152,181,184],
-  "streaks": [54,155],
-  "sessions": [162,181],
-  "fill": [149],
-  "growth": [60,89],
-  "active": [49,94,170],
-  "cohort-age": [151],
-  "retention": [49,94,180],
-  "funnel": [29,152,185],
-  "business-metrics": [29,71,92,138,148,151,161],
-  "quality": [8,63,115,146,166,179],
-  "deduplication": [123],
-  "change-detection": [115,159,179]
-};
-
 export const topics = chapters.flatMap(({ id, parts }, chapterIndex) =>
   parts.map((part, index) => ({
     ...part,
     chapterId: id,
-    number: (chapterIndex + 1) + '.' + (index + 1),
-    practice: related[part.id] ?? []
+    number: (chapterIndex + 1) + '.' + (index + 1)
   }))
 );

@@ -621,3 +621,65 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   .split-handle:is(:hover,.dragging,:focus-visible)::after {transform:scaleX(1.25)}
   :is(.topic-card,.exercise-list a,.cta,.actions button:enabled,#mark-lesson,#maximize):active {transform:translateY(1px)}
 }
+
+/* Learning tracks share the same completion rules and exercise history. */
+[data-track="knowledge"] {--track:#82caff}
+[data-track="patterns"] {--track:#c7a4ff}
+.track-picker {
+  display:flex;gap:.24rem;flex-wrap:wrap;padding:.28rem;width:fit-content;
+  border:1px solid #48607d;border-radius:.85rem;background:#0a121f;
+}
+.track-picker a {
+  display:flex;align-items:center;gap:.55rem;padding:.5rem .88rem;border-radius:.58rem;
+  font-size:.96rem;font-weight:600;text-decoration:none;color:var(--track,var(--cyan));
+}
+.track-picker a:hover {background:#20304a}
+.track-picker a[aria-current] {background:var(--track,var(--cyan));color:#071323}
+.learning .track-picker a span {
+  font-size:.83em;color:inherit;font-weight:600;font-variant-numeric:tabular-nums;
+  border-radius:.3rem;background:color-mix(in srgb,currentColor 11%,transparent);padding:0 .34rem;
+}
+.path-meters,.learning .chapter-progress {display:grid;gap:.4rem;width:100%;align-items:center}
+.overview .page-heading .path-meters {margin-top:1.1rem;width:min(100%,33rem)}
+.track-meter {
+  color:var(--track);display:grid;align-items:center;gap:.85rem;
+  grid-template-columns:6.2rem minmax(2rem,1fr) 4rem;font-size:.94rem;font-weight:570;
+}
+.track-meter span:last-child {text-align:right;color:#e6f0ff;font-variant-numeric:tabular-nums}
+.track-meter progress {width:100%;height:.37rem;accent-color:var(--track)}
+.track-meter progress::-webkit-progress-value {background:var(--track)}
+.track-meter progress::-moz-progress-bar {background:var(--track)}
+.track-meter.finished {--track:var(--green)}
+.track-section {margin-top:2rem}
+.group-meter {margin-bottom:1.05rem}
+.group-meter .track-meter {display:flex;font-size:1.25rem;font-weight:650}
+.group-meter .track-meter span:last-child {font-size:1rem}
+.group-meter progress {flex:1;max-width:9rem}
+.track-section .topic-card:not(.completed) {border-left:3px solid var(--track)}
+.track-section .topic-card:not(.completed):hover {border-color:var(--track)}
+.track-label {display:inline-block;padding:.22rem .65rem;border-radius:.45rem;color:var(--track);
+  font-weight:640;font-size:.91rem;background:color-mix(in srgb,var(--track) 13%,#101927)}
+.reading .lesson-id {color:var(--track)}
+.lesson .guide {padding:1.2em 1.45em;background:#181a30;border:1px solid #8172af;border-left:4px solid var(--track);border-radius:.85em;margin:1.35em 0 1.85em}
+.lesson .guide h2 {color:var(--track);font-size:1.04em;margin:0 0 .45em}
+.lesson .guide h2::before {display:none}
+.lesson .guide p {font-weight:600;color:#fff;margin-bottom:.5em}
+.guide ol {padding-left:1.4em;margin:.5em 0 0}
+.guide li {padding-left:.3em;color:#f0efff;margin-top:.22em}
+.guide li::marker {color:var(--track);font-weight:650}
+.pitfall {display:grid;gap:.24em;padding:.9em 1.25em;background:#251f18;border:1px solid #a48047;border-radius:.75em;margin:1.35em 0}
+.pitfall strong {color:#ffd38b}
+.template-row {display:flex;align-items:center;justify-content:space-between;gap:1em;color:var(--track);font-size:.88em;margin-top:1.3em}
+.template-row button {font:inherit;font-size:.92em;color:#f4f7ff;background:#17243a;border:1px solid #778aaa;border-radius:.45em;padding:.25em .7em;cursor:pointer}
+.template-row button:hover {border-color:var(--track)}
+.lesson .template-row + pre {margin-top:.5em}
+@media(max-width:42rem) {
+  .track-picker {gap:.12rem;padding:.19rem}
+  .track-picker a {font-size:.85rem;padding:.5rem .55rem;gap:.32rem}
+  .learning .track-picker a span {padding:0 .2rem}
+  .track-meter {gap:.5rem;grid-template-columns:5.9rem minmax(1rem,1fr) 3.35rem;font-size:.87rem}
+  .lesson .guide {padding:.95em 1em}
+}
+@media(max-width:24rem) {
+  .track-picker a {font-size:.8rem;padding:.5rem .42rem}
+}
