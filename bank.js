@@ -21,7 +21,8 @@ const important = new Set([
   54, 60, 63, 107, 155, 162, 163, // streaks, time windows and thresholds
   115, 123, 124, 156, 177, // reconciliation, deduplication and as-of joins
   138, 151, 152, 153, 161, // missing activity, cohorts and funnels
-  178, 179, 180, 181, 184, 185 // ties, audits, retention, sessions, fanout and ordered steps
+  178, 179, 180, 181, 184, 185, // ties, audits, retention, sessions, fanout and ordered steps
+  187, 188, 189, 190 // counterparties, losing runs, merged intervals and peak exposure
 ]);
 
 export function practiceLabel(exercise) {
@@ -29,7 +30,7 @@ export function practiceLabel(exercise) {
 }
 
 export function loadInterviews() {
-  return readBank('./interview-exercises.json?v=2');
+  return readBank('./interview-exercises.json?v=3');
 }
 
 // Keep older links, drafts and in-progress rounds accessible. Exclude
@@ -50,7 +51,7 @@ export async function practiceBank(topics) {
 
 // Only for the Learn directory. Never add these to the Practice or Mock pools.
 export function loadDrills() {
-  return readBank('./learn-exercises.json?v=8');
+  return readBank('./learn-exercises.json?v=9');
 }
 
 export function exerciseUrl(id, params = {}) {

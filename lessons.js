@@ -1262,7 +1262,7 @@ ORDER BY id;`),
       )
     )
   ]),
-  chapter("aggregation", "Aggregation & CTEs", "Group rows, find duplicate keys and calculate rates with CTEs.", [
+  chapter("aggregation", "Aggregation & CTEs", "Group rows, find duplicates, calculate rates and pair start and end events.", [
     lesson("groups", "GROUP BY", [1036], [6,8,9,17,20,22,31,40,45,66,68,70,75,99,136,139,144,145,146,170,176],
       "Decide what one row represents before calculating any totals.",
       null,
@@ -2143,9 +2143,66 @@ ORDER BY o.order_id;`),
           ["SUM before JOIN",1,3,100]
         ])
       )
+    ),
+    lesson("event-pairing", "Start & End Event Pairing", [1113], [186],
+      "Match the start and end of each attempt before calculating elapsed time.",
+      guide("Do two rows describe the start and end of the same attempt?",
+        ["Identify one attempt, including its owner if IDs repeat.","Put both times on one row and drop incomplete pairs.","Subtract the times before averaging across attempts."],
+        "Pairing only by machine can match a start to another job’s finish. Include every column that identifies one attempt."),
+      [
+        table("Two ways to pair events", "Expression|Meaning", [
+          ["MAX(CASE WHEN kind = 'start' THEN minute END)","Pick the start minute within each attempt. Repeat for the end."],
+          ["JOIN events e ON s.machine = e.machine AND s.job = e.job","Match each start row to its end using both key columns. Restrict each side to its event type."],
+          ["end_min - start_min","Compute one duration per complete pair."],
+          ["AVG(end_min - start_min)","Give each completed attempt equal weight."]
+        ]),
+        "Both approaches assume at most one start and one end per attempt. If a job can retry, include the attempt number in the key."
+      ],
+      example("Average processing time per machine", "Events use minutes from midnight on one day. Job IDs can repeat across machines. Average only completed jobs and omit machines with no completed jobs.",
+        table("events", "machine|job|kind|minute", [
+          ["A",1,"start",2],["A",2,"start",3],["A",1,"end",8],["A",2,"end",13],
+          ["B",1,"start",4],["B",1,"end",9],["B",2,"start",12]
+        ]),
+        sql(`WITH paired AS (
+    SELECT machine, job,
+           MAX(CASE WHEN kind = 'start' THEN minute END) AS start_min,
+           MAX(CASE WHEN kind = 'end' THEN minute END) AS end_min
+    FROM events
+    GROUP BY machine, job
+)
+SELECT machine, AVG(end_min - start_min) AS avg_minutes
+FROM paired
+WHERE start_min IS NOT NULL AND end_min IS NOT NULL
+GROUP BY machine
+ORDER BY machine;`),
+        table("paired", "machine|job|start_min|end_min", [
+          ["A",1,2,8],["A",2,3,13],["B",1,4,9],["B",2,12,null]
+        ]),
+        table("Completed jobs", "machine|job|Minutes", [
+          ["A",1,6],["A",2,10],["B",1,5]
+        ]),
+        table("Result", "machine|avg_minutes", [["A",8],["B",5]]),
+        "A’s jobs overlap in time. Pairing on machine and job keeps them separate, giving (6 + 10) / 2 = 8. B’s unfinished job contributes no duration."
+      ),
+      example("Pair the same jobs with a self join", "Return each complete job and its duration using the same event log.",
+        table("events", "machine|job|kind|minute", [
+          ["A",1,"start",2],["A",2,"start",3],["A",1,"end",8],["A",2,"end",13],
+          ["B",1,"start",4],["B",1,"end",9],["B",2,"start",12]
+        ]),
+        sql(`SELECT s.machine, s.job, e.minute - s.minute AS duration
+FROM events s
+JOIN events e ON e.machine = s.machine AND e.job = s.job
+WHERE s.kind = 'start' AND e.kind = 'end'
+ORDER BY s.machine, s.job;`),
+        table("Matched start and end events", "machine|job|s.minute|e.minute", [
+          ["A",1,2,8],["A",2,3,13],["B",1,4,9]
+        ]),
+        table("Result", "machine|job|duration", [["A",1,6],["A",2,10],["B",1,5]]),
+        "The inner join has no end row for B’s job 2. Matching on job alone would also pair A’s start with B’s end for job 1."
+      )
     )
   ]),
-  chapter("subqueries", "Subqueries & Sets", "Test membership, combine lists and find groups that meet every requirement.", [
+  chapter("subqueries", "Subqueries & Sets", "Test membership, match requirements and combine both sides of a relationship.", [
     lesson("exists", "EXISTS & NOT EXISTS", [1032], [29,44,49,70,81,138,141,152,153,165,178],
       "Check whether at least one matching row exists.",
       null,
@@ -2575,6 +2632,44 @@ ORDER BY b.id;`),
         ]),
         "If an empty checklist should qualify every build, start from builds and use double NOT EXISTS."
       )
+    ),
+    lesson("bidirectional", "Bidirectional Relationships", [1114], [187],
+      "Turn both ends of a transfer or connection into rows and aggregate by participant.",
+      guide("Can the same person or account appear on either side of a row?",
+        ["Project one row for each endpoint using the same column names.","Use UNION ALL to preserve repeated events.","Group by participant. Sum signed amounts or count distinct partners."],
+        "UNION can silently remove two legitimate transfers with identical amounts. Deduplicate only when the question asks for unique relationships."),
+      [
+        table("Choose the unit to count", "Expression|Meaning", [
+          ["-amount AS delta","For a sender, record money leaving the account."],
+          ["amount AS delta","For a receiver, record money entering the account."],
+          ["SUM(delta)","Combine both sides into one net change per account."],
+          ["COUNT(DISTINCT partner)","For undirected connections, count each other person once across both directions."]
+        ]),
+        "For a network, project each pair twice with the endpoints swapped. Exclude self-links if a person cannot be their own partner."
+      ],
+      example("Net cash flow by account", "Every row is a separate settled transfer. Return inflows minus outflows for every account appearing on either side.",
+        table("transfers", "sender|receiver|amount", [
+          ["A","B",50],["A","B",50],["B","C",30],["C","A",10],["C","D",5]
+        ]),
+        sql(`WITH movements AS (
+    SELECT sender AS account, -amount AS delta FROM transfers
+    UNION ALL
+    SELECT receiver AS account, amount AS delta FROM transfers
+)
+SELECT account, SUM(delta) AS net_flow
+FROM movements
+GROUP BY account
+ORDER BY account;`),
+        table("movements · both sides of all five transfers", "account|delta", [
+          ["A",-50],["A",-50],["B",-30],["C",-10],["C",-5],
+          ["B",50],["B",50],["C",30],["A",10],["D",5]
+        ]),
+        table("Group the signed amounts", "account|Calculation", [
+          ["A","−50 − 50 + 10"],["B","−30 + 50 + 50"],["C","−10 − 5 + 30"],["D","+5"]
+        ]),
+        table("Result", "account|net_flow", [["A",-90],["B",70],["C",15],["D",5]]),
+        "Both payments of 50 count. D appears only as a receiver. The four net changes sum to zero because every transfer has two equal and opposite entries."
+      )
     )
   ]),
   chapter("windows", "Window Functions", "Rank rows, keep the latest version per key and calculate running totals, moving sums and averages.", [
@@ -2678,7 +2773,7 @@ ORDER BY department_id, salary DESC, employee_id;`),
         "Employee 13 is third in the ordering, so row_no is 3. Two employees earn more, so place is 1 + 2 = 3. They both earn 120, so only one distinct salary is higher and band is 1 + 1 = 2. Employee 14 shares both ranks but gets row_no 4."
       )
     ),
-    lesson("window-basics", "Window Aggregates", [1051,1110,1043,87], [150,168,175],
+    lesson("window-basics", "Window Aggregates", [1051,1110,1043,87], [150,168,175,192],
       "Compare full totals and averages with running SUM and AVG as each row arrives.",
       null,
       [
@@ -3084,7 +3179,7 @@ ORDER BY department_id, place, employee_id;`),
         ])
       )
     ),
-    lesson("nth", "Nth Highest Value & Nth Row", [1106,23], [24,42,175,178],
+    lesson("nth", "Nth Highest Value & Nth Row", [1106,23], [24,42,175,178,191],
       "Distinguish the Nth distinct amount from the Nth ordered record.",
       guide("Is N counting rows or distinct values?",
         ["Use ROW_NUMBER for rows or DENSE_RANK for values.","Compute the position per group.","Keep exactly position N."],
@@ -3539,7 +3634,7 @@ ORDER BY track_id, rn;`),
       )
     )
   ]),
-  chapter("sequences", "Sequences & Time Series", "Find streaks, split sessions, compare periods and count active users.", [
+  chapter("sequences", "Sequences & Time Series", "Find streaks, split sessions, compare periods, merge intervals and measure peak activity.", [
     lesson("streaks", "Date Streaks · Gaps & Islands", [41,55], [54,155],
       "Find consecutive days or weeks with ROW_NUMBER and the gaps and islands pattern.",
       guide("Which dates form uninterrupted runs?",
@@ -4047,6 +4142,152 @@ FROM runs ORDER BY device, seq;`),
           [2,1,0,null]
         ]),
         "At sequence 4 the group changes to 2, so 4 displaces 9. Device 2 starts its own group 0. No value crosses the device boundary."
+      )
+    ),
+    lesson("consecutive-values", "Consecutive Values", [1115], [188],
+      "Group adjacent equal values into runs, even when sequence numbers have gaps.",
+      guide("Does a different value break a streak even when the next event comes immediately?",
+        ["Order the full history within each entity.","Flag the first row and each change of value.","Accumulate the flags into run IDs, then count rows within each run."],
+        "Filtering for failures before finding the boundaries erases the successes that separate failure runs."),
+      [
+        table("Build a run ID", "Expression|Meaning", [
+          ["LAG(status) OVER (PARTITION BY account ORDER BY seq)","Read the previous event in this account. Sequence numbers need only be unique within the account."],
+          ["CASE WHEN status = prev THEN 0 ELSE 1 END","For non-NULL statuses, mark a new run on the first row or after a change."],
+          ["SUM(is_start) OVER (PARTITION BY account ORDER BY seq ROWS UNBOUNDED PRECEDING)","Increase the run ID at each boundary."],
+          ["GROUP BY account, run_id","Count each contiguous block separately."]
+        ]),
+        "Here consecutive means adjacent in event order. A date streak instead requires consecutive calendar dates. For a fixed test of three in a row, you can also compare the current value with LAG at offsets 1 and 2."
+      ],
+      example("Three or more declines in a row", "Return the first and last sequence numbers and length of each run of at least three declined payments. A payment is either declined or paid.",
+        table("payments", "account|seq|status", [
+          ["A",1,"declined"],["A",2,"declined"],["A",3,"paid"],["A",4,"declined"],["A",6,"declined"],["A",7,"declined"],
+          ["B",1,"declined"],["B",2,"paid"],["B",3,"declined"]
+        ]),
+        sql(`WITH previous AS (
+    SELECT account, seq, status,
+           LAG(status) OVER (PARTITION BY account ORDER BY seq) AS prev
+    FROM payments
+), runs AS (
+    SELECT account, seq, status,
+           SUM(CASE WHEN status = prev THEN 0 ELSE 1 END) OVER (
+               PARTITION BY account ORDER BY seq ROWS UNBOUNDED PRECEDING
+           ) AS run_id
+    FROM previous
+)
+SELECT account, MIN(seq) AS first_seq, MAX(seq) AS last_seq, COUNT(*) AS declines
+FROM runs
+WHERE status = 'declined'
+GROUP BY account, run_id
+HAVING COUNT(*) >= 3
+ORDER BY account, first_seq;`),
+        table("Previous value, boundary flag and running ID", "account|seq|status|prev|Flag|run_id", [
+          ["A",1,"declined",null,1,1],["A",2,"declined","declined",0,1],["A",3,"paid","declined",1,2],
+          ["A",4,"declined","paid",1,3],["A",6,"declined","declined",0,3],["A",7,"declined","declined",0,3],
+          ["B",1,"declined",null,1,1],["B",2,"paid","declined",1,2],["B",3,"declined","paid",1,3]
+        ]),
+        table("Declined runs before HAVING", "account|run_id|first_seq|last_seq|declines", [
+          ["A",1,1,2,2],["A",3,4,7,3],["B",1,1,1,1],["B",3,3,3,1]
+        ]),
+        table("Result", "account|first_seq|last_seq|declines", [["A",4,7,3]]),
+        "A’s paid event at 3 breaks the first run. Sequence numbers 4, 6 and 7 are consecutive observations, so COUNT(*) gives 3 even though 7 − 4 + 1 gives 4."
+      )
+    ),
+    lesson("merge-intervals", "Merge Overlapping Intervals", [1116], [189],
+      "Combine overlapping or touching ranges, including intervals nested inside longer ones.",
+      guide("Do you need one continuous period of coverage for each group of connected intervals?",
+        ["Sort each entity’s intervals by start, then by a unique ID.","Compare each start with the furthest end among all earlier rows.","Number the blocks with a running sum. Take the earliest start and latest end per block."],
+        "LAG(end_at) sees only the previous interval. A longer, earlier interval can still cover the current start."),
+      [
+        table("Decide where coverage breaks", "Expression|Meaning", [
+          ["ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING","Consider all earlier rows. Exclude the current interval."],
+          ["MAX(end_at) OVER (...)","Find the furthest end reached so far in that frame. The first row has no prior end."],
+          ["prior_end IS NULL OR start_at > prior_end","Start a new block after a gap. This rule merges touching intervals."],
+          ["prior_end IS NULL OR start_at >= prior_end","For half-open intervals, use this rule if touching periods must stay separate."]
+        ]),
+        "Assume each interval has a known start and end, with start strictly before end. A pairwise overlap join reports conflicts. Merging gives the periods covered at least once."
+      ],
+      example("Combine periods of coverage", "For each policy, merge intervals that overlap or meet exactly. The endpoints are minutes from midnight. Each period includes its start and excludes its end.",
+        table("coverage", "policy|id|start_at|end_at", [
+          ["A",1,1,10],["A",2,3,5],["A",3,8,15],["A",4,20,25],["B",5,4,8],["B",6,8,12]
+        ]),
+        sql(`WITH prior AS (
+    SELECT policy, id, start_at, end_at,
+           MAX(end_at) OVER (
+               PARTITION BY policy ORDER BY start_at, id
+               ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+           ) AS prior_end
+    FROM coverage
+), blocks AS (
+    SELECT policy, start_at, end_at,
+           SUM(CASE WHEN prior_end IS NULL OR start_at > prior_end
+                    THEN 1 ELSE 0 END) OVER (
+               PARTITION BY policy ORDER BY start_at, id ROWS UNBOUNDED PRECEDING
+           ) AS block_id
+    FROM prior
+)
+SELECT policy, MIN(start_at) AS starts, MAX(end_at) AS ends
+FROM blocks
+GROUP BY policy, block_id
+ORDER BY policy, starts;`),
+        table("prior · compare the previous end with the furthest end", "policy|id|start_at|end_at|LAG(end_at)|prior_end", [
+          ["A",1,1,10,null,null],["A",2,3,5,10,10],["A",3,8,15,5,10],["A",4,20,25,15,15],
+          ["B",5,4,8,null,null],["B",6,8,12,8,8]
+        ]),
+        table("blocks · add the boundary flags", "policy|start_at|end_at|New block?|block_id", [
+          ["A",1,10,1,1],["A",3,5,0,1],["A",8,15,0,1],["A",20,25,1,2],["B",4,8,1,1],["B",8,12,0,1]
+        ]),
+        table("Result", "policy|starts|ends", [["A",1,15],["A",20,25],["B",4,12]]),
+        "A’s third period starts at 8. The previous period ended at 5, but the first lasts until 10, so coverage continues. B’s periods meet at 8 and merge under the stated rule."
+      )
+    ),
+    lesson("peak-concurrency", "Peak Concurrent Events", [1117], [190],
+      "Turn starts and ends into signed changes to find the busiest instant.",
+      guide("How many events were active at the same time, and when did that count peak?",
+        ["Emit +1 at each start and −1 at each end with UNION ALL.","Sum changes at the same time within each group.","Accumulate the changes in time order and take the maximum."],
+        "When one event ends as another starts, processing starts first can invent a peak. For half-open intervals, combine all changes at the same instant before accumulating."),
+      [
+        table("Count active intervals", "Expression|Meaning", [
+          ["start_at <= t AND t < end_at","An interval is active at its start and inactive at its end."],
+          ["UNION ALL","Preserve every start and end, including simultaneous events."],
+          ["SUM(delta)","Group by entity and time to get the net change."],
+          ["SUM(net) OVER (PARTITION BY entity ORDER BY t ROWS UNBOUNDED PRECEDING)","Active count after the changes at t. It stays constant until the next change."],
+          ["MAX(active)","Find the peak across the timeline in an outer query."]
+        ]),
+        "For a weighted peak, use the amount at the start and its negative at the end. This counts the total amount active at once."
+      ],
+      example("Peak active sessions by server", "Count sessions active at the same time on each server. Times are minutes from midnight. A session ending at minute 8 is already inactive at 8.",
+        table("sessions", "server_id|session_id|start_at|end_at", [
+          ["A",1,1,8],["A",2,3,6],["A",3,6,9],["B",4,2,5],["B",5,2,5],["B",6,4,6]
+        ]),
+        sql(`WITH events AS (
+    SELECT server_id, start_at AS t, 1 AS delta FROM sessions
+    UNION ALL
+    SELECT server_id, end_at AS t, -1 AS delta FROM sessions
+), changes AS (
+    SELECT server_id, t, SUM(delta) AS net
+    FROM events
+    GROUP BY server_id, t
+), timeline AS (
+    SELECT server_id, t,
+           SUM(net) OVER (
+               PARTITION BY server_id ORDER BY t ROWS UNBOUNDED PRECEDING
+           ) AS active
+    FROM changes
+)
+SELECT server_id, MAX(active) AS peak
+FROM timeline
+GROUP BY server_id
+ORDER BY server_id;`),
+        table("events · sorted here by server and time", "server_id|t|delta", [
+          ["A",1,1],["A",3,1],["A",6,-1],["A",6,1],["A",8,-1],["A",9,-1],
+          ["B",2,1],["B",2,1],["B",4,1],["B",5,-1],["B",5,-1],["B",6,-1]
+        ]),
+        table("changes and timeline", "server_id|t|net|active", [
+          ["A",1,1,1],["A",3,1,2],["A",6,0,2],["A",8,-1,1],["A",9,-1,0],
+          ["B",2,2,2],["B",4,1,3],["B",5,-2,1],["B",6,-1,0]
+        ]),
+        table("Result", "server_id|peak", [["A",2],["B",3]]),
+        "At minute 6 on A, one session ends and another starts. The count stays at 2. B’s two simultaneous starts both count, and the third session raises the peak to 3 at minute 4."
       )
     )
   ]),
