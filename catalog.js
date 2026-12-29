@@ -1,6 +1,6 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, currentTopic } from './progress.js?v=8';
-import { chapters, topics } from './lessons.js?v=32';
+import { chapters, topics } from './lessons.js?v=33';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=15';
 
 const params = new URLSearchParams(location.search);
@@ -404,7 +404,7 @@ function appendLessonBlocks(section, blocks) {
     if (block.recap) return 'concept';
     if (concepts) return block === tables[0] ? 'concept' : 'illustration';
     if (index < codeIndex) return 'source';
-    return block === lastTable ? 'result' : 'step';
+    return block.result || block === lastTable ? 'result' : 'step';
   };
   // Keep input tables together and give a post-query comparison its own line.
   const groupAt = index => {

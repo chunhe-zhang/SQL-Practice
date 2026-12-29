@@ -2189,25 +2189,27 @@ ORDER BY customer_id;`),
       )
     ),
     lesson("sets", "INTERSECT & EXCEPT", [103,104], [31,49,77,115],
-      "Return values shared by two lists or present only on the left.",
+      "Compare shared and left-only rows, then use INTERSECT ALL and EXCEPT ALL to account for duplicates.",
       null,
       [
-        "Set operators combine complete SELECT results by column position. Both inputs need the same number of columns with compatible types. The first query supplies the output labels.",
-        table("How set operators count identical rows", "Operator|Rule", [
-          ["UNION","Keep each row found in either result once."],
-          ["INTERSECT","Keep each row found in both results once."],
-          ["EXCEPT","Keep each row found only in the left result once."],
-          ["UNION ALL","Add the number of copies in the two results."]
+        "INTERSECT finds rows present on both sides. EXCEPT starts with the left side and removes matches from the right. Adding ALL changes how many copies survive.",
+        table("One row at a time", "Operator|Rule", [
+          ["INTERSECT","Keep one copy if the row appears on both sides."],
+          ["INTERSECT ALL","Pair copies one to one. Keep one copy for each pair."],
+          ["EXCEPT","Keep one copy only if the row appears on the left and never on the right."],
+          ["EXCEPT ALL","Each right copy cancels one left copy. Keep any left copies that remain."]
         ]),
-        "Use one final ORDER BY for the combined output. NULL values in the same positions count as matching for set comparisons."
+        "Both SELECTs need the same number of columns with compatible types. SQL compares the entire row by column position. For these comparisons, two NULLs in the same position count as equal."
       ],
-      example("Members on both lists", "Which people belong to both teams?",
+      example("INTERSECT vs. INTERSECT ALL", "Two check-in lists can contain repeated IDs. Which IDs appear in both lists? How many check-ins can we pair?",
         table("red", "id", [
+          [1],
           [1],
           [1],
           [2]
         ]),
         table("blue", "id", [
+          [1],
           [1],
           [3]
         ]),
@@ -2215,28 +2217,37 @@ ORDER BY customer_id;`),
 INTERSECT
 SELECT id FROM blue
 ORDER BY id;`),
-        table("Check membership on both sides", "id|In red?|In blue?", [
-          [1,true,true],
-          [2,true,false],
-          [3,false,true]
+        table("Check whether each ID appears on both sides", "id|In red?|In blue?|Keep?", [
+          [1,true,true,true],
+          [2,true,false,false],
+          [3,false,true,false]
         ]),
-        table("Result", "id", [
+        { ...table("Result · INTERSECT", "id", [[1]]), result: true },
+        "Only ID 1 appears on both lists. Add ALL to count every pair of matching check-ins.",
+        sql(`SELECT id FROM red
+INTERSECT ALL
+SELECT id FROM blue
+ORDER BY id;`),
+        table("Pair copies · use the smaller count", "id|Red copies|Blue copies|Pairs", [
+          [1,3,2,2],
+          [2,1,0,0],
+          [3,0,1,0]
+        ]),
+        table("Result · INTERSECT ALL", "id", [
+          [1],
           [1]
         ]),
-        recap("Count each ID in the output", "Operator|ID 1|ID 2|ID 3", [
-          ["UNION",1,1,1],
-          ["UNION ALL",3,1,1],
-          ["INTERSECT",1,0,0],
-          ["EXCEPT",0,1,0]
-        ])
+        "Each blue 1 pairs with a different red 1. The third red 1 has no partner."
       ),
-      example("Workers only on the first list", "Which red IDs never appear on the blue list?",
+      example("EXCEPT vs. EXCEPT ALL", "Using the same lists, which IDs appear only in red? Which red check-ins remain after pairing?",
         table("red", "id", [
+          [1],
           [1],
           [1],
           [2]
         ]),
         table("blue", "id", [
+          [1],
           [1],
           [3]
         ]),
@@ -2244,13 +2255,35 @@ ORDER BY id;`),
 EXCEPT
 SELECT id FROM blue
 ORDER BY id;`),
-        table("Check membership on both sides", "id|In red?|In blue?", [
-          [1,true,true],
-          [2,true,false],
-          [3,false,true]
+        table("Check whether each ID appears only in red", "id|In red?|In blue?|Keep?", [
+          [1,true,true,false],
+          [2,true,false,true],
+          [3,false,true,false]
         ]),
-        table("Result", "id", [
+        { ...table("Result · EXCEPT", "id", [[2]]), result: true },
+        "EXCEPT drops ID 1 entirely because it appears in blue. With ALL, each blue 1 removes just one red 1.",
+        sql(`SELECT id FROM red
+EXCEPT ALL
+SELECT id FROM blue
+ORDER BY id;`),
+        table("Cancel matching copies · stop at zero", "id|Red copies|Blue copies|Red copies left", [
+          [1,3,2,1],
+          [2,1,0,1],
+          [3,0,1,0]
+        ]),
+        table("Result · EXCEPT ALL", "id", [
+          [1],
           [2]
+        ]),
+        "One red 1 and the unmatched red 2 remain. The extra blue 3 cannot create a red row.",
+        "For each ID, m is its count in red and n is its count in blue. The last column shows the complete output sorted by ID.",
+        recap("Six set operators on the same two lists", "Operator|Copies per ID|Sorted output", [
+          ["UNION","1 if either count is positive, otherwise 0","1, 2, 3"],
+          ["UNION ALL","m + n","1, 1, 1, 1, 1, 2, 3"],
+          ["INTERSECT","1 if both counts are positive, otherwise 0","1"],
+          ["INTERSECT ALL","The smaller of m and n","1, 1"],
+          ["EXCEPT","1 if m > 0 and n = 0, otherwise 0","2"],
+          ["EXCEPT ALL","m − n, with a minimum of 0","1, 2"]
         ])
       )
     ),
