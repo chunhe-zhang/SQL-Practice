@@ -52,7 +52,7 @@ const lessonSplits = [
   ['lag', 'next-event', [62]],
   ['first-latest', 'nth', [23]],
   ['plans', 'composite-indexes', []],
-  ['quality', 'deduplication', [1059, 123, 149]],
+  ['quality', 'first-latest', [1059, 123, 149]],
   ['scd', 'as-of', [109, 124, 156]]
 ];
 
@@ -84,7 +84,8 @@ const redirects = new Map([
   ["subtotals","groups"],
   ["any-all","exists"],
   ["frequencies","group-max"],
-  ["cdc","deduplication"],
+  ["cdc","first-latest"],
+  ["deduplication","first-latest"],
   ["scd","change-detection"],
   ["experiments","business-metrics"],
   ["keyset","select"],

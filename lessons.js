@@ -3069,22 +3069,21 @@ ORDER BY account_id;`),
         "Account 8 has only two transactions. For the first transaction of each account, keep the same order and change the outer condition to rn = 1."
       )
     ),
-    lesson("first-latest", "First & Latest Record", [46,1109], [36,39,42,79,123,137,139,141,149,163,167,177,183],
-      "Keep the earliest or most recent row per entity with a deterministic tie-breaker.",
-      guide("Which single record represents each entity?",
-        ["Order by time and a stable tie-breaker.","Assign ROW_NUMBER within each entity.","Keep position 1."],
-        "MAX(time) alone does not identify the rest of the row."),
+    lesson("first-latest", "First, Latest & Deduplication", [46,1109,1059], [36,39,42,79,123,137,139,141,149,163,167,177,183],
+      "Pick the first or latest row per group, or keep one valid version per business key.",
+      guide("Which complete row should you keep for each key?",
+        ["Define the key and exclude invalid rows.","Use ROW_NUMBER within each key. Sort by time, then by a unique ID to resolve ties.","Keep rn = 1 in the outer query."],
+        "If you rank before filtering out invalid versions, an invalid row can take position 1 and hide an older valid row."),
       [
-        "To keep one row per group, first define the group, the preferred order and the rule for ties. Here sort_key determines priority and unique_id breaks ties.",
-        table("Selecting the first row", "Expression|Meaning", [
-          ["PARTITION BY group_key","Start a separate ranking for each group."],
-          ["ORDER BY sort_key DESC, unique_id DESC","Put the largest key first. For equal keys, prefer the larger ID."],
-          ["ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY sort_key DESC, unique_id DESC)","Assign position 1 to one winner. Filter for that position in an outer query."],
-          ["ORDER BY sort_key ASC, unique_id ASC","Select the earliest known value and prefer the smaller ID."]
+        table("One row per key", "Expression|What it does", [
+          ["PARTITION BY group_key","Restart numbering for each account, customer or other key."],
+          ["ORDER BY event_time ASC, row_id DESC","Earliest first. The larger ID wins a time tie."],
+          ["ORDER BY event_time DESC, row_id DESC","Latest first. The larger ID still wins a time tie."],
+          ["WHERE rn = 1","Keep one row per key after ROW_NUMBER assigns rn."]
         ]),
-        "To keep every row tied for first place, use RANK() ordered by the priority key alone and filter for rank 1. If the sort key can be NULL, specify NULLS LAST when known values should win."
+        "MIN and MAX give you a timestamp. Use ROW_NUMBER to keep the entire row. If you need all events tied at the latest time, use RANK ordered by time alone."
       ],
-      example("Latest event per account", "Keep one event per account. For equal timestamps, prefer the higher event ID.",
+      example("Latest event per account", "Keep the most recent event for each account. For equal timestamps, prefer the higher event ID.",
         table("events", "account_id|event_id|event_at", [
           [7,12,"10:00"],
           [7,15,"11:00"],
@@ -3114,55 +3113,51 @@ ORDER BY account_id;`),
           [7,19,"11:00"],
           [8,23,"10:15"]
         ]),
-        "Event 19 wins the tie at 11:00. The numbering restarts for account 8, so its latest event also gets position 1."
-      )
-    ),
-    lesson("deduplication", "Keep the Latest Record", [1059], [123],
-      "Use ROW_NUMBER to keep one valid row per key and break timestamp ties.",
-      guide("Which version should survive for each business key?",
-        ["Clean keys and filter invalid candidates.","Number rows by recency within each key.","Keep the first row."],
-        "Filtering after ranking may discard the latest valid row."),
-      [
-        "To keep one complete record per business key, remove invalid candidates first. Then sort each key’s remaining rows from newest to oldest.",
-        table("Choose a single record", "Expression|Meaning", [
-          ["WHERE clean_key IS NOT NULL","Keep missing keys separate so unrelated records do not collapse into one group."],
-          ["ROW_NUMBER() OVER (PARTITION BY clean_key ORDER BY updated_at DESC NULLS LAST, row_id DESC) AS rn","Number rows per key. Prefer a known timestamp and use the larger unique ID for ties."],
-          ["WHERE rn = 1","In the outer query, keep the first row for each key."]
-        ])
-      ],
-      example("Retain the latest contact version by normalized email", "Keep the latest usable email per normalized key. Exclude blank and missing keys. The higher ID wins a time tie.",
-        table("contact_import", "row_id|email|ingested_at", [
-          [12," A@example.com ","10:00"],
-          [19,"a@example.com","10:00"],
-          [33,"b@example.com","11:00"],
-          [40,"  ","12:00"]
+        "Event 19 wins the tie at 11:00. For the earliest event with the same tie rule, change only event_at DESC to event_at ASC."
+      ),
+      example("Deduplicate contacts by email", "Keep the latest approved row for each email. Ignore case and surrounding spaces, skip blank or missing emails and prefer the higher row ID for ties.",
+        table("contact_import", "row_id|email|ingested_at|status", [
+          [12," A@example.com ","10:00","approved"],
+          [19,"a@example.com","10:00","approved"],
+          [24,"a@example.com","10:30","rejected"],
+          [33,"b@example.com","11:00","approved"],
+          [40,"  ","12:00","approved"],
+          [41,null,"12:15","approved"]
         ]),
         sql(`WITH normalized AS (
-    SELECT row_id, NULLIF(LOWER(TRIM(email)), '') AS email_key, ingested_at
+    SELECT row_id, NULLIF(LOWER(TRIM(email)), '') AS email_key,
+           ingested_at, status
     FROM contact_import
 ), ranked AS (
-    SELECT *, ROW_NUMBER() OVER (
-        PARTITION BY email_key ORDER BY ingested_at DESC NULLS LAST, row_id DESC
-    ) AS rn
-    FROM normalized WHERE email_key IS NOT NULL
+    SELECT row_id, email_key, ingested_at,
+           ROW_NUMBER() OVER (
+               PARTITION BY email_key ORDER BY ingested_at DESC, row_id DESC
+           ) AS rn
+    FROM normalized
+    WHERE email_key IS NOT NULL AND status = 'approved'
 )
-SELECT row_id, email_key FROM ranked WHERE rn = 1 ORDER BY email_key;`),
-        table("normalized · before removing missing keys", "row_id|email_key|ingested_at", [
-          [12,"a@example.com","10:00"],
-          [19,"a@example.com","10:00"],
-          [33,"b@example.com","11:00"],
-          [40,null,"12:00"]
+SELECT row_id, email_key
+FROM ranked
+WHERE rn = 1
+ORDER BY email_key;`),
+        table("normalized", "row_id|email_key|ingested_at|status", [
+          [12,"a@example.com","10:00","approved"],
+          [19,"a@example.com","10:00","approved"],
+          [24,"a@example.com","10:30","rejected"],
+          [33,"b@example.com","11:00","approved"],
+          [40,null,"12:00","approved"],
+          [41,null,"12:15","approved"]
         ]),
-        table("Intermediate ranked rows", "row_id|email_key|ingested_at|rn", [
-          [12,"a@example.com","10:00",2],
+        table("ranked · approved rows with an email", "row_id|email_key|ingested_at|rn", [
           [19,"a@example.com","10:00",1],
+          [12,"a@example.com","10:00",2],
           [33,"b@example.com","11:00",1]
         ]),
         table("Result", "row_id|email_key", [
           [19,"a@example.com"],
           [33,"b@example.com"]
         ]),
-        "Rows 12 and 19 share a key and timestamp. The larger ID wins. Row 40 has no usable key and never enters the ranking."
+        "Row 24 is newer but was rejected. Filtering it out before ranking lets row 19 win the tie with row 12. Rows 40 and 41 have no email key."
       )
     ),
     lesson("running-total", "Running Totals", [85,91], [163,181],
