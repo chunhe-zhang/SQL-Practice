@@ -2577,54 +2577,66 @@ ORDER BY b.id;`),
       )
     )
   ]),
-  chapter("windows", "Window Functions", "Rank rows, keep the latest version per key and calculate running totals and moving averages.", [
-    lesson("over", "OVER, PARTITION BY & ORDER BY", [1104], [33,39,123,168,175],
-      "Define the rows a window function sees and the order it uses.",
+  chapter("windows", "Window Functions", "Rank rows, keep the latest version per key and calculate running totals, moving sums and averages.", [
+    lesson("over", "ROW_NUMBER, OVER & PARTITION BY", [1104], [33,39,123,168,175],
+      "Number rows in order, restart at 1 for each group and control how you display the result.",
       null,
       [
-        "A window function adds a result to each row. OVER defines which rows it can use. PARTITION BY restarts the calculation for each group. ORDER BY inside OVER defines the ranking order.",
-        table("Window syntax", "Expression|Meaning", [
-          ["OVER ()","Use all input rows as one partition."],
-          ["PARTITION BY group_key","Start a separate calculation for each group."],
-          ["ORDER BY sort_key, unique_id","Order the rows inside each partition, breaking ties with a unique key."],
-          ["ROW_NUMBER() OVER (...)","Assign one position per row starting at 1."]
+        "ROW_NUMBER() gives each row a position, starting at 1. Even when two rows tie, one gets the next number. The number belongs to this query’s ordering and can change when the ordering changes.",
+        table("Build a row number", "Expression|Meaning", [
+          ["ROW_NUMBER() OVER ()","Number all rows in one group. Without an ordering, any row could get 1."],
+          ["ROW_NUMBER() OVER (ORDER BY sort_key, id)","Number the entire input in order. A unique id decides which tied row comes first."],
+          ["ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY sort_key, id)","Number each group separately. The first row in every group gets 1."]
         ]),
-        "The final ORDER BY controls display. It cannot change a rank already calculated inside OVER."
+        "OVER defines the window for the function. PARTITION BY divides the rows into groups while keeping each row. ORDER BY inside OVER determines who gets each number. A final ORDER BY sorts the output after those numbers are assigned."
       ],
-      example("Number trades within each desk", "Number trades by time within each desk. Show the final rows in trade ID order.",
+      example("One sequence or one per desk?", "Number all trades by minute, then number them separately for each desk. For equal minutes the smaller ID comes first. Display the result by ID.",
         table("trades", "id|desk|minute", [
           [1,"A",15],
           [2,"B",5],
           [3,"A",9],
           [4,"B",5]
         ]),
-        sql(`SELECT id, desk,
-       ROW_NUMBER() OVER (PARTITION BY desk ORDER BY minute, id) AS pos
-FROM trades ORDER BY id;`),
-        table("Inside each partition", "desk|First id|Second id", [
-          ["A",3,1],
-          ["B",2,4]
+        sql(`SELECT id, desk, minute,
+       ROW_NUMBER() OVER (ORDER BY minute, id) AS overall_pos,
+       ROW_NUMBER() OVER (
+           PARTITION BY desk ORDER BY minute, id
+       ) AS desk_pos
+FROM trades
+ORDER BY id;`),
+        table("Step 1 · All trades in window order", "minute|id|desk|overall_pos", [
+          [5,2,"B",1],
+          [5,4,"B",2],
+          [9,3,"A",3],
+          [15,1,"A",4]
         ]),
-        table("Result", "id|desk|pos", [
-          [1,"A",2],
-          [2,"B",1],
-          [3,"A",1],
-          [4,"B",2]
-        ])
+        table("Step 2 · Restart at each desk", "desk|minute|id|desk_pos", [
+          ["A",9,3,1],
+          ["A",15,1,2],
+          ["B",5,2,1],
+          ["B",5,4,2]
+        ]),
+        table("Result · Display by ID", "id|desk|minute|overall_pos|desk_pos", [
+          [1,"A",15,4,2],
+          [2,"B",5,1,1],
+          [3,"A",9,3,1],
+          [4,"B",5,2,2]
+        ]),
+        "Trade 1 appears first on screen but happened last. It keeps position 4 overall and position 2 on desk A. Trades 2 and 4 share a minute, so their IDs settle the order."
       )
     ),
-    lesson("ranking", "ROW_NUMBER, RANK & DENSE_RANK", [1105], [24,33,38,40,79,141,175,178,181],
-      "Compare row positions, competition ranks and distinct value ranks.",
+    lesson("ranking", "ROW_NUMBER vs RANK vs DENSE_RANK", [1105], [24,33,38,40,79,141,175,178,181],
+      "Decide whether ties share a rank and whether the next rank skips positions.",
       null,
       [
-        table("Choosing a ranking rule", "Expression|Meaning", [
-          ["ROW_NUMBER() OVER (ORDER BY sort_key, unique_id)","Assign consecutive positions starting at 1. A unique final key makes the order deterministic."],
-          ["RANK() OVER (ORDER BY sort_key)","Ties share the first position they occupy. The next rank skips the other tied positions."],
-          ["DENSE_RANK() OVER (ORDER BY sort_key)","Ties share a rank. The next distinct value gets the next consecutive rank."]
+        "First decide what you want to rank. For a high score leaderboard, a row is one player and a distinct value is one score. Each function starts at 1 within its partition.",
+        table("Which number do you need?", "Expression|Meaning", [
+          ["ROW_NUMBER() OVER (ORDER BY score DESC, id)","One position per player. The smaller unique ID goes first when scores tie."],
+          ["RANK() OVER (ORDER BY score DESC)","One plus the number of players with higher scores. Ties share a rank and leave a gap."],
+          ["DENSE_RANK() OVER (ORDER BY score DESC)","One plus the number of distinct higher scores. Ties share a rank without a gap."]
         ]),
-        "Use OVER (PARTITION BY group_key ORDER BY sort_key DESC) to rank from highest to lowest within each group. Rows tied on every window sort key are peers. Adding a unique ID breaks ties.",
-        "Windows run after WHERE, grouping and HAVING. To filter a rank, compute it in a CTE and use WHERE in the next SELECT.",
-        "The final ORDER BY controls display. It cannot change a rank already calculated inside OVER."
+        "Rows tie only if every expression in the window ORDER BY matches. Adding a unique ID to RANK or DENSE_RANK would split equal scores. Use the final ORDER BY to display tied players in a consistent order.",
+        "To filter a rank, calculate it in a CTE and apply WHERE in the outer query."
       ],
       example("Three ranks on the same salaries", "How do ties affect each position within a department?",
         table("employees", "department_id|employee_id|salary", [
@@ -2645,7 +2657,7 @@ FROM trades ORDER BY id;`),
        DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS band
 FROM employees
 ORDER BY department_id, salary DESC, employee_id;`),
-        table("Break ties only for the row number", "department_id|salary|Employee IDs in order|Rows ahead|Higher pay bands", [
+        table("Count employees and salary levels above each salary", "department_id|salary|Employee IDs in order|Higher-paid employees|Higher pay bands", [
           [10,120,"11, 12",0,0],
           [10,110,"13, 14",2,1],
           [10,100,"15",4,2],
@@ -2653,7 +2665,7 @@ ORDER BY department_id, salary DESC, employee_id;`),
           [20,115,"21",0,0],
           [20,105,"22",1,1]
         ]),
-        table("Result · all employees before filtering", "department_id|employee_id|salary|row_no|place|band", [
+        table("Result", "department_id|employee_id|salary|row_no|place|band", [
           [10,11,120,1,1,1],
           [10,12,120,2,1,1],
           [10,13,110,3,3,2],
@@ -2662,76 +2674,82 @@ ORDER BY department_id, salary DESC, employee_id;`),
           [10,16,90,6,6,4],
           [20,21,115,1,1,1],
           [20,22,105,2,2,2]
-        ])
+        ]),
+        "Employee 13 is third in the ordering, so row_no is 3. Two employees earn more, so place is 1 + 2 = 3. They both earn 120, so only one distinct salary is higher and band is 1 + 1 = 2. Employee 14 shares both ranks but gets row_no 4."
       )
     ),
-    lesson("window-basics", "Window Aggregates", [1051,1043,87], [150,168,175],
-      "Compare each row with its group total, group average and overall total.",
+    lesson("window-basics", "Window Aggregates", [1051,1110,1043,87], [150,168,175],
+      "Compare full totals and averages with running SUM and AVG as each row arrives.",
       null,
       [
-        "GROUP BY returns one summary row per group. OVER keeps each input row and adds a result alongside it. Here value is numeric and group_key identifies the group.",
-        table("Grouped and windowed aggregates", "Expression|Meaning", [
-          ["GROUP BY group_key","Combine rows with the same key. SUM(value) then returns one total per group."],
-          ["SUM(value) OVER ()","Repeat the total of all input rows on every row."],
-          ["SUM(value) OVER (PARTITION BY group_key)","Repeat the total for the current row’s group."],
-          ["AVG(value) OVER (PARTITION BY group_key)","Repeat the mean of the group’s non-NULL values."]
+        "GROUP BY gives one result row per group. A window aggregate keeps each input row and adds a calculation beside it. The frame is the set of rows used for the current calculation.",
+        table("Which rows contribute to SUM and AVG?", "Expression|Meaning", [
+          ["SUM(x) OVER ()","All rows. Each row shows the same grand total."],
+          ["AVG(x) OVER (PARTITION BY k)","All rows with the same key k. Each group has its own mean."],
+          ["SUM(x) OVER (ORDER BY t)","From the start through all rows tied at the current t."],
+          ["AVG(x) OVER (PARTITION BY k ORDER BY t)","The running mean within k, including all ties at the current t."],
+          ["SUM(x) OVER (PARTITION BY k ORDER BY t, id ROWS UNBOUNDED PRECEDING)","Accumulate one row at a time. The unique id gives tied rows a fixed order."]
         ]),
-        "Empty parentheses in OVER () include every input row. PARTITION BY restricts the calculation to the current group. With no window ordering or explicit frame, the whole partition contributes."
+        "You can use either SUM or AVG with each window above. Both ignore NULL inputs. AVG divides the sum by the number of non-NULL values. Both return NULL if no values are known.",
+        "Without an explicit frame, omitting ORDER BY inside OVER uses the whole partition. Adding ORDER BY defaults to RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. Rows tied on all ordering keys share the same frame."
       ],
-      example("Each fee beside its team mean", "Compare a row, its team and the full input.",
+      example("Whole team and whole table", "Show each fee with the sum and average for its team and for all teams together.",
         table("fees", "id|team|amount", [
-          [1,"A",4],
-          [2,"A",8],
-          [3,"B",5]
+          [1,"A",10],
+          [2,"B",8],
+          [3,"A",20],
+          [4,"B",12],
+          [5,"A",30]
         ]),
-        sql(`SELECT id, amount, SUM(amount) OVER (PARTITION BY team) AS team_total,
-       AVG(amount) OVER (PARTITION BY team) AS team_mean,
-       SUM(amount) OVER () AS all_fees
+        sql(`SELECT id, team, amount,
+       SUM(amount) OVER (PARTITION BY team) AS team_sum,
+       AVG(amount) OVER (PARTITION BY team) AS team_avg,
+       SUM(amount) OVER () AS all_sum,
+       AVG(amount) OVER () AS all_avg
 FROM fees
 ORDER BY id;`),
-        table("Partition totals before attaching them to the fees", "Partition|Amounts|SUM|AVG", [
-          ["Team A","4 + 8",12,6],
-          ["Team B","5",5,5],
-          ["All fees","4 + 8 + 5",17,"17 / 3"]
+        table("Amounts in each window", "Window|Amounts|SUM|AVG", [
+          ["Team A","10, 20, 30",60,20],
+          ["Team B","8, 12",20,10],
+          ["All","10, 8, 20, 12, 30",80,16]
         ]),
-        table("Result", "id|amount|team_total|team_mean|all_fees", [
-          [1,4,12,6,17],
-          [2,8,12,6,17],
-          [3,5,5,5,17]
+        table("Result", "id|team|amount|team_sum|team_avg|all_sum|all_avg", [
+          [1,"A",10,60,20,80,16],
+          [2,"B",8,20,10,80,16],
+          [3,"A",20,60,20,80,16],
+          [4,"B",12,20,10,80,16],
+          [5,"A",30,60,20,80,16]
         ]),
-        "Each team A row keeps its own amount and shows the same team mean of 6."
+        "The final ORDER BY id only sorts the output. Team A’s first fee already shows the full team total of 60."
       ),
-      example("Pay above the team average", "Using the same employees as in SUM & AVG, who earns strictly more than their own team average?",
-        table("employees", "employee_id|team_id|pay", [
-          [1,8,90],
-          [2,8,60],
-          [3,9,100],
-          [4,9,110]
+      example("Running sum and average by team", "Use the same fees. IDs are unique and increase as fees arrive. What are each team’s total and mean so far?",
+        table("fees", "id|team|amount", [
+          [1,"A",10],
+          [2,"B",8],
+          [3,"A",20],
+          [4,"B",12],
+          [5,"A",30]
         ]),
-        sql(`WITH pay_by_team AS (
-    SELECT employee_id, team_id, pay,
-           AVG(pay) OVER (PARTITION BY team_id) AS team_avg
-    FROM employees
-)
-SELECT employee_id
-FROM pay_by_team
-WHERE pay > team_avg
-ORDER BY employee_id;`),
-        table("Calculate one mean per team", "team_id|Calculation|team_avg", [
-          [8,"(90 + 60) / 2",75],
-          [9,"(100 + 110) / 2",105]
+        sql(`SELECT id, team, amount,
+       SUM(amount) OVER (PARTITION BY team ORDER BY id) AS running_sum,
+       AVG(amount) OVER (PARTITION BY team ORDER BY id) AS running_avg
+FROM fees
+ORDER BY id;`),
+        table("Included fees in each team", "team|id|Amounts so far|SUM|AVG calculation", [
+          ["A",1,"10",10,"10 / 1"],
+          ["A",3,"10, 20",30,"30 / 2"],
+          ["A",5,"10, 20, 30",60,"60 / 3"],
+          ["B",2,"8",8,"8 / 1"],
+          ["B",4,"8, 12",20,"20 / 2"]
         ]),
-        table("pay_by_team", "employee_id|team_id|pay|team_avg", [
-          [1,8,90,75],
-          [2,8,60,75],
-          [3,9,100,105],
-          [4,9,110,105]
+        table("Result", "id|team|amount|running_sum|running_avg", [
+          [1,"A",10,10,10],
+          [2,"B",8,8,8],
+          [3,"A",20,30,15],
+          [4,"B",12,20,10],
+          [5,"A",30,60,20]
         ]),
-        table("Result", "employee_id", [
-          [1],
-          [4]
-        ]),
-        "Compute the window average in the CTE so the outer WHERE can filter on it. Employee 1 beats the team mean of 75. Employee 3 beats the company mean of 90 but falls below the team mean of 105."
+        "At ID 3, team A has seen only 10 and 20. Its running average is 15. It reaches the full average of 20 at ID 5. Since IDs are unique, the default frame grows by one row at a time."
       )
     ),
     lesson("lag", "LAG & LEAD", [1022,1053], [37,42,59,60,63,89,94,143,155,158,162,181],
@@ -2805,25 +2823,100 @@ FROM changes ORDER BY id;`),
         "The default argument applies only when there is no next row. Row 1 has a next row whose status is NULL. Filtering out missing statuses before computing LEAD would change its neighbor."
       )
     ),
-    lesson("frames", "Window Frames", [1023,117], [107,154,163,181,182],
-      "Choose ROWS or RANGE and control the frame with PRECEDING and FOLLOWING.",
+    lesson("frames", "Window Frames", [1023,1111,117], [107,154,163,181,182],
+      "Compare the default RANGE with ROWS and calculate totals from either end of a partition.",
       null,
       [
-        "A partition is the whole group of rows. A frame selects the part of that group used for the current row. Rows tied on all window ordering keys are peers.",
-        table("Choose the unit of distance", "Frame mode|Meaning", [
-          ["ROWS","Move by individual rows. Break ties for a deterministic order."],
-          ["RANGE","Move by distance in the sort value. A time offset uses one date or timestamp key and an INTERVAL."]
+        "A partition is the group. A frame is the part of that group used by SUM or AVG for the current row. Write the frame after the window ORDER BY.",
+        table("When you omit the frame", "Expression|Included rows", [
+          ["OVER (PARTITION BY k)","The entire partition. Each row shows the same aggregate."],
+          ["OVER (PARTITION BY k ORDER BY t)","The start of the partition through the last row tied at the current t."],
+          ["OVER (PARTITION BY k ORDER BY t RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)","The same ordered default written out in full."],
+          ["OVER (PARTITION BY k ORDER BY t, id ROWS UNBOUNDED PRECEDING)","Through this individual row. Use a unique id to give ties a stable order."]
         ]),
-        "In OVER (...), put the frame after ORDER BY. Write the mode followed by BETWEEN, the starting boundary, AND and the ending boundary.",
+        "The same defaults apply if you leave out PARTITION BY and treat all rows as one group. A final ORDER BY outside OVER has no effect on the frame.",
         table("Read the frame endpoints", "Boundary|Meaning", [
-          ["UNBOUNDED PRECEDING","Beginning of this partition."],
-          ["1 PRECEDING","One unit before the current position."],
-          ["CURRENT ROW","The current row for ROWS, or all peers for RANGE."],
-          ["1 FOLLOWING","One unit after this position."],
-          ["UNBOUNDED FOLLOWING","End of this partition."]
+          ["UNBOUNDED PRECEDING","Start at the first row in the partition."],
+          ["1 PRECEDING","With ROWS, move one row back in the window order."],
+          ["CURRENT ROW","With ROWS, this row. With RANGE, a starting boundary includes the first tied row and an ending boundary includes the last tied row."],
+          ["1 FOLLOWING","With ROWS, move one row ahead in the window order."],
+          ["UNBOUNDED FOLLOWING","End at the last row in the partition."]
         ]),
-        "Without an explicit frame, an ordered window runs from the partition start through the last peer of the current row. An unordered window uses the whole partition."
+        "ROWS measures positions. RANGE measures distance in the sort value, such as one calendar day. Rows are peers when all their window ordering keys match. PRECEDING and FOLLOWING follow the specified sort direction."
       ],
+      example("Why do two rows get the same running total?", "Compare the default SUM and AVG by minute with a calculation that advances one payment at a time. Payments at the same minute arrive in ID order.",
+        table("payments", "id|minute|amount", [
+          [1,5,10],
+          [2,8,20],
+          [3,8,30],
+          [4,9,40]
+        ]),
+        sql(`SELECT id, minute, amount,
+       SUM(amount) OVER (ORDER BY minute) AS sum_default,
+       AVG(amount) OVER (ORDER BY minute) AS avg_default,
+       SUM(amount) OVER (
+           ORDER BY minute, id ROWS UNBOUNDED PRECEDING
+       ) AS sum_rows,
+       AVG(amount) OVER (
+           ORDER BY minute, id ROWS UNBOUNDED PRECEDING
+       ) AS avg_rows
+FROM payments
+ORDER BY minute, id;`),
+        table("Amounts included at each payment", "id|Default RANGE by minute|ROWS by minute and ID", [
+          [1,"10","10"],
+          [2,"10, 20, 30","10, 20"],
+          [3,"10, 20, 30","10, 20, 30"],
+          [4,"10, 20, 30, 40","10, 20, 30, 40"]
+        ]),
+        table("Result", "id|minute|amount|sum_default|avg_default|sum_rows|avg_rows", [
+          [1,5,10,10,10,10,10],
+          [2,8,20,60,20,30,15],
+          [3,8,30,60,20,60,20],
+          [4,9,40,100,25,100,25]
+        ]),
+        "At ID 2 the default already includes ID 3 because both have minute 8. That gives 60 / 3 = 20. The row-by-row version stops at ID 2 and gives 30 / 2 = 15.",
+        "Two choices matter here. ROWS stops at a physical row, while id fixes the order within a minute. Adding the unique id to the default window would also remove all ties and give the same running values as ROWS."
+      ),
+      example("From the start, to the end, or both?", "For each account, show the amount through this entry, the amount from this entry onward and the full account total. Entry IDs increase in posting order.",
+        table("entries", "account_id|id|amount", [
+          [1,1,10],
+          [1,2,20],
+          [1,3,40],
+          [2,4,5],
+          [2,5,8]
+        ]),
+        sql(`SELECT account_id, id, amount,
+       SUM(amount) OVER (
+           PARTITION BY account_id ORDER BY id
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS so_far,
+       SUM(amount) OVER (
+           PARTITION BY account_id ORDER BY id
+           ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+       ) AS remaining,
+       SUM(amount) OVER (
+           PARTITION BY account_id ORDER BY id
+           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+       ) AS full_total
+FROM entries
+ORDER BY account_id, id;`),
+        table("Amounts in each frame", "account_id|id|Start to current|Current to end|Start to end", [
+          [1,1,"10","10 + 20 + 40","10 + 20 + 40"],
+          [1,2,"10 + 20","20 + 40","10 + 20 + 40"],
+          [1,3,"10 + 20 + 40","40","10 + 20 + 40"],
+          [2,4,"5","5 + 8","5 + 8"],
+          [2,5,"5 + 8","8","5 + 8"]
+        ]),
+        table("Result", "account_id|id|amount|so_far|remaining|full_total", [
+          [1,1,10,10,70,70],
+          [1,2,20,30,60,70],
+          [1,3,40,70,40,70],
+          [2,4,5,5,13,13],
+          [2,5,8,13,8,13]
+        ]),
+        "At ID 2, both the first and second frames include the current 20. The third frame includes every row in this account exactly once. For that total you can also write SUM(amount) OVER (PARTITION BY account_id).",
+        "ROWS UNBOUNDED PRECEDING is shorthand for ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW."
+      ),
       example("Previous row or previous day?", "For each entry, compare the last two entries with all credits from yesterday and today in the same account.",
         table("credits_ledger", "account_id|entry_id|credit_day|credits", [
           [1,1,"2025-01-01",10],
@@ -3212,22 +3305,21 @@ ORDER BY acct, day, id;`),
         "January 31 ends at 55. To show only that day, filter in an outer query after the window has included the opening 40."
       )
     ),
-    lesson("moving-average", "Moving Averages", [26,134], [154,182],
-      "Use AVG OVER to compare a fixed number of rows with a calendar window.",
-      guide("Is the lookback measured in records or calendar days?",
-        ["Choose ROWS for observations or RANGE for elapsed time.","Average the frame.","Check the count if a full window is required."],
-        "Three observations can span more than three days."),
+    lesson("moving-average", "Moving Sums & Averages", [26,1112,134], [154,182],
+      "Calculate rolling totals and means over the last few records or calendar days.",
+      guide("Does the question ask for the last N observations or the last N calendar days?",
+        ["Choose one row per observation or aggregate to one row per day.","Decide whether missing dates count as zero and whether partial windows are allowed.","Apply SUM and AVG over the same frame. Use PARTITION BY to restart for each entity."],
+        "Three observations can span more than three days. Several receipts on one date can also give that day too much weight in an average."),
       [
-        "A moving average recomputes AVG for a frame that moves with each row. It divides the sum of known values in that frame by their count. An empty or all-NULL frame gives NULL.",
-        table("Observation window or calendar window?", "Expression|Meaning", [
-          ["AVG(value) OVER (ORDER BY sort_key ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)","Use the current row and up to two prior rows. Use a stable sort order."],
-          ["AVG(value) OVER (ORDER BY day RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW)","With a date key, include all readings on the current date and the previous two calendar dates."]
+        "A running total keeps the entire history so far. A moving total drops values as they leave the frame. AVG divides the frame’s sum by its count of known values. Both aggregates return NULL when the frame has no known values.",
+        table("Three observations or three dates?", "Expression|Meaning", [
+          ["SUM(value) OVER (ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)","Sum the latest three observations, including the current one. Assume IDs increase in arrival order."],
+          ["AVG(value) OVER (ORDER BY day RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW)","Average readings from the current date and the two preceding dates. Missing dates contribute no rows."],
+          ["COUNT(value) OVER (ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)","Count known observations in the frame. Require a count of three if partial windows must return NULL."]
         ]),
-        "A missing date contributes no readings. Multiple readings on one day each count. For equal weight per day, first reduce the data to one row per day.",
-        "To require three known readings, calculate COUNT(value) over the identical frame and keep the average only when that count is three.",
-        "For a fixed calendar window with zero on missing days, start with a calendar table. Join one total per date and replace missing totals with zero before applying ROWS. A day with no observations affects an average differently when you omit it."
+        "For either frame, switch between SUM and AVG without changing the included rows. For equal weight per day, aggregate by date first. To count missing days as zero, join to a calendar and fill the gaps before applying the window."
       ],
-      example("Three readings or three days?", "For one sensor with one reading per observed day, calculate both averages. Use available data at the beginning.",
+      example("Three readings or three days?", "For one sensor with one reading per observed day, compare the sums and averages over the last three observations and the last three calendar days. Use available data at the beginning.",
         table("readings", "day|value", [
           ["2025-04-01",10],
           ["2025-04-02",20],
@@ -3235,28 +3327,31 @@ ORDER BY acct, day, id;`),
           ["2025-04-06",40]
         ]),
         sql(`SELECT day, value,
-       ROUND(AVG(value) OVER (
+       SUM(value) OVER (
            ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
-       ), 2) AS last_3_rows,
-       COUNT(value) OVER (
+       ) AS row_sum,
+       AVG(value) OVER (
+           ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS row_avg,
+       SUM(value) OVER (
            ORDER BY day RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW
-       ) AS observed_days,
-       ROUND(AVG(value) OVER (
+       ) AS day_sum,
+       AVG(value) OVER (
            ORDER BY day RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW
-       ), 2) AS last_3_days
+       ) AS day_avg
 FROM readings
 ORDER BY day;`),
-        table("Which values enter AVG?", "day|last 3 rows|last 3 dates", [
+        table("Inputs to both SUM and AVG", "day|last 3 rows|last 3 dates", [
           ["Apr 1","10","10"],
           ["Apr 2","10, 20","10, 20"],
           ["Apr 5","10, 20, 30","30"],
           ["Apr 6","20, 30, 40","30, 40"]
         ]),
-        table("Result", "day|value|last_3_rows|observed_days|last_3_days", [
-          ["2025-04-01",10,10,1,10],
-          ["2025-04-02",20,15,2,15],
-          ["2025-04-05",30,20,1,30],
-          ["2025-04-06",40,30,2,35]
+        table("Result", "day|value|row_sum|row_avg|day_sum|day_avg", [
+          ["2025-04-01",10,10,10,10,10],
+          ["2025-04-02",20,30,15,30,15],
+          ["2025-04-05",30,60,20,30,30],
+          ["2025-04-06",40,90,30,70,35]
         ]),
         "April 3 and 4 have no observations. A calendar range limits the dates included but does not create missing rows.",
         "To treat unobserved dates as zero, build a calendar first. For April 5 the three calendar dates are shown below.",
@@ -3271,7 +3366,7 @@ ORDER BY day;`),
           ["AVG(COALESCE(reading, 0)) over a three-day calendar","0, 0, 30",10]
         ])
       ),
-      example("Moving average with missing dates", "The calendar lists each day once. Treat a day without receipts as zero revenue. Average the current day and up to two preceding calendar days, rounded to two decimals.",
+      example("Rolling revenue with missing dates", "The calendar lists each day once. Treat a day without receipts as zero revenue. Find the sum and average for the current day and up to two previous calendar days. Round the average to two decimals.",
         table("calendar", "day", [
           ["2025-03-01"],
           ["2025-03-02"],
@@ -3291,6 +3386,9 @@ ORDER BY day;`),
 )
 SELECT c.day, COALESCE(s.receipts, 0) AS observed_receipts,
        COALESCE(s.revenue, 0) AS revenue,
+       SUM(COALESCE(s.revenue, 0)) OVER (
+           ORDER BY c.day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS sum_revenue,
        ROUND(AVG(COALESCE(s.revenue, 0)) OVER (
            ORDER BY c.day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
        ), 2) AS avg_revenue
@@ -3313,11 +3411,11 @@ ORDER BY c.day;`),
           ["2025-03-03",2,7,"10 + 0 + 7"],
           ["2025-03-04",1,2,"0 + 7 + 2"]
         ]),
-        table("Result", "day|observed_receipts|revenue|avg_revenue", [
-          ["2025-03-01",1,10,10],
-          ["2025-03-02",0,0,5],
-          ["2025-03-03",2,7,5.67],
-          ["2025-03-04",1,2,3]
+        table("Result", "day|observed_receipts|revenue|sum_revenue|avg_revenue", [
+          ["2025-03-01",1,10,10,10],
+          ["2025-03-02",0,0,10,5],
+          ["2025-03-03",2,7,17,5.67],
+          ["2025-03-04",1,2,9,3]
         ]),
         "On March 3 the average is (10 + 0 + 7) / 3 = 5.67. Omitting March 2 would give (10 + 7) / 2 = 8.50. At the start of the calendar, average only the available days."
       )
