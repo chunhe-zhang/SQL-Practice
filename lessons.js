@@ -2156,7 +2156,33 @@ ORDER BY a.id;`),
         ]),
         "Use one final ORDER BY for the combined output. NULL values in the same positions count as matching for set comparisons."
       ],
-      example("Combine two lists of customers", "Keep every purchase across two locations, then compare how many unique customers appear.",
+      example("UNION · one row per customer", "Each row is a purchase. Which customers bought something at either store? List each customer once.",
+        table("east", "customer_id", [
+          [1],
+          [1],
+          [2]
+        ]),
+        table("west", "customer_id", [
+          [2],
+          [3]
+        ]),
+        sql(`SELECT customer_id FROM east
+UNION
+SELECT customer_id FROM west
+ORDER BY customer_id;`),
+        table("Keep one copy of each ID", "customer_id|east|west|Output copies", [
+          [1,2,0,1],
+          [2,1,1,1],
+          [3,0,1,1]
+        ]),
+        table("Result · UNION", "customer_id", [
+          [1],
+          [2],
+          [3]
+        ]),
+        "ID 1 repeats within east. ID 2 appears in both stores. UNION removes both kinds of duplicates because customer_id is the only selected column."
+      ),
+      example("UNION ALL · one row per purchase", "Using the same purchases, list the customer ID for every purchase at either store. Keep repeated IDs.",
         table("east", "customer_id", [
           [1],
           [1],
@@ -2170,10 +2196,10 @@ ORDER BY a.id;`),
 UNION ALL
 SELECT customer_id FROM west
 ORDER BY customer_id;`),
-        table("Copies by source", "customer_id|east|west", [
-          [1,2,0],
-          [2,1,1],
-          [3,0,1]
+        table("Add the copies from both stores", "customer_id|east|west|Output copies", [
+          [1,2,0,2],
+          [2,1,1,2],
+          [3,0,1,1]
         ]),
         table("Result · UNION ALL", "customer_id", [
           [1],
@@ -2182,9 +2208,9 @@ ORDER BY customer_id;`),
           [2],
           [3]
         ]),
-        recap("Changing only the operator", "Operator|Customer IDs|Rows", [
-          ["UNION ALL","1, 1, 2, 2, 3",5],
-          ["UNION","1, 2, 3",3]
+        recap("Same purchases, different questions", "Operator|One row per|Customer IDs|Rows", [
+          ["UNION","Customer","1, 2, 3",3],
+          ["UNION ALL","Purchase","1, 1, 2, 2, 3",5]
         ])
       )
     ),

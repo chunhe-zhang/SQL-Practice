@@ -1,6 +1,6 @@
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, currentTopic } from './progress.js?v=8';
-import { chapters, topics } from './lessons.js?v=33';
+import { chapters, topics } from './lessons.js?v=34';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=15';
 
 const params = new URLSearchParams(location.search);
