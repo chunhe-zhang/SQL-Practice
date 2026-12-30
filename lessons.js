@@ -3868,44 +3868,87 @@ ORDER BY store_id, month_start;`),
           ["May 10","Included","Included"]
         ])
       ],
-      example("Two-day active audience", "Report daily and trailing two-day users for each report date, including the current day.",
+      example("Daily vs. two-day active users", "For each date in calendar, count distinct users who visited that day (DAU) and distinct users who visited that day or the day before. Show zero when nobody visited.",
         table("calendar", "day", [
+          ["2025-05-01"],
           ["2025-05-02"],
-          ["2025-05-03"]
+          ["2025-05-03"],
+          ["2025-05-04"],
+          ["2025-05-05"],
+          ["2025-05-06"]
         ]),
         table("visits", "uid|visited", [
           ["Alice","2025-05-01"],
+          ["Bob","2025-05-01"],
           ["Alice","2025-05-02"],
           ["Alice","2025-05-02"],
-          ["Bob","2025-05-02"]
+          ["Chloe","2025-05-02"],
+          ["Bob","2025-05-03"],
+          ["Dan","2025-05-03"],
+          ["Chloe","2025-05-06"]
         ]),
-        sql(`WITH daily AS (SELECT DISTINCT uid, visited FROM visits)
-SELECT c.day, COUNT(DISTINCT CASE WHEN visited = c.day THEN uid END) AS dau,
-       COUNT(DISTINCT uid) AS two_day_users
-FROM calendar c LEFT JOIN daily d ON d.visited BETWEEN c.day - 1 AND c.day
-GROUP BY c.day ORDER BY c.day;`),
-        table("daily · one visit per user and date", "uid|visited", [
+        sql(`WITH daily AS (
+    SELECT DISTINCT
+        uid,
+        visited
+    FROM visits
+)
+
+SELECT
+    c.day,
+    COUNT(DISTINCT CASE
+        WHEN d.visited = c.day THEN d.uid
+    END) AS dau,
+    COUNT(DISTINCT d.uid) AS two_day_users
+FROM calendar AS c
+LEFT JOIN daily AS d
+    ON d.visited BETWEEN c.day - 1 AND c.day
+GROUP BY c.day
+ORDER BY c.day;`),
+        "Alice visited twice on May 2. SELECT DISTINCT keeps one row for that date and a separate row for her May 1 visit.",
+        table("daily · one row per user per day", "uid|visited", [
           ["Alice","2025-05-01"],
+          ["Bob","2025-05-01"],
           ["Alice","2025-05-02"],
-          ["Bob","2025-05-02"]
+          ["Chloe","2025-05-02"],
+          ["Bob","2025-05-03"],
+          ["Dan","2025-05-03"],
+          ["Chloe","2025-05-06"]
         ]),
-        table("Window join before counting", "day|uid|visited|Counts toward DAU?", [
-          ["2025-05-02","Alice","2025-05-01",false],
-          ["2025-05-02","Alice","2025-05-02",true],
-          ["2025-05-02","Bob","2025-05-02",true],
-          ["2025-05-03","Alice","2025-05-02",false],
-          ["2025-05-03","Bob","2025-05-02",false]
+        "For each report day, the join brings in yesterday’s and today’s visits. The CASE expression returns a name only for today’s visits. Count distinct names in the last column for DAU and in d.uid for the two-day total. Both counts ignore NULL.",
+        table("Window join before counting", "c.day|d.visited|d.uid|CASE result for DAU", [
+          ["2025-05-01","2025-05-01","Alice","Alice"],
+          ["2025-05-01","2025-05-01","Bob","Bob"],
+          ["2025-05-02","2025-05-01","Alice",null],
+          ["2025-05-02","2025-05-01","Bob",null],
+          ["2025-05-02","2025-05-02","Alice","Alice"],
+          ["2025-05-02","2025-05-02","Chloe","Chloe"],
+          ["2025-05-03","2025-05-02","Alice",null],
+          ["2025-05-03","2025-05-02","Chloe",null],
+          ["2025-05-03","2025-05-03","Bob","Bob"],
+          ["2025-05-03","2025-05-03","Dan","Dan"],
+          ["2025-05-04","2025-05-03","Bob",null],
+          ["2025-05-04","2025-05-03","Dan",null],
+          ["2025-05-05",null,null,null],
+          ["2025-05-06","2025-05-06","Chloe","Chloe"]
         ]),
+        "On May 2, the join produces four rows but Alice appears twice. Only three distinct users visited across the two days. On May 3, the four rows belong to four different users.",
         table("Result", "day|dau|two_day_users", [
-          ["2025-05-02",2,2],
-          ["2025-05-03",0,2]
+          ["2025-05-01",2,2],
+          ["2025-05-02",2,3],
+          ["2025-05-03",2,4],
+          ["2025-05-04",0,2],
+          ["2025-05-05",0,0],
+          ["2025-05-06",1,1]
         ]),
-        "Alice visited on both May 1 and May 2, so she appears twice in the May 2 window but counts only once. Bob also visited on May 2. Nobody visited on May 3, but its two-day window still includes both users from May 2.",
-        recap("Count each user once per reporting window", "Report day|Window|Distinct users|Count", [
-          ["May 2","May 2","Alice, Bob",2],
-          ["May 2","May 1–2","Alice, Bob",2],
-          ["May 3","May 3","None",0],
-          ["May 3","May 2–3","Alice, Bob",2]
+        "Nobody visited on May 4 or May 5. On May 4, Bob and Dan still count because they visited on May 3. On May 5, those visits fall outside the window. The LEFT JOIN keeps the calendar date, so both counts are zero.",
+        recap("Who counts on each report day?", "Day|Visited today|DAU|Visited today or yesterday|Two-day count", [
+          ["May 1","Alice, Bob",2,"Alice, Bob",2],
+          ["May 2","Alice, Chloe",2,"Alice, Bob, Chloe",3],
+          ["May 3","Bob, Dan",2,"Alice, Bob, Chloe, Dan",4],
+          ["May 4","None",0,"Bob, Dan",2],
+          ["May 5","None",0,"None",0],
+          ["May 6","Chloe",1,"Chloe",1]
         ])
       )
     ),
