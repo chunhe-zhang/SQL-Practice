@@ -11,10 +11,41 @@
   <script type="module" src="./catalog.js?v=74"></script>
   <link rel="stylesheet" href="./editor/editor.css?v=2">
   <link rel="stylesheet" href="./interface.css?v=19">
+  <style>
+    .catalog:has(#page.overview) .modes { position: relative; }
+    .modes a.live-coding-back { display: none; }
+    .catalog:has(#page.overview) .modes a.live-coding-back {
+      position: absolute;
+      top: calc(100% + .75rem);
+      left: 0;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .5rem .8rem;
+      border: 1px solid var(--cyan);
+      border-radius: .6rem;
+      color: var(--cyan);
+      background: var(--wash);
+      font-size: .94rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .catalog:has(#page.overview) .modes a.live-coding-back:is(:hover, :focus-visible) {
+      background: var(--cyan);
+      color: #080e18;
+    }
+    @media (max-width: 42rem) {
+      .catalog main.wrap.overview { padding-top: 3.75rem; }
+    }
+  </style>
 </head>
 <body class="catalog">
   <header>
     <nav class="wrap top modes" aria-label="Study modes">
+      <a class="live-coding-back" href="https://chunhe-zhang.github.io/Personal-Website/live-coding.html" aria-label="Back to Live Coding">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Live Coding
+      </a>
       <a class="brand" href="./"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3.3"/><path d="M4 5.5v13c0 4.4 16 4.4 16 0v-13M4 12c0 4.4 16 4.4 16 0"/></svg>SQL Live Coding</a>
       <a href="./">Learn</a>
       <a href="?mode=practice">Practice</a>
