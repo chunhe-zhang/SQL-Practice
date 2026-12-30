@@ -83,7 +83,9 @@ const resumeKey = 'sql-practice:last-topic';
 
 function overview() {
   page.classList.add('overview');
-  const lead = page.querySelector('.page-heading');
+  const lead = node('section', '', 'course-progress');
+  lead.setAttribute('aria-label', 'Learning progress');
+  page.append(lead);
   const pathInfo = node('div', '', 'path-info');
   const resume = link('./', '', 'cta');
   resume.id = 'resume';
@@ -91,7 +93,7 @@ function overview() {
   lead.append(pathInfo);
   if (track === 'all') lead.append(node('div', '', 'path-meters'));
   const line = node('div', '', 'section-line');
-  line.append(node('h2', 'Chapters'), trackPicker());
+  line.append(node('h1', 'Chapters'), trackPicker());
   page.append(line);
 }
 
@@ -222,7 +224,6 @@ function renderLearn(bank) {
   if (!topic) {
     if (!chapter) {
       const list = node('div', '', 'topic-list');
-      heading('SQL Live Coding', 'Learn SQL functions in Knowledge. Practice reusable interview solutions in Patterns.');
       overview();
       chapters.forEach(section => {
         if (!visible(section.parts).length) return;

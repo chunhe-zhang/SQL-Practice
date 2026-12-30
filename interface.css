@@ -37,14 +37,14 @@ h1,h2,h3 {text-wrap:pretty;letter-spacing:-.025em}
 h1 {font-size:clamp(1.85rem,4vw,2.6rem);font-weight:700;line-height:1.15;letter-spacing:-.035em}
 .catalog main.wrap {padding-block:2.6rem 5rem}
 .page-heading p,.topic-card p {line-height:1.55}
-.overview .page-heading,.mock-page .page-heading {position:relative;isolation:isolate;padding:1.25rem 0 1.6rem;margin:0}
-.overview .page-heading::before,.mock-page .page-heading::before {
+.mock-page .page-heading {position:relative;isolation:isolate;padding:1.25rem 0 1.6rem;margin:0}
+.mock-page .page-heading::before {
   content:"";position:absolute;inset:-1rem 0 -1rem auto;width:34%;z-index:-1;
   background:url("./path.svg") no-repeat center/contain;
 }
-.overview h1,.mock-page h1 {font-size:clamp(2.2rem,4vw,3.05rem)}
-.overview .page-heading>*,.mock-page .page-heading>* {max-width:66%}
-.overview .page-heading p,.mock-page .page-heading p {margin-top:.8rem;max-width:min(62%,37rem);font-size:1.04rem}
+.mock-page h1 {font-size:clamp(2.2rem,4vw,3.05rem)}
+.mock-page .page-heading>* {max-width:66%}
+.mock-page .page-heading p {margin-top:.8rem;max-width:min(62%,37rem);font-size:1.04rem}
 .path-info,.section-line,.chapter-progress,.lesson-nav {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .path-info {margin-top:1.5rem;font-size:.875rem;color:var(--muted)}
 .cta,button.primary {display:inline-flex;align-items:center;background:var(--cyan);color:#0d1822;line-height:1.4;font-size:.93rem;text-decoration:none;font-weight:700;padding:.72rem 1.15rem;border-radius:.6rem;border:0}
@@ -144,11 +144,11 @@ button,.home-link {border-radius:.58rem;font-weight:600;font-size:.93rem;padding
   .modes {gap:0;justify-content:space-between;padding-top:.85rem}
   .modes a.brand {flex-basis:100%}
   .modes a:not(.brand) {padding:.92rem .28rem;font-size:.88rem}
-  .overview .page-heading::before,.mock-page .page-heading::before {display:none}
-  .overview .page-heading>*,.mock-page .page-heading>*,.overview .page-heading p,.mock-page .page-heading p {max-width:none}
+  .mock-page .page-heading::before {display:none}
+  .mock-page .page-heading>*,.mock-page .page-heading p {max-width:none}
   .exercise-nav.wrap {width:calc(100% - 2rem)}
-  .overview .page-heading,.mock-page .page-heading {padding:.15rem 0 .5rem}
-  .overview h1,.mock-page h1 {font-size:2rem}
+  .mock-page .page-heading {padding:.15rem 0 .5rem}
+  .mock-page h1 {font-size:2rem}
   .path-info {gap:.7rem;font-size:.8rem;margin-top:1.15rem}
   .section-line {margin:1.4rem 0 .7rem}
   .topic-list {gap:.78rem}
@@ -640,7 +640,6 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
   border-radius:.3rem;background:color-mix(in srgb,currentColor 11%,transparent);padding:0 .34rem;
 }
 .path-meters,.learning .chapter-progress {display:grid;gap:.4rem;width:100%;align-items:center}
-.overview .page-heading .path-meters {margin-top:1.1rem;width:min(100%,33rem)}
 .track-meter {
   color:var(--track);display:grid;align-items:center;gap:.85rem;
   grid-template-columns:6.2rem minmax(2rem,1fr) 4rem;font-size:.94rem;font-weight:570;
@@ -707,4 +706,73 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 }
 @media(max-width:24rem) {
   .track-picker a {font-size:.8rem;padding:.5rem .42rem}
+}
+
+/* Keep the return link and brand together on the course home page. */
+.course-brand {display:contents}
+.modes a.live-coding-back {display:none}
+.catalog:has(#page.overview) .course-brand {
+  display:flex;align-items:center;gap:1.1rem;margin-right:auto;
+}
+.catalog:has(#page.overview) .modes a.live-coding-back {
+  display:inline-flex;align-items:center;gap:.42rem;
+  padding:.5rem .8rem;
+  border:1px solid color-mix(in srgb,var(--cyan) 70%,transparent);
+  border-radius:.6rem;
+  color:var(--cyan);background:var(--wash);
+  font-size:.93rem;font-weight:600;text-decoration:none;
+}
+.catalog:has(#page.overview) .modes a.live-coding-back:is(:hover,:focus-visible) {
+  background:var(--cyan);color:#080e18;
+}
+.catalog main.wrap.overview {padding-top:1.5rem}
+.overview .course-progress {
+  position:relative;
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:clamp(10rem,14vw,12rem);
+  gap:1.3rem;
+}
+.course-progress::after {
+  content:"";position:absolute;inset:0 3% 0 auto;width:32%;
+  background:url("./path.svg") center/contain no-repeat;
+  pointer-events:none;
+}
+.course-progress .path-info,.course-progress .path-meters {width:min(61%,49rem)}
+.course-progress .path-info {margin:0;flex-wrap:nowrap;gap:1.4rem}
+.course-progress .cta {flex:none;justify-content:center}
+.course-progress .path-status {flex:1;min-width:0;gap:.55rem 1rem}
+.course-progress .path-status progress {height:.55rem}
+.course-progress .path-meters {gap:.65rem}
+.course-progress .track-meter {font-size:1rem}
+.overview .section-line {margin-top:1.2rem}
+.overview .section-line h1 {margin:0;font-size:1.28rem;letter-spacing:-.025em}
+@media (max-width:50rem) {
+  .catalog:has(#page.overview) .modes {gap:0;justify-content:space-between;padding-top:.8rem}
+  .catalog:has(#page.overview) .course-brand {width:100%;gap:.85rem}
+  .catalog:has(#page.overview) .modes a.brand {flex-basis:auto}
+  .catalog:has(#page.overview) .modes a.live-coding-back {min-height:2.625rem}
+  .catalog:has(#page.overview) .modes > a {padding:.92rem .25rem}
+}
+@media (max-width:54rem) {
+  .course-progress .path-info,.course-progress .path-meters {width:71%}
+  .course-progress .path-info {gap:1rem}
+  .course-progress::after {width:26%;right:0}
+}
+@media (max-width:45rem) {
+  .overview .course-progress {min-height:0;gap:1.1rem}
+  .course-progress::after {content:none}
+  .course-progress .path-info,.course-progress .path-meters {width:100%}
+  .course-progress .track-meter {font-size:.93rem}
+  .overview .section-line {margin-top:1.85rem}
+}
+@media (max-width:32rem) {
+  .catalog:has(#page.overview) .course-brand {gap:clamp(.5rem,3vw,.85rem)}
+  .catalog:has(#page.overview) .modes a.live-coding-back {padding:.52rem .6rem;font-size:.84rem;gap:.3rem}
+  .catalog:has(#page.overview) .modes a.brand {gap:.48rem;font-size:clamp(.9rem,4.25vw,1.06rem)}
+  .catalog:has(#page.overview) .course-brand .mark {width:1.9rem;height:1.9rem}
+  .course-progress .path-info {flex-direction:column;align-items:stretch;gap:1.1rem}
+  .course-progress .path-status {width:100%;flex:none}
+}
+@media (max-width:21rem) {
+  .catalog:has(#page.overview) .modes a.live-coding-back {font-size:.76rem;padding-inline:.4rem}
 }
