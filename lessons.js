@@ -3874,10 +3874,10 @@ ORDER BY store_id, month_start;`),
           ["2025-05-03"]
         ]),
         table("visits", "uid|visited", [
-          [1,"2025-05-01"],
-          [1,"2025-05-02"],
-          [1,"2025-05-02"],
-          [2,"2025-05-02"]
+          ["Alice","2025-05-01"],
+          ["Alice","2025-05-02"],
+          ["Alice","2025-05-02"],
+          ["Bob","2025-05-02"]
         ]),
         sql(`WITH daily AS (SELECT DISTINCT uid, visited FROM visits)
 SELECT c.day, COUNT(DISTINCT CASE WHEN visited = c.day THEN uid END) AS dau,
@@ -3885,25 +3885,27 @@ SELECT c.day, COUNT(DISTINCT CASE WHEN visited = c.day THEN uid END) AS dau,
 FROM calendar c LEFT JOIN daily d ON d.visited BETWEEN c.day - 1 AND c.day
 GROUP BY c.day ORDER BY c.day;`),
         table("daily · one visit per user and date", "uid|visited", [
-          [1,"2025-05-01"],
-          [1,"2025-05-02"],
-          [2,"2025-05-02"]
+          ["Alice","2025-05-01"],
+          ["Alice","2025-05-02"],
+          ["Bob","2025-05-02"]
         ]),
         table("Window join before counting", "day|uid|visited|Counts toward DAU?", [
-          ["2025-05-02",1,"2025-05-01",false],
-          ["2025-05-02",1,"2025-05-02",true],
-          ["2025-05-02",2,"2025-05-02",true],
-          ["2025-05-03",1,"2025-05-02",false],
-          ["2025-05-03",2,"2025-05-02",false]
+          ["2025-05-02","Alice","2025-05-01",false],
+          ["2025-05-02","Alice","2025-05-02",true],
+          ["2025-05-02","Bob","2025-05-02",true],
+          ["2025-05-03","Alice","2025-05-02",false],
+          ["2025-05-03","Bob","2025-05-02",false]
         ]),
         table("Result", "day|dau|two_day_users", [
           ["2025-05-02",2,2],
           ["2025-05-03",0,2]
         ]),
-        "May 1 and 2 have daily counts 1 and 2. Their union contains only users 1 and 2. May 3 has no new visits but both users remain in its lookback window.",
-        recap("Count each user once per reporting window", "Method|May 2|May 3", [
-          ["COUNT(DISTINCT uid) on the day",2,0],
-          ["COUNT(DISTINCT uid) over two days",2,2]
+        "Alice visited on both May 1 and May 2, so she appears twice in the May 2 window but counts only once. Bob also visited on May 2. Nobody visited on May 3, but its two-day window still includes both users from May 2.",
+        recap("Count each user once per reporting window", "Report day|Window|Distinct users|Count", [
+          ["May 2","May 2","Alice, Bob",2],
+          ["May 2","May 1–2","Alice, Bob",2],
+          ["May 3","May 3","None",0],
+          ["May 3","May 2–3","Alice, Bob",2]
         ])
       )
     ),
