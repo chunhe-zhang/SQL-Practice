@@ -59,6 +59,49 @@ export function difference(original, edited) {
   return '';
 }
 
+// Ignore layout between tokens only. Keep quoted text, comments, numbers and
+// compound operators intact. Unrecognized syntax goes through PostgreSQL.
+function layoutTokens(sql) {
+  const token = new RegExp([
+    /--[^\r\n]*|\/\*[\s\S]*?\*\//,
+    /[eE]'(?:\\[\s\S]|''|[^'\\])*'/,
+    /(?:[bBxXnN]|[uU]&)?'(?:''|[^'])*'/,
+    /(?:[uU]&)?"(?:""|[^"])*"/,
+    /(\$(?:[a-zA-Z_]\w*)?\$)[\s\S]*?\1/,
+    /[a-zA-Z_][\w$]*/,
+    /(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?/,
+    /::|[+\-*\/<>=~!@#%^&|?]+|[(),;:.\[\]]/
+  ].map(pattern => pattern.source).join('|'), 'y');
+  const space = /[ \t\n\r\f]+/y;
+  const tokens = [];
+  let index = 0;
+  while (index < sql.length) {
+    space.lastIndex = index;
+    if (space.test(sql)) index = space.lastIndex;
+    if (index === sql.length) break;
+    token.lastIndex = index;
+    const part = token.exec(sql)?.[0];
+    if (!part) return null;
+    // Newlines can concatenate adjacent string literals. Nested comments
+    // and ambiguous token boundaries also need a real parser.
+    if (part.startsWith("'") && tokens.at(-1)?.endsWith("'")) return null;
+    if (part.startsWith('/*') && (!part.endsWith('*/') || part.includes('/*', 2))) return null;
+    if (/^[+\-*\/<>=~!@#%^&|?]/.test(part) && !part.startsWith('--') &&
+        !part.startsWith('/*') && /--|\/\*/.test(part)) return null;
+    if (/^\.?\d/.test(part) && /[a-zA-Z_$]/.test(sql[token.lastIndex] || '')) return null;
+    tokens.push(part);
+    index = token.lastIndex;
+  }
+  return tokens;
+}
+
+export function sameSqlTokens(before, after) {
+  if (before === after) return true;
+  const a = layoutTokens(before);
+  const b = layoutTokens(after);
+  return a !== null && b !== null && a.length === b.length && a.every((part, i) => part === b[i]);
+}
+
 function element(tag, text = '', className = '') {
   const el = document.createElement(tag);
   el.className = className;
@@ -74,7 +117,10 @@ function attachEditor(pre, tables, key, label) {
   const title = element('strong', 'SQL template');
   const reset = element('button', 'Reset');
   const copy = element('button', 'Copy SQL');
-  const valid = element('button', 'Valid', 'check-sql');
+  const save = element('button', 'Save', 'check-sql');
+  const badge = element('span', '', 'sql-save-state');
+  badge.setAttribute('role', 'status');
+  title.append(badge);
   const message = element('div', '', 'sql-feedback');
   message.setAttribute('role', 'status');
   const input = element('textarea');
@@ -83,9 +129,9 @@ function attachEditor(pre, tables, key, label) {
   input.setAttribute('aria-label', label);
   input.value = original;
   reset.title = 'Restore the original SQL';
-  valid.title = 'Compare sample results and save matching SQL on this device (Ctrl/⌘ + Enter)';
-  valid.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
-  bar.append(title, reset, copy, valid);
+  save.title = 'Save on this device. SQL changes are checked against the sample data (Ctrl/⌘ + Enter).';
+  save.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
+  bar.append(title, reset, copy, save);
   pane.append(bar, message, input);
   pre.replaceWith(pane);
 
@@ -107,22 +153,24 @@ function attachEditor(pre, tables, key, label) {
     clearTimeout(timeout);
     worker?.terminate();
     worker = null;
-    valid.disabled = false;
-    valid.textContent = 'Valid';
+    save.disabled = false;
+    save.textContent = 'Save';
   }
 
   function changed() {
     stop();
     reset.disabled = input.value === original && saved === original;
-    title.textContent = input.value !== saved ? 'SQL template · Edited' :
-      saved === original ? 'SQL template' : 'SQL template · Saved';
+    badge.textContent = input.value !== saved ? 'Edited' : saved === original ? '' : '✓ Saved';
+    badge.classList.toggle('saved', input.value === saved);
     feedback('idle', '');
   }
   input.addEventListener('input', changed);
   changed();
 
   reset.addEventListener('click', () => {
-    try { localStorage.removeItem(key); } catch {}
+    try { localStorage.removeItem(key); } catch {
+      return feedback('error', 'Cannot reset saved SQL. Check browser storage.');
+    }
     saved = original;
     if (view) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: original } });
@@ -130,7 +178,6 @@ function attachEditor(pre, tables, key, label) {
       input.value = original;
     }
     changed();
-    feedback('saved', 'Original SQL restored.');
     (view || input).focus();
   });
 
@@ -149,10 +196,25 @@ function attachEditor(pre, tables, key, label) {
     copyTimer = setTimeout(() => { copy.textContent = 'Copy SQL'; }, 1800);
   });
 
-  function validate() {
+  function persist(sql) {
+    try {
+      if (sql === original) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify({ original, sql }));
+    } catch {
+      return feedback('error', 'Could not save. Check browser storage.');
+    }
+    saved = sql;
+    changed();
+    badge.textContent = '✓ Saved';
+  }
+
+  function saveQuery() {
     if (worker) return;
     const sql = input.value;
     if (!sql.trim()) return feedback('error', 'Enter a query first.');
+    if (sameSqlTokens(saved, sql) || (saved !== original && sameSqlTokens(original, sql))) {
+      return persist(sql);
+    }
     function fail(text) {
       stop();
       feedback('error', text);
@@ -163,9 +225,9 @@ function attachEditor(pre, tables, key, label) {
       return fail('Could not start PostgreSQL. Please try again.');
     }
     const job = worker;
-    valid.disabled = true;
-    valid.textContent = 'Checking…';
-    feedback('busy', 'Loading PostgreSQL…');
+    save.disabled = true;
+    save.textContent = 'Checking…';
+    feedback('idle', '');
     timeout = setTimeout(() => fail('PostgreSQL took too long to load. Check your connection.'), 30000);
     job.onerror = () => {
       if (worker === job) fail('Could not load PostgreSQL. Check your connection and try again.');
@@ -175,7 +237,7 @@ function attachEditor(pre, tables, key, label) {
       if (data.ready) {
         clearTimeout(timeout);
         timeout = setTimeout(() => fail('Query timed out. Revise your SQL and try again.'), 12000);
-        return feedback('busy', 'Comparing both queries on the sample data…');
+        return;
       }
       if (data.error) {
         const { message, position } = data.error;
@@ -186,33 +248,21 @@ function attachEditor(pre, tables, key, label) {
       const [reference, edited] = data.results[0];
       const mismatch = difference(reference, edited);
       if (mismatch) return feedback('error', 'Different result · ' + mismatch);
-      let note = '';
-      try {
-        if (sql === original) localStorage.removeItem(key);
-        else {
-          localStorage.setItem(key, JSON.stringify({ original, sql }));
-          note = ' Saved on this device.';
-        }
-        saved = sql;
-      } catch {
-        note = ' Local saving unavailable.';
-      }
-      changed();
-      feedback('match', '✓ Matches the original on the sample data.' + note);
+      persist(sql);
     };
     job.postMessage({ tables, datasets: ['sample'], query: [original, sql] });
   }
-  valid.addEventListener('click', validate);
+  save.addEventListener('click', saveQuery);
   input.rows = Math.max(3, input.value.split('\n').length);
   input.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault();
-      validate();
+      saveQuery();
     }
   });
   // Keep the native textarea usable if the optional editor bundle cannot load.
   import('./editor/sql-editor.js?v=4').then(({ mount }) => {
-    view = mount(input, tables, element('span'), validate);
+    view = mount(input, tables, element('span'), saveQuery);
     view.contentDOM.setAttribute('aria-label', label);
     view.contentDOM.removeAttribute('aria-describedby');
   }).catch(() => {});

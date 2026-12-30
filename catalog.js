@@ -1,4 +1,4 @@
-import { makeExamplesEditable } from './example-editor.js?v=1';
+import { makeExamplesEditable } from './example-editor.js?v=2';
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, currentTopic } from './progress.js?v=10';
 import { chapters, topics } from './lessons.js?v=41';

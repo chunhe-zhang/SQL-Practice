@@ -680,7 +680,9 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .example-sql .template-row .check-sql {background:var(--cyan);border-color:var(--cyan);color:#04191e;font-weight:700;min-width:5em}
 .example-sql .sql-feedback {font-size:.87em;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 .example-sql .sql-feedback:not(:empty) {margin:.25em 0 .6em}
-.example-sql .sql-feedback[data-state=match] {color:var(--green)}
+.example-sql .sql-save-state {font-size:.92em;font-weight:550;color:var(--muted)}
+.example-sql .sql-save-state:not(:empty) {margin-left:.8em}
+.example-sql .sql-save-state.saved {color:var(--green)}
 .example-sql .sql-feedback[data-state=error] {color:#ffada5}
 .example-sql.code-pane :is(.cm-editor,textarea) {
   background:#000;height:auto;min-height:0;border:1px solid var(--frame);
