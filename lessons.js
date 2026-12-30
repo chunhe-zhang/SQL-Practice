@@ -4016,51 +4016,61 @@ FROM runs ORDER BY device, seq;`),
       )
     ),
     lesson("consecutive-values", "Consecutive Values", [1115],
-      "Group adjacent equal values into runs, even when sequence numbers have gaps.",
-      guide("Does a different value break a streak even when the next event comes immediately?",
-        ["Order the full history within each entity.","Flag the first row and each change of value.","Accumulate the flags into run IDs, then count rows within each run."],
-        "Filtering for failures before finding the boundaries erases the successes that separate failure runs."),
+      "Find streaks of a target value by counting the events that interrupt them.",
+      guide("Are you looking for consecutive events that meet one condition, even if sequence numbers skip?",
+        ["Order all events within each account.","Count interruptions up to the current row. The count stays constant throughout a streak.","Keep the target rows and group them by account and interruption count."],
+        "Keep the interruptions until after the window calculation. Filtering them out first makes separate streaks look like one long streak."),
       [
-        table("Build a run ID", "Expression|Meaning", [
-          ["LAG(status) OVER (PARTITION BY account ORDER BY seq)","Read the previous event in this account. Sequence numbers need only be unique within the account."],
-          ["CASE WHEN status = prev THEN 0 ELSE 1 END","For non-NULL statuses, mark a new run on the first row or after a change."],
-          ["SUM(is_start) OVER (PARTITION BY account ORDER BY seq ROWS UNBOUNDED PRECEDING)","Increase the run ID at each boundary."],
-          ["GROUP BY account, run_id","Count each contiguous block separately."]
+        table("Count interruptions", "Expression|Meaning", [
+          ["CASE WHEN status != target THEN 1 END","For a non-NULL status, return 1 when it breaks the streak and NULL when it matches the target."],
+          ["COUNT(expression) OVER (...)","Count only non-NULL results. With no interruptions yet, the count is 0."],
+          ["ROWS UNBOUNDED PRECEDING","Include every row from the start of the ordered partition through the current row."],
+          ["GROUP BY account, run_id","After filtering to the target status, count each streak separately within its account."]
         ]),
-        "Here consecutive means adjacent in event order. A date streak instead requires consecutive calendar dates. For a fixed test of three in a row, you can also compare the current value with LAG at offsets 1 and 2."
+        "For a single target, one running count is enough. If you need runs of every status, LAG can compare each row with its predecessor. Mark the first row and each change, then take a running sum of those marks."
       ],
-      example("Three or more declines in a row", "Return the first and last sequence numbers and length of each run of at least three declined payments. A payment is either declined or paid.",
+      example("Three or more declines in a row", "For each account, return the first sequence number, last sequence number and length of every streak of at least three declined payments. Each status is declined or paid. Sequence numbers are unique within an account and may have gaps.",
         table("payments", "account|seq|status", [
           ["A",1,"declined"],["A",2,"declined"],["A",3,"paid"],["A",4,"declined"],["A",6,"declined"],["A",7,"declined"],
           ["B",1,"declined"],["B",2,"paid"],["B",3,"declined"]
         ]),
-        sql(`WITH previous AS (
-    SELECT account, seq, status,
-           LAG(status) OVER (PARTITION BY account ORDER BY seq) AS prev
+        sql(`WITH runs AS (
+    SELECT
+        account,
+        seq,
+        status,
+        COUNT(CASE WHEN status != 'declined' THEN 1 END) OVER (
+            PARTITION BY account
+            ORDER BY seq
+            ROWS UNBOUNDED PRECEDING
+        ) AS run_id
     FROM payments
-), runs AS (
-    SELECT account, seq, status,
-           SUM(CASE WHEN status = prev THEN 0 ELSE 1 END) OVER (
-               PARTITION BY account ORDER BY seq ROWS UNBOUNDED PRECEDING
-           ) AS run_id
-    FROM previous
 )
-SELECT account, MIN(seq) AS first_seq, MAX(seq) AS last_seq, COUNT(*) AS declines
+SELECT
+    account,
+    MIN(seq) AS first_seq,
+    MAX(seq) AS last_seq,
+    COUNT(*) AS declines
 FROM runs
 WHERE status = 'declined'
 GROUP BY account, run_id
 HAVING COUNT(*) >= 3
 ORDER BY account, first_seq;`),
-        table("Previous value, boundary flag and running ID", "account|seq|status|prev|Flag|run_id", [
-          ["A",1,"declined",null,1,1],["A",2,"declined","declined",0,1],["A",3,"paid","declined",1,2],
-          ["A",4,"declined","paid",1,3],["A",6,"declined","declined",0,3],["A",7,"declined","declined",0,3],
-          ["B",1,"declined",null,1,1],["B",2,"paid","declined",1,2],["B",3,"declined","paid",1,3]
+        table("1. Count paid events before filtering", "account|seq|status|CASE result|run_id", [
+          ["A",1,"declined",null,0],["A",2,"declined",null,0],["A",3,"paid",1,1],
+          ["A",4,"declined",null,1],["A",6,"declined",null,1],["A",7,"declined",null,1],
+          ["B",1,"declined",null,0],["B",2,"paid",1,1],["B",3,"declined",null,1]
         ]),
-        table("Declined runs before HAVING", "account|run_id|first_seq|last_seq|declines", [
-          ["A",1,1,2,2],["A",3,4,7,3],["B",1,1,1,1],["B",3,3,3,1]
+        "The CASE result is shown to explain COUNT. It is not a separate column in runs. Account A’s paid event at 3 raises run_id from 0 to 1. The next three declines leave it at 1. Account B starts its own count at 0.",
+        table("2. After WHERE status = 'declined'", "account|seq|status|run_id", [
+          ["A",1,"declined",0],["A",2,"declined",0],["A",4,"declined",1],["A",6,"declined",1],["A",7,"declined",1],
+          ["B",1,"declined",0],["B",3,"declined",1]
         ]),
-        table("Result", "account|first_seq|last_seq|declines", [["A",4,7,3]]),
-        "A’s paid event at 3 breaks the first run. Sequence numbers 4, 6 and 7 are consecutive observations, so COUNT(*) gives 3 even though 7 − 4 + 1 gives 4."
+        table("3. Grouped streaks before HAVING", "account|run_id|first_seq|last_seq|declines", [
+          ["A",0,1,2,2],["A",1,4,7,3],["B",0,1,1,1],["B",1,3,3,1]
+        ]),
+        "HAVING keeps only groups with at least three rows. Sequence numbers 4, 6 and 7 are adjacent events for A. COUNT(*) returns 3, while subtracting the endpoints would incorrectly count a payment at 5.",
+        table("Result", "account|first_seq|last_seq|declines", [["A",4,7,3]])
       )
     )
   ]),
