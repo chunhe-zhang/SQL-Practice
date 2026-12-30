@@ -4016,20 +4016,18 @@ FROM runs ORDER BY device, seq;`),
       )
     ),
     lesson("consecutive-values", "Consecutive Values", [1115],
-      "Find streaks of a target value by counting the events that interrupt them.",
-      guide("Are you looking for consecutive events that meet one condition, even if sequence numbers skip?",
-        ["Order all events within each account.","Count interruptions up to the current row. The count stays constant throughout a streak.","Keep the target rows and group them by account and interruption count."],
-        "Keep the interruptions until after the window calculation. Filtering them out first makes separate streaks look like one long streak."),
+      "Count interruptions for one target value or use LAG to find runs of every value.",
+      guide("Does the question name one target value, or can any repeated value qualify?",
+        ["Order the events for each entity. Two events are consecutive if no other event comes between them, even if their sequence numbers skip.","Assign a run_id to each row before filtering. Keep the same ID throughout a run.","Group by entity and run_id. Use HAVING COUNT(*) to keep runs that reach the required length."],
+        "Keep the full sequence until you assign run IDs. Filtering out a different state too early joins the runs on either side of it."),
       [
-        table("Count interruptions", "Expression|Meaning", [
-          ["CASE WHEN status != target THEN 1 END","For a non-NULL status, return 1 when it breaks the streak and NULL when it matches the target."],
-          ["COUNT(expression) OVER (...)","Count only non-NULL results. With no interruptions yet, the count is 0."],
-          ["ROWS UNBOUNDED PRECEDING","Include every row from the start of the ordered partition through the current row."],
-          ["GROUP BY account, run_id","After filtering to the target status, count each streak separately within its account."]
+        table("Choose a method", "Method|What to count", [
+          ["COUNT(CASE … END) OVER (…)","One target value. Count each interruption, then keep only the target rows. The count stays constant during a streak."],
+          ["LAG → CASE → SUM","Every value. Compare each row with the previous one. Add 1 for the first row or a change, and 0 otherwise."]
         ]),
-        "For a single target, one running count is enough. If you need runs of every status, LAG can compare each row with its predecessor. Mark the first row and each change, then take a running sum of those marks."
+        "Both methods use the same ordering rule. PARTITION BY restarts the calculation for each entity. ORDER BY determines which event comes next. ROWS UNBOUNDED PRECEDING makes the running count or sum include every row through the current one."
       ],
-      example("Three or more declines in a row", "For each account, return the first sequence number, last sequence number and length of every streak of at least three declined payments. Each status is declined or paid. Sequence numbers are unique within an account and may have gaps.",
+      example("1. One target value · Count interruptions", "For each account, return the first sequence number, last sequence number and length of every streak of at least three declined payments. Each status is declined or paid. Sequence numbers are unique within an account and may have gaps.",
         table("payments", "account|seq|status", [
           ["A",1,"declined"],["A",2,"declined"],["A",3,"paid"],["A",4,"declined"],["A",6,"declined"],["A",7,"declined"],
           ["B",1,"declined"],["B",2,"paid"],["B",3,"declined"]
@@ -4061,7 +4059,7 @@ ORDER BY account, first_seq;`),
           ["A",4,"declined",null,1],["A",6,"declined",null,1],["A",7,"declined",null,1],
           ["B",1,"declined",null,0],["B",2,"paid",1,1],["B",3,"declined",null,1]
         ]),
-        "The CASE result is shown to explain COUNT. It is not a separate column in runs. Account A’s paid event at 3 raises run_id from 0 to 1. The next three declines leave it at 1. Account B starts its own count at 0.",
+        "The CASE result column shows what COUNT receives. A decline produces NULL, which COUNT skips. A paid event produces 1. For account A, the payment at sequence 3 changes run_id from 0 to 1. Account B starts its own count at 0.",
         table("2. After WHERE status = 'declined'", "account|seq|status|run_id", [
           ["A",1,"declined",0],["A",2,"declined",0],["A",4,"declined",1],["A",6,"declined",1],["A",7,"declined",1],
           ["B",1,"declined",0],["B",3,"declined",1]
@@ -4071,6 +4069,67 @@ ORDER BY account, first_seq;`),
         ]),
         "HAVING keeps only groups with at least three rows. Sequence numbers 4, 6 and 7 are adjacent events for A. COUNT(*) returns 3, while subtracting the endpoints would incorrectly count a payment at 5.",
         table("Result", "account|first_seq|last_seq|declines", [["A",4,7,3]])
+      ),
+      example("2. Every state · Use LAG and a running SUM", "For each sensor, find every run of at least three readings in the same state. Return the state and the first and last sequence numbers. Each state is non-NULL. Sequence numbers are unique within a sensor and may have gaps.",
+        table("readings", "sensor|seq|state", [
+          ["East",10,"idle"],["East",11,"idle"],["East",12,"busy"],
+          ["East",14,"idle"],["East",16,"idle"],["East",17,"idle"],
+          ["West",10,"idle"],["West",12,"busy"],["West",13,"busy"],["West",15,"busy"]
+        ]),
+        "Both idle and busy can qualify. Compare each reading with the previous reading from the same sensor. Keep all states in the sequence.",
+        sql(`WITH tagged AS (
+    SELECT
+        sensor,
+        seq,
+        state,
+        LAG(state) OVER (
+            PARTITION BY sensor
+            ORDER BY seq
+        ) AS prev_state
+    FROM readings
+),
+runs AS (
+    SELECT
+        sensor,
+        seq,
+        state,
+        SUM(CASE WHEN state = prev_state THEN 0 ELSE 1 END) OVER (
+            PARTITION BY sensor
+            ORDER BY seq
+            ROWS UNBOUNDED PRECEDING
+        ) AS run_id
+    FROM tagged
+)
+SELECT
+    sensor,
+    state,
+    MIN(seq) AS first_seq,
+    MAX(seq) AS last_seq
+FROM runs
+GROUP BY sensor, state, run_id
+HAVING COUNT(*) >= 3
+ORDER BY sensor, first_seq;`),
+        table("1. tagged · LAG reads the previous state", "sensor|seq|state|prev_state", [
+          ["East",10,"idle",null],["East",11,"idle","idle"],["East",12,"busy","idle"],
+          ["East",14,"idle","busy"],["East",16,"idle","idle"],["East",17,"idle","idle"],
+          ["West",10,"idle",null],["West",12,"busy","idle"],["West",13,"busy","busy"],["West",15,"busy","busy"]
+        ]),
+        "At East 14, LAG reads the busy state at 12 even though 13 is absent. West starts a new partition, so its first prev_state is NULL even though East ended in idle.",
+        table("2. How CASE and SUM produce run_id", "sensor|seq|state|prev_state|CASE result|run_id", [
+          ["East",10,"idle",null,1,1],["East",11,"idle","idle",0,1],["East",12,"busy","idle",1,2],
+          ["East",14,"idle","busy",1,3],["East",16,"idle","idle",0,3],["East",17,"idle","idle",0,3],
+          ["West",10,"idle",null,1,1],["West",12,"busy","idle",1,2],["West",13,"busy","busy",0,2],["West",15,"busy","busy",0,2]
+        ]),
+        "The CASE result shows the input to SUM. Equal states add 0. A change adds 1. On the first row, comparing the state with NULL gives UNKNOWN, so CASE takes ELSE 1. The running sum starts at 1 for each sensor.",
+        table("3. Grouped runs before HAVING", "sensor|state|run_id|first_seq|last_seq|COUNT(*)", [
+          ["East","idle",1,10,11,2],["East","busy",2,12,12,1],["East","idle",3,14,17,3],
+          ["West","idle",1,10,10,1],["West","busy",2,12,15,3]
+        ]),
+        "East has five idle readings across two runs. Grouping by sensor and state alone would merge them. Including run_id keeps the two runs separate, so only the three readings in run 3 qualify for East.",
+        table("Result", "sensor|state|first_seq|last_seq", [
+          ["East","idle",14,17],["West","busy",12,15]
+        ]),
+        "For idle runs alone, you could filter to idle after computing run_id. Counting non-idle readings would give the same streaks with one fewer window calculation. Repeated Sensor States asks for every state, so keep them all."
       )
     )
   ]),
