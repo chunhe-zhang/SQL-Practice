@@ -1,3 +1,4 @@
+import { makeExamplesEditable } from './example-editor.js?v=1';
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, currentTopic } from './progress.js?v=10';
 import { chapters, topics } from './lessons.js?v=41';
@@ -319,29 +320,7 @@ function renderLearn(bank) {
   }
 
   highlightLesson(article);
-  if (topic.guide) {
-    for (const pre of examples.querySelectorAll('pre')) {
-      const row = node('div', '', 'template-row');
-      const copy = node('button', 'Copy SQL');
-      copy.type = 'button';
-      copy.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(pre.textContent);
-          copy.textContent = 'Copied ✓';
-        } catch {
-          const range = document.createRange();
-          range.selectNodeContents(pre);
-          const selection = window.getSelection();
-          selection.removeAllRanges();
-          selection.addRange(range);
-          copy.textContent = 'SQL selected';
-        }
-        setTimeout(() => { copy.textContent = 'Copy SQL'; }, 1800);
-      });
-      row.append(node('strong', 'SQL template'), copy);
-      pre.before(row);
-    }
-  }
+  makeExamplesEditable(examples, topic);
   page.append(article);
   const practice = node('section', '', 'lesson practice-links');
   const actions = node('div', '', 'lesson-actions');

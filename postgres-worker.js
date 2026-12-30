@@ -30,6 +30,15 @@ async function evaluate(db, tables, dataset, query, diagram) {
     await db.exec(`ALTER TABLE ${identifier(edge.from)} ADD FOREIGN KEY (${identifier(edge.field)})
                    REFERENCES ${identifier(edge.to)} (${identifier(edge.target)})`);
   }
+  // Lesson comparisons use the same sample tables and separate read-only transactions.
+  if (Array.isArray(query)) {
+    const [original, edited] = query;
+    return [await readResult(db, original), await readResult(db, edited)];
+  }
+  return readResult(db, query);
+}
+
+async function readResult(db, query) {
   const { fields, rows } = await db.transaction(async tx => {
     await tx.exec("SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = '4s'");
     return tx.query(query, [], queryOptions);

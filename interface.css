@@ -672,7 +672,30 @@ code,pre,textarea,.code-pane .cm-editor .cm-scroller,.cm-tooltip-autocomplete {f
 .template-row {display:flex;align-items:center;justify-content:space-between;gap:1em;color:var(--track);font-size:.88em;margin-top:1.3em}
 .template-row button {font:inherit;font-size:.92em;color:#f4f7ff;background:#17243a;border:1px solid #778aaa;border-radius:.45em;padding:.25em .7em;cursor:pointer}
 .template-row button:hover {border-color:var(--track)}
-.lesson .template-row + pre {margin-top:.5em}
+.example-sql {min-width:0;margin:1.25em 0}
+.example-sql .template-row {margin:0 0 .55em;gap:.55em;flex-wrap:wrap}
+.example-sql .template-row strong {margin-right:auto}
+.example-sql .template-row button {min-height:2.1rem;white-space:nowrap}
+.example-sql .template-row button:disabled {cursor:default;opacity:.55}
+.example-sql .template-row .check-sql {background:var(--cyan);border-color:var(--cyan);color:#04191e;font-weight:700;min-width:5em}
+.example-sql .sql-feedback {font-size:.87em;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.example-sql .sql-feedback:not(:empty) {margin:.25em 0 .6em}
+.example-sql .sql-feedback[data-state=match] {color:var(--green)}
+.example-sql .sql-feedback[data-state=error] {color:#ffada5}
+.example-sql.code-pane :is(.cm-editor,textarea) {
+  background:#000;height:auto;min-height:0;border:1px solid var(--frame);
+  border-left:3px solid var(--track);border-radius:.6rem;resize:none;
+  font:var(--code)/1.72 var(--mono)
+}
+.example-sql.code-pane textarea[hidden] {display:none}
+.example-sql.code-pane .cm-editor .cm-scroller {font-size:inherit;line-height:inherit}
+.example-sql .cm-editor:not(.cm-focused) :is(.cm-activeLine,.cm-activeLineGutter) {background:transparent}
+.example-sql .cm-editor .cm-gutters {font-size:.85em}
+@media(max-width:32rem) {
+  .example-sql .template-row strong {flex-basis:100%}
+  .example-sql .template-row {justify-content:flex-end;gap:.4em}
+  .example-sql .template-row button {padding-inline:.55em}
+}
 @media(max-width:42rem) {
   .track-picker {gap:.12rem;padding:.19rem}
   .track-picker a {font-size:.85rem;padding:.5rem .55rem;gap:.32rem}
