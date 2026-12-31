@@ -1,8 +1,8 @@
 import { makeExamplesEditable } from './example-editor.js?v=2';
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
 import { isSolved, lessonDone, currentTopic } from './progress.js?v=10';
-import { chapters, topics } from './lessons.js?v=43';
-import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=17';
+import { chapters, topics } from './lessons.js?v=44';
+import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=18';
 
 const params = new URLSearchParams(location.search);
 if (params.has('topic')) params.set('topic', currentTopic(params.get('topic')));

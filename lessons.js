@@ -4180,31 +4180,42 @@ FROM tagged GROUP BY day ORDER BY day;`),
       )
     ),
     lesson("cohort-age", "Cohort Age", [1024],
-      "Align customers by time since signup, even across a year boundary.",
-      guide("How many calendar months separate signup and activity?",
-        ["Find the signup month.","Convert the year and month differences into a month offset.","Count each member once per offset."],
-        "Dividing elapsed days by 30 miscounts month boundaries."),
+      "Compare signup groups by counting active members in month 0, month 1 and beyond.",
+      guide("Which signup group had more active members in the calendar month after joining?",
+        ["Label each member with their signup month. Everyone with the same label belongs to one cohort.",
+         "For each visit on or after signup, count the calendar month boundaries since the member joined. Call this offset age.",
+         "Group by cohort and age. Count each active member once per group."],
+        "Grouping by age alone pools all signup months. Grouping by cohort alone counts a member once across their entire history. Keep both columns to compare cohorts at the same age."),
       [
-        "A cohort groups people by a shared starting period. Month age counts the calendar month boundaries crossed from signup to activity. The signup month has age zero.",
-        table("Assigning a cohort and an age", "Expression|Meaning", [
-          ["DATE_TRUNC('month', signup_at)","Use the start of the signup month as the cohort key."],
-          ["EXTRACT(YEAR FROM activity_at) - EXTRACT(YEAR FROM signup_at) AS year_gap","Find the difference between the calendar years."],
-          ["EXTRACT(MONTH FROM activity_at) - EXTRACT(MONTH FROM signup_at) AS month_gap","Subtract the month numbers. This difference may be negative across New Year."],
-          ["12 * year_gap + month_gap","Combine both differences in the next query to get month age."],
-          ["COUNT(DISTINCT user_id)","Count each user once within each cohort and age."]
+        "A monthly activity report mixes new signups with people who joined earlier. Cohort analysis separates them so you can compare groups at the same point after signup. Age 0 is each group’s signup month. Age 1 is the next calendar month, even if only one day has passed.",
+        table("How to build one row per cohort and age", "SQL|What it does", [
+          ["WHERE day >= joined","Discard visits before signup. Compare the full dates so an earlier visit in the same month is excluded."],
+          ["CAST(DATE_TRUNC('month', joined) AS DATE) AS cohort","Label each member with the first day of their signup month. This label stays the same for every visit."],
+          ["EXTRACT(YEAR FROM day) - EXTRACT(YEAR FROM joined)","Find the year difference (year_gap)."],
+          ["EXTRACT(MONTH FROM day) - EXTRACT(MONTH FROM joined)","Find the difference in month numbers (month_gap). This can be negative across New Year."],
+          ["12 * year_gap + month_gap AS age","Convert the year difference to months and add the month difference. The query below puts both expressions directly into this formula."],
+          ["GROUP BY cohort, age","Keep signup groups separate and give each group one row for every age with activity."],
+          ["COUNT(DISTINCT id) AS active","Count each member once within the group, regardless of how many times they visited."]
         ]),
-        "Exclude activity before the actual signup time before reducing timestamps to months."
+        "Hold age fixed to compare signup groups at the same stage. Hold cohort fixed to follow one group over time. The result measures active members. To calculate a retention rate, you would also need the size of each cohort."
       ],
-      example("December signups in January", "Count active members per observed cohort month. Ignore activity before signup.",
+      example("Compare December and January signups", "For each signup month, count distinct members who visited in each month with activity. Which group had more active members in month 1?",
         table("members", "id|joined", [
-          [1,"2024-12-31"],
-          [2,"2024-12-04"]
+          ["Ava","2024-12-31"],
+          ["Ben","2024-12-04"],
+          ["Cara","2025-01-03"],
+          ["Dan","2025-01-20"]
         ]),
         table("activity", "id|day", [
-          [1,"2025-01-01"],
-          [1,"2025-01-05"],
-          [2,"2024-12-20"],
-          [2,"2025-01-03"]
+          ["Ben","2024-12-20"],
+          ["Ava","2024-12-31"],
+          ["Ava","2025-01-01"],
+          ["Ava","2025-01-05"],
+          ["Cara","2025-01-05"],
+          ["Dan","2025-01-18"],
+          ["Dan","2025-01-20"],
+          ["Cara","2025-02-01"],
+          ["Dan","2025-02-07"]
         ]),
         sql(`WITH ages AS (
   SELECT id, CAST(DATE_TRUNC('month', joined) AS DATE) AS cohort,
@@ -4214,21 +4225,51 @@ FROM tagged GROUP BY day ORDER BY day;`),
 )
 SELECT cohort, age, COUNT(DISTINCT id) AS active
 FROM ages GROUP BY cohort, age ORDER BY cohort, age;`),
-        table("Joined rows and month age", "id|joined|day|cohort|age", [
-          [1,"2024-12-31","2025-01-01","2024-12-01",1],
-          [1,"2024-12-31","2025-01-05","2024-12-01",1],
-          [2,"2024-12-04","2024-12-20","2024-12-01",0],
-          [2,"2024-12-04","2025-01-03","2024-12-01",1]
+        table("1. Match visits to members and check the signup date", "id|joined|day|day >= joined", [
+          ["Ben","2024-12-04","2024-12-20",true],
+          ["Ava","2024-12-31","2024-12-31",true],
+          ["Ava","2024-12-31","2025-01-01",true],
+          ["Ava","2024-12-31","2025-01-05",true],
+          ["Cara","2025-01-03","2025-01-05",true],
+          ["Dan","2025-01-20","2025-01-18",false],
+          ["Dan","2025-01-20","2025-01-20",true],
+          ["Cara","2025-01-03","2025-02-01",true],
+          ["Dan","2025-01-20","2025-02-07",true]
+        ]),
+        "Dan’s January 18 visit came before he joined. Comparing just the months would keep it by mistake.",
+        table("2. The same visit date can have two different ages", "id|day|cohort|12 × year gap + month gap|age", [
+          ["Ava","2025-01-05","2024-12-01","12 × 1 + (1 − 12)",1],
+          ["Cara","2025-01-05","2025-01-01","12 × 0 + (1 − 1)",0]
+        ]),
+        "January is Ava’s first month after signup and Cara’s signup month. To compare them at age 1, look at Ava in January and Cara in February.",
+        table("ages · one row per valid visit", "id|cohort|age", [
+          ["Ben","2024-12-01",0],
+          ["Ava","2024-12-01",0],
+          ["Ava","2024-12-01",1],
+          ["Ava","2024-12-01",1],
+          ["Cara","2025-01-01",0],
+          ["Dan","2025-01-01",0],
+          ["Cara","2025-01-01",1],
+          ["Dan","2025-01-01",1]
+        ]),
+        "Each pair of cohort and age forms a separate group. Ava visited twice in January, so her ID appears twice in the same group. DISTINCT counts her once.",
+        table("3. GROUP BY cohort, age", "cohort|age|IDs in group|Distinct IDs", [
+          ["2024-12-01",0,"Ben, Ava","Ben, Ava"],
+          ["2024-12-01",1,"Ava, Ava","Ava"],
+          ["2025-01-01",0,"Cara, Dan","Cara, Dan"],
+          ["2025-01-01",1,"Cara, Dan","Cara, Dan"]
         ]),
         table("Result", "cohort|age|active", [
-          ["2024-12-01",0,1],
-          ["2024-12-01",1,2]
+          ["2024-12-01",0,2],
+          ["2024-12-01",1,1],
+          ["2025-01-01",0,2],
+          ["2025-01-01",1,2]
         ]),
-        "Member 1 has two January events. COUNT(DISTINCT id) counts that member once in January.",
-        recap("December 2024 signup · January 2025 activity", "Part|Arithmetic|Result", [
-          ["Year difference","12 × (2025 − 2024)",12],
-          ["Month difference","1 − 12",-11],
-          ["Age in months","12 − 11",1]
+        "The January cohort had more active members in month 1. Dropping cohort from GROUP BY would combine both groups and hide that difference.",
+        recap("Why keep cohort in GROUP BY? Compare age 1 only", "Grouping|Signup cohort|Activity month|Distinct IDs|Count", [
+          ["GROUP BY cohort, age","Dec 2024","Jan 2025","Ava",1],
+          ["GROUP BY cohort, age","Jan 2025","Feb 2025","Cara, Dan",2],
+          ["GROUP BY age","Both","Jan and Feb 2025","Ava, Cara, Dan",3]
         ])
       )
     ),
