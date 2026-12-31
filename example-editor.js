@@ -1,3 +1,4 @@
+import { records } from './records.js';
 // A worked example can contain several queries that share the same input tables.
 function columnType(rows, index) {
   const values = rows.map(row => row[index]).filter(value => value != null);
@@ -138,7 +139,7 @@ function attachEditor(pre, tables, key, label) {
   let saved = original;
   let view, worker, timeout, copyTimer;
   try {
-    const draft = JSON.parse(localStorage.getItem(key));
+    const draft = JSON.parse(records.getItem(key));
     if (draft?.original === original && typeof draft.sql === 'string') {
       saved = input.value = draft.sql;
     }
@@ -168,7 +169,7 @@ function attachEditor(pre, tables, key, label) {
   changed();
 
   reset.addEventListener('click', () => {
-    try { localStorage.removeItem(key); } catch {
+    try { records.removeItem(key); } catch {
       return feedback('error', 'Cannot reset saved SQL. Check browser storage.');
     }
     saved = original;
@@ -198,8 +199,8 @@ function attachEditor(pre, tables, key, label) {
 
   function persist(sql) {
     try {
-      if (sql === original) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify({ original, sql }));
+      if (sql === original) records.removeItem(key);
+      else records.setItem(key, JSON.stringify({ original, sql }));
     } catch {
       return feedback('error', 'Could not save. Check browser storage.');
     }

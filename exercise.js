@@ -1,6 +1,7 @@
+import { records } from './records.js';
 import { practiceOrigin } from './practice-topics.js?v=1';
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=10';
+import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=11';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=19';
 
 const form = document.querySelector('#query-form');
@@ -311,7 +312,7 @@ function showDatabaseError(error, query) {
 
 function restoreProgress(key) {
   try {
-    const progress = JSON.parse(localStorage.getItem(key));
+    const progress = JSON.parse(records.getItem(key));
     if (typeof progress?.query !== 'string') return;
     editor.value = progress.query;
     if (progress.passed === true) {
@@ -326,9 +327,9 @@ function restoreProgress(key) {
 function saveProgress(key, passed = false) {
   try {
     if (editor.value) {
-      localStorage.setItem(key, JSON.stringify({ query: editor.value, passed, suiteVersion }));
+      records.setItem(key, JSON.stringify({ query: editor.value, passed, suiteVersion }));
     } else {
-      localStorage.removeItem(key);
+      records.removeItem(key);
     }
   } catch {
     // The editor and grader still work when browser storage is unavailable.

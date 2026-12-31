@@ -1,15 +1,16 @@
+import { records } from './records.js';
 // A solved exercise stays solved when the draft is edited or a mock round ends.
 const prefix = 'sql-practice:';
 const memory = new Map();
 
 function read(key) {
   if (memory.has(key)) return memory.get(key);
-  try { return localStorage.getItem(prefix + key); } catch { return null; }
+  try { return records.getItem(prefix + key); } catch { return null; }
 }
 
 function write(key, value) {
   try {
-    localStorage.setItem(prefix + key, value);
+    records.setItem(prefix + key, value);
     memory.delete(key);
   } catch {
     memory.set(key, value);

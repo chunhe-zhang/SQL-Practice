@@ -1,6 +1,7 @@
-import { makeExamplesEditable } from './example-editor.js?v=2';
+import { records } from './records.js';
+import { makeExamplesEditable } from './example-editor.js?v=3';
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, currentTopic } from './progress.js?v=10';
+import { isSolved, lessonDone, currentTopic } from './progress.js?v=11';
 import { chapters, topics } from './lessons.js?v=44';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=18';
 
@@ -143,7 +144,7 @@ function refreshPath() {
   const pending = scope.filter(t => !lessonDone(t));
   let recent;
   try {
-    const last = localStorage.getItem(resumeKey);
+    const last = records.getItem(resumeKey);
     recent = currentTopic(last);
     // Resume the first unfinished drill from the former combined lesson.
     if (last === 'derived' || last === 'scalar') {
@@ -277,7 +278,7 @@ function renderLearn(bank) {
   page.dataset.track = topic.track;
   page.append(link(learnURL('chapter', chapter.id), '← ' + chapter.title, 'back-link'));
   page.classList.add('reading');
-  try { localStorage.setItem(resumeKey, topic.id); } catch {}
+  try { records.setItem(resumeKey, topic.id); } catch {}
   heading(topic.title);
   const title = page.querySelector('h1');
   title.prepend(node('span', topic.number + ' ', 'lesson-id'));
