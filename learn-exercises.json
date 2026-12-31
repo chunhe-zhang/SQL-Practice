@@ -2223,8 +2223,11 @@
     "id": 1024,
     "title": "Activity by Signup Month",
     "prompt": [
-      "For each signup month and calendar-month offset with activity, count distinct active members. Signup month is the first day of that month. The signup month has offset 0. Ignore events before signup. Sort by cohort and month_no ascending.",
-      "Return cohort, month_no, active."
+      "Group members by signup month and count how many were active each month. Ignore events before a member’s signup date.",
+      "cohort — The first day of the member’s signup month, as a date.",
+      "month_no — Months since signup (age in the worked example). Start at 0 in the signup month and add 1 on the first day of each new month. For a December signup, January is month 1.",
+      "active — The number of distinct members in the cohort who had at least one event that month. Count each member once per month.",
+      "Return cohort, month_no, active in that order. Include only groups with activity. Sort by cohort, then month_no, both ascending."
     ],
     "tables": [
       {
