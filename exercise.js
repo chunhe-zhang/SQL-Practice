@@ -1,7 +1,7 @@
-import { records, readOnly, practiceDraft } from './records.js?v=3';
+import { records, readOnly, practiceDraft } from './records.js?v=4';
 import { practiceOrigin } from './practice-topics.js?v=1';
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=12';
+import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=13';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=19';
 
 const form = document.querySelector('#query-form');

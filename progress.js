@@ -1,4 +1,4 @@
-import { records } from './records.js?v=3';
+import { records } from './records.js?v=4';
 // A solved exercise stays solved when the draft is edited or a mock round ends.
 const prefix = 'sql-practice:';
 const memory = new Map();

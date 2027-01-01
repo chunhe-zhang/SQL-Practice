@@ -1,7 +1,7 @@
-import { records } from './records.js?v=3';
-import { makeExamplesEditable } from './example-editor.js?v=4';
+import { records } from './records.js?v=4';
+import { makeExamplesEditable } from './example-editor.js?v=5';
 import { highlightLesson, syntaxText } from './highlights.js?v=2';
-import { isSolved, lessonDone, currentTopic } from './progress.js?v=12';
+import { isSolved, lessonDone, currentTopic } from './progress.js?v=13';
 import { chapters, topics } from './lessons.js?v=44';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, isArchived, practiceBank } from './bank.js?v=18';
 

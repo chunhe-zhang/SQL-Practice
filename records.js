@@ -8,7 +8,7 @@ const guest = {
   setItem() {},
   removeItem() {}
 };
-const account = import('/Personal-Website/study/account.js?v=3')
+const account = import('/Personal-Website/study/account.js?v=4')
   .then(module => module.ready).catch(() => null);
 const scoped = await Promise.race([account, new Promise(resolve => setTimeout(resolve, 4500))]);
 const storage = scoped || guest;
@@ -24,10 +24,9 @@ if (!scoped) account.then(late => {
 });
 
 export function requestSave() {
-  const event = new Event('study-request-save', {cancelable:true});
-  if (document.dispatchEvent(event)) {
-    window.alert('Account access is unavailable. Copy your work before refreshing the page.');
-  }
+  // Keyboard save in guest mode never opens an authentication prompt.
+  const badge=document.activeElement?.closest('.code-pane')?.querySelector('.sql-save-state,.py-save-state');
+  if (badge) badge.textContent='Temporary draft';
 }
 
 // Restore a draft after the Google popup reloads the page. The signed-in
@@ -64,6 +63,7 @@ export function keepDraft(key, field, original) {
 // Published templates and personal saves have separate lifetimes. Refresh only
 // a pristine example, never a private copy or a student's work in progress.
 export function publishable(pane, key, base, field, validate, update) {
+  if (readOnly) pane.querySelector('.check-sql,.check-py')?.remove();
   pane.studyExample = {
     key, base, validate,
     apply(source) {
@@ -78,14 +78,7 @@ export function practiceDraft(key, field) {
   if (key.includes(':mock:')) return;
   const baseline = field.value;
   keepDraft(key, field);
-  if (readOnly) {
-    const save = document.createElement('button');
-    save.type = 'button';
-    save.textContent = 'Save';
-    save.addEventListener('click', requestSave);
-    const actions = document.querySelector('.actions:not(#mock-navigation)');
-    actions.insertBefore(save, actions.querySelector('#save-status'));
-  }
+
   if (field.value !== baseline) {
     const result = document.querySelector('#status');
     result.classList.remove('passed');

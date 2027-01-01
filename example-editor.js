@@ -1,4 +1,4 @@
-import { records, readOnly, requestSave, keepDraft, publishable } from './records.js?v=3';
+import { records, readOnly, requestSave, keepDraft, publishable } from './records.js?v=4';
 // A worked example can contain several queries that share the same input tables.
 function columnType(rows, index) {
   const values = rows.map(row => row[index]).filter(value => value != null);
