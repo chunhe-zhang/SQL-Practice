@@ -1,4 +1,4 @@
-import { records } from './records.js';
+import { records, readOnly, requestSave, keepDraft, publishable } from './records.js?v=3';
 // A worked example can contain several queries that share the same input tables.
 function columnType(rows, index) {
   const values = rows.map(row => row[index]).filter(value => value != null);
@@ -111,6 +111,36 @@ function element(tag, text = '', className = '') {
   return el;
 }
 
+async function validateSql(original, sql, tables, signal) {
+  if (sameSqlTokens(original, sql)) return;
+  const job = new Worker('./postgres-worker.js?v=5', { type: 'module' });
+  let timeout;
+  try {
+    const [reference, edited] = await new Promise((resolve, reject) => {
+      const fail = msg => reject(new Error(msg));
+      signal?.addEventListener('abort', () => fail('Cancelled'), {once:true});
+      timeout = setTimeout(() => fail('PostgreSQL took too long to load. Check your connection.'), 30000);
+      job.onerror = () => fail('Could not load PostgreSQL. Check your connection and try again.');
+      job.onmessage = ({data}) => {
+        if (data.ready) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => fail('Query timed out. Revise your SQL and try again.'), 12000);
+        } else if (data.error) {
+          const {message, position} = data.error;
+          const line = position ? sql.slice(0, Number(position) - 1).split('\n').length : null;
+          fail((line ? 'Line ' + line + ' · ' : '') + message);
+        } else resolve(data.results[0]);
+      };
+      job.postMessage({tables, datasets:['sample'], query:[original, sql]});
+    });
+    const mismatch = difference(reference, edited);
+    if (mismatch) throw Error('Different result · ' + mismatch);
+  } finally {
+    clearTimeout(timeout);
+    job.terminate();
+  }
+}
+
 function attachEditor(pre, tables, key, label) {
   const original = pre.textContent;
   const pane = element('div', '', 'code-pane example-sql');
@@ -130,14 +160,14 @@ function attachEditor(pre, tables, key, label) {
   input.setAttribute('aria-label', label);
   input.value = original;
   reset.title = 'Restore the original SQL';
-  save.title = 'Save on this device. SQL changes are checked against the sample data (Ctrl/⌘ + Enter).';
+  save.title = 'Save to your account. SQL changes are checked against the sample data (Ctrl/⌘ + Enter).';
   save.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
   bar.append(title, reset, copy, save);
   pane.append(bar, message, input);
   pre.replaceWith(pane);
 
-  let saved = original;
-  let view, worker, timeout, copyTimer;
+  let published = original, saved = original;
+  let view, checking, copyTimer;
   try {
     const draft = JSON.parse(records.getItem(key));
     if (draft?.original === original && typeof draft.sql === 'string') {
@@ -151,34 +181,44 @@ function attachEditor(pre, tables, key, label) {
   }
 
   function stop() {
-    clearTimeout(timeout);
-    worker?.terminate();
-    worker = null;
+    checking?.abort();
+    checking = null;
     save.disabled = false;
     save.textContent = 'Save';
   }
 
   function changed() {
     stop();
-    reset.disabled = input.value === original && saved === original;
-    badge.textContent = input.value !== saved ? 'Edited' : saved === original ? '' : '✓ Saved';
+    reset.disabled = input.value === published && saved === published;
+    badge.textContent = input.value !== saved ? 'Edited' : saved === published ? '' : '✓ Saved';
     badge.classList.toggle('saved', input.value === saved);
     feedback('idle', '');
   }
+  keepDraft(key, input, original);
   input.addEventListener('input', changed);
   changed();
 
+  function showPublished() {
+    saved = published;
+    if (view) {
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: published } });
+    } else {
+      input.value = published;
+    }
+    input.dispatchEvent(new Event('input'));
+  }
+  publishable(pane, key, original, input, sql => validateSql(original, sql, tables), source => {
+    const pristine = saved === published && input.value === saved;
+    published = source;
+    if (pristine) showPublished();
+    else changed();
+  });
   reset.addEventListener('click', () => {
+    if (readOnly && saved !== published) return requestSave();
     try { records.removeItem(key); } catch {
       return feedback('error', 'Cannot reset saved SQL. Check browser storage.');
     }
-    saved = original;
-    if (view) {
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: original } });
-    } else {
-      input.value = original;
-    }
-    changed();
+    showPublished();
     (view || input).focus();
   });
 
@@ -199,7 +239,7 @@ function attachEditor(pre, tables, key, label) {
 
   function persist(sql) {
     try {
-      if (sql === original) records.removeItem(key);
+      if (sql === published) records.removeItem(key);
       else records.setItem(key, JSON.stringify({ original, sql }));
     } catch {
       return feedback('error', 'Could not save. Check browser storage.');
@@ -209,49 +249,24 @@ function attachEditor(pre, tables, key, label) {
     badge.textContent = '✓ Saved';
   }
 
-  function saveQuery() {
-    if (worker) return;
+  async function saveQuery() {
+    if (checking) return;
+    if (readOnly) return requestSave();
     const sql = input.value;
     if (!sql.trim()) return feedback('error', 'Enter a query first.');
-    if (sameSqlTokens(saved, sql) || (saved !== original && sameSqlTokens(original, sql))) {
-      return persist(sql);
-    }
-    function fail(text) {
-      stop();
-      feedback('error', text);
-    }
-    try {
-      worker = new Worker('./postgres-worker.js?v=5', { type: 'module' });
-    } catch {
-      return fail('Could not start PostgreSQL. Please try again.');
-    }
-    const job = worker;
+    if (sameSqlTokens(saved, sql)) return persist(sql);
+    const current = checking = new AbortController();
     save.disabled = true;
     save.textContent = 'Checking…';
     feedback('idle', '');
-    timeout = setTimeout(() => fail('PostgreSQL took too long to load. Check your connection.'), 30000);
-    job.onerror = () => {
-      if (worker === job) fail('Could not load PostgreSQL. Check your connection and try again.');
-    };
-    job.onmessage = ({ data }) => {
-      if (worker !== job) return;
-      if (data.ready) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => fail('Query timed out. Revise your SQL and try again.'), 12000);
-        return;
-      }
-      if (data.error) {
-        const { message, position } = data.error;
-        const line = position ? sql.slice(0, Number(position) - 1).split('\n').length : null;
-        return fail((line ? 'Line ' + line + ' · ' : '') + message);
-      }
-      stop();
-      const [reference, edited] = data.results[0];
-      const mismatch = difference(reference, edited);
-      if (mismatch) return feedback('error', 'Different result · ' + mismatch);
-      persist(sql);
-    };
-    job.postMessage({ tables, datasets: ['sample'], query: [original, sql] });
+    try {
+      await validateSql(original, sql, tables, current.signal);
+      if (checking === current) persist(sql);
+    } catch (error) {
+      if (checking === current) feedback('error', error.message);
+    } finally {
+      if (checking === current) stop();
+    }
   }
   save.addEventListener('click', saveQuery);
   input.rows = Math.max(3, input.value.split('\n').length);

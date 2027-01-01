@@ -1,7 +1,7 @@
-import { records } from './records.js';
+import { records, readOnly, practiceDraft } from './records.js?v=3';
 import { practiceOrigin } from './practice-topics.js?v=1';
 import { highlightValue } from './highlights.js?v=2';
-import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=11';
+import { isSolved, rememberSolved, exerciseTopic, currentTopic } from './progress.js?v=12';
 import { exerciseFormat, practiceLabel, formatLabels, exerciseUrl, loadBank, loadDrills, loadMock, loadInterviews } from './bank.js?v=19';
 
 const form = document.querySelector('#query-form');
@@ -411,10 +411,12 @@ async function submit(event, exercise, progressKey) {
       setStatus('The submitted query passed all test cases. Submit your latest edits to check them.');
     } else {
       saveProgress(progressKey, true);
-      rememberSolved(exercise.id);
-      const index = document.querySelector('#question-index');
-      index.classList.add('completed');
-      index.title = 'Solved';
+      if (!readOnly || progressKey.includes(':mock:')) {
+        rememberSolved(exercise.id);
+        const index = document.querySelector('#question-index');
+        index.classList.add('completed');
+        index.title = 'Solved';
+      }
       setStatus('Passed all test cases.', 'passed');
     }
   } catch (error) {
@@ -439,6 +441,7 @@ async function initialize() {
       setStatus('Submit to check your query against all test cases.');
     }
     restoreProgress(progressKey);
+    practiceDraft(progressKey, editor);
     const index = document.querySelector('#question-index');
     if (isSolved(exercise.id)) {
       index.classList.add('completed');
