@@ -12,6 +12,43 @@ const lesson = (id, title, learn, summary, guide, concepts, ...examples) => ({
 });
 const chapter = (id, title, summary, parts) => ({ id, title, summary, parts });
 
+// Reuse the per-user query so the detail and totals stay in sync.
+// The original detail template is also the key for existing saved edits.
+const funnelSteps = `WITH first_view AS (
+    SELECT user_id, MIN(event_at) AS viewed_at
+    FROM events
+    WHERE kind = 'view'
+    GROUP BY user_id
+), carts AS (
+    SELECT v.user_id, v.viewed_at, MIN(e.event_at) AS cart_at
+    FROM first_view v
+    LEFT JOIN events e
+      ON e.user_id = v.user_id AND e.kind = 'cart'
+     AND e.event_at > v.viewed_at
+     AND e.event_at < v.viewed_at + INTERVAL '1 hour'
+    GROUP BY v.user_id, v.viewed_at
+)`;
+const funnelPayments = `SELECT c.user_id, c.viewed_at, c.cart_at, MIN(e.event_at) AS paid_at
+FROM carts c
+LEFT JOIN events e
+  ON e.user_id = c.user_id AND e.kind = 'purchase'
+ AND e.event_at > c.cart_at
+ AND e.event_at < c.viewed_at + INTERVAL '1 hour'
+GROUP BY c.user_id, c.viewed_at, c.cart_at`;
+const funnelDetail = `${funnelSteps}
+${funnelPayments}
+ORDER BY c.user_id;`;
+const funnelCounts = `${funnelSteps},
+paid AS (
+${funnelPayments.split('\n').map(line => '    ' + line).join('\n')}
+)
+
+SELECT
+    COUNT(viewed_at) AS viewed_users,
+    COUNT(cart_at)   AS cart_users,
+    COUNT(paid_at)   AS paid_users
+FROM paid;`;
+
 export const chapters = [
   chapter("fundamentals", "SQL Foundations", "Filter and sort rows, handle missing values and work with text and dates.", [
     lesson("select", "Top Rows with LIMIT", [1001,1002],
@@ -4361,7 +4398,7 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
         ]),
         "Count each unit once per step. For a transition rate, divide the count reaching the next step by the count reaching the preceding one."
       ],
-      example("Measure conversion after each user’s first view", "Find a cart and purchase in order within one hour of the first view. Require strictly increasing timestamps.",
+      example("Measure conversion after each user’s first view", "Find a cart and purchase in order within one hour of the first view. Require strictly increasing timestamps. First show the timestamps for each user. Then count how many users reached each step.",
         table("events", "user_id|kind|event_at", [
           [1,"view","2025-06-01 09:00:00"],
           [1,"purchase","2025-06-01 09:02:00"],
@@ -4373,28 +4410,7 @@ FROM flags GROUP BY signup_day ORDER BY signup_day;`),
           [3,"purchase","2025-06-01 09:04:00"],
           [3,"view","2025-06-01 09:08:00"]
         ]),
-        sql(`WITH first_view AS (
-    SELECT user_id, MIN(event_at) AS viewed_at
-    FROM events
-    WHERE kind = 'view'
-    GROUP BY user_id
-), carts AS (
-    SELECT v.user_id, v.viewed_at, MIN(e.event_at) AS cart_at
-    FROM first_view v
-    LEFT JOIN events e
-      ON e.user_id = v.user_id AND e.kind = 'cart'
-     AND e.event_at > v.viewed_at
-     AND e.event_at < v.viewed_at + INTERVAL '1 hour'
-    GROUP BY v.user_id, v.viewed_at
-)
-SELECT c.user_id, c.viewed_at, c.cart_at, MIN(e.event_at) AS paid_at
-FROM carts c
-LEFT JOIN events e
-  ON e.user_id = c.user_id AND e.kind = 'purchase'
- AND e.event_at > c.cart_at
- AND e.event_at < c.viewed_at + INTERVAL '1 hour'
-GROUP BY c.user_id, c.viewed_at, c.cart_at
-ORDER BY c.user_id;`),
+        sql(funnelDetail),
         table("first_view", "user_id|viewed_at", [
           [1,"2025-06-01 09:00:00"],
           [2,"2025-06-01 09:05:00"],
@@ -4410,12 +4426,14 @@ ORDER BY c.user_id;`),
           [2,"2025-06-01 09:20","2025-06-01 10:05","Exactly at cutoff"],
           [3,null,"2025-06-01 10:08","No qualifying cart"]
         ]),
-        table("Result", "user_id|viewed_at|cart_at|paid_at", [
+        table("Step 1 · One row per user", "user_id|viewed_at|cart_at|paid_at", [
           [1,"2025-06-01 09:00:00","2025-06-01 09:10:00","2025-06-01 09:30:00"],
           [2,"2025-06-01 09:05:00","2025-06-01 09:20:00",null],
           [3,"2025-06-01 09:08:00",null,null]
         ]),
-        recap("Count non-NULL timestamps in the result", "COUNT(viewed_at)|COUNT(cart_at)|COUNT(paid_at)", [
+        "Step 2. Put the final purchase lookup in a CTE called paid. It keeps all three viewers, including those who never purchased. With one row per user, COUNT(*) would count all three at every step. COUNT(column) skips NULLs.",
+        sql(funnelCounts),
+        recap("Step 2 · Users who reached each step", "viewed_users|cart_users|paid_users", [
           [3,2,1]
         ]),
         "User 2 purchases exactly at the excluded upper bound. User 3 purchases before viewing and has no cart."

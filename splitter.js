@@ -36,14 +36,10 @@ resultsGrip.setAttribute('aria-valuemax', maxExtra);
 
 let available, low, high, position;
 function sizePanel() {
-  const extension = extra + codeExtra;
-  panel.style.setProperty('--workspace-extension', extension + 'px');
   resultsGrip.setAttribute('aria-valuenow', extra);
   resultsGrip.setAttribute('aria-valuetext', extra + ' extra pixels');
-  // Only the original workspace participates in the code/results split.
-  // In fullscreen the panel stays fixed and scrolls internally.
-  const expanded = panel.classList.contains('expanded');
-  available = panel.clientHeight - divider.offsetHeight - resultsGrip.offsetHeight - (expanded ? 0 : extension);
+  // An extended pane scrolls inside the right column in both display modes.
+  available = panel.clientHeight - divider.offsetHeight - resultsGrip.offsetHeight;
   if (available <= 0) return;
   // Allow the controls to wrap at small widths or larger text sizes.
   const controls = editor.offsetHeight - pane.offsetHeight;
@@ -132,31 +128,6 @@ function resetWidth() {
 }
 
 let drag;
-// A pinned panel normally moves up as it grows. Keep the grip under the
-// pointer during a drag, then let page scrolling reveal the new space.
-let pinnedTop, lastScroll;
-function releasePin() {
-  pinnedTop = undefined;
-  panel.style.removeProperty('--drag-top');
-  window.removeEventListener('scroll', scrollPin);
-}
-function scrollPin() {
-  pinnedTop -= Math.max(0, window.scrollY - lastScroll);
-  lastScroll = window.scrollY;
-  panel.style.setProperty('--drag-top', pinnedTop + 'px');
-  if (panel.getBoundingClientRect().top > pinnedTop + 1) releasePin();
-}
-function resizeUnderPointer(px) {
-  const sticky = getComputedStyle(panel).position === 'sticky';
-  const top = sticky && panel.getBoundingClientRect().top;
-  drag.move(px);
-  if (sticky && panel.getBoundingClientRect().top < top - .5) {
-    pinnedTop = top;
-    lastScroll = window.scrollY;
-    panel.style.setProperty('--drag-top', top + 'px');
-    window.addEventListener('scroll', scrollPin);
-  }
-}
 function extendResults(px) {
   extra = Math.max(0, Math.min(maxExtra, Math.round(px)));
   sizePanel();
@@ -178,9 +149,9 @@ function followEdge(time) {
   // Pace the extension by time so high-refresh screens behave the same way.
   const delta = drag.edge * Math.min(16, 1 + Math.floor((time - drag.nextStep) * .36));
   drag.nextStep += Math.abs(delta) / .36;
-  const scroller = panel.classList.contains('expanded') ? panel : window;
+  const scroller = panel;
   const before = drag.current();
-  resizeUnderPointer(before + delta);
+  drag.move(before + delta);
   const change = drag.current() - before;
   if (!change) return;
   drag.size += change;
@@ -198,7 +169,7 @@ function bindGrip(handle, axis, current, move, persist, restore) {
     if (drag?.id !== event.pointerId) return;
     const px = drag.size + event[axis] - drag.start;
     if (axis === 'clientX') return move(px);
-    resizeUnderPointer(px);
+    drag.move(px);
     const edge = event.clientY >= innerHeight - 12 ? 1 : event.clientY <= 12 ? -1 : 0;
     if (drag.edge !== edge) {
       cancelAnimationFrame(drag.frame);
